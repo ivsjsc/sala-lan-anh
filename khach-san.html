@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khách sạn | Sala Lan Anh</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="explore.css">
+<body id="top" data-page="khach-san">
+<main class="wrap servicePage">
+ <div id="explore"></div>
+ <section id="feature"></section>
+</main>
+<script src="components/shared.js"></script>
+<script src="components/header.js"></script>
+<script src="components/footer.js"></script>
+<script src="components/dialog.js"></script>
+<script src="components/contact.js"></script>
+<script src="catalog.js"></script>
+<script src="components/products.js"></script>
+<script src="explore.js"></script>
+<script>
+function render(){
+ const intro=['Long Thành & Nhơn Trạch',t('Chọn cơ sở gần điểm đến, xem đường đi và so sánh giá phòng trên các kênh đặt phòng.','Choose a location, get directions and compare rates on booking sites.'),'<a class="cta" href="'+homeLink('book')+'">'+t('Đặt phòng','Book now')+'</a><a class="link" href="'+homeLink('locations')+'">'+t('Xem chi nhánh','View locations')+'</a>']
+ const content='<p>'+t('Villa 4 phòng ngủ ở Đường số 3, KĐT ID Junction, Long Thành. Vui lòng gọi lễ tân để xác nhận giá, ưu đãi, địa chỉ Luxury Hotel 11 và các cơ sở chưa có giá như Hotel 3, Lộc An.','The four-bedroom villa is on Street 3, ID Junction, Long Thành. Call to confirm rates, offers, the Luxury Hotel 11 address and unlisted rates including Hotel 3 and Lộc An.')+'</p>'+
+   catalog(['rooms','extras'])+film('SKLi9Z5a9vQ','Sala Lan Anh Hotel')+album('hotel',18,t('Không gian khách sạn','Hotel gallery'))+album('villa',18,t('Không gian villa','Villa gallery'))+
+   '<div class="resources">'+outgoing(originSite+'wp-content/uploads/2020/06/4454804556938343896-1.mp4','Video villa ↗','link')+outgoing('https://cungphuot.info/khach-san-nha-nghi-tai-nhon-trach-dong-nai-post5903.cp','Cùng Phượt ↗','link')+'</div>'
+ renderFeature(intro,content)
+}
+renderSite()
+</script>
+</body></html>

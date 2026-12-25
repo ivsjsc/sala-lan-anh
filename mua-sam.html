@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lan Anh Mart | Sala Lan Anh</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="explore.css">
+<body id="top" data-page="mua-sam">
+<main class="wrap servicePage">
+ <div id="explore"></div>
+ <section id="feature"></section>
+</main>
+<script src="components/shared.js"></script>
+<script src="components/header.js"></script>
+<script src="components/footer.js"></script>
+<script src="components/dialog.js"></script>
+<script src="components/contact.js"></script>
+<script src="catalog.js"></script>
+<script src="components/products.js"></script>
+<script src="explore.js"></script>
+<script>
+function render(){
+ const intro=['24GO MART · 24/7',t('Cửa hàng tiện lợi trong khuôn viên Sala Lan Anh Hotel phục vụ cả ngày lẫn đêm. Tìm mì ly, đồ hộp, nước ép, bánh kẹo, quà tặng và đồ dùng cá nhân.','The convenience store at Sala Lan Anh Hotel is open around the clock for instant noodles, canned goods, juices, snacks, gifts and toiletries.'),outgoing('media/mart.pdf',t('Xem báo giá PDF','View PDF price list'),'cta')+call('0896 861 268',t('Gọi cửa hàng','Call store'))]
+ const content=album('mart',5,t('Không gian cửa hàng','Inside the store'))+'<p>'+t('Tham khảo bảng giá PDF và danh mục 24GO Mart. Giá và mặt hàng có thể thay đổi, vui lòng xác nhận với cửa hàng.','See the PDF price list and 24GO Mart catalog. Confirm current prices and stock with the store.')+'</p>'+catalog(martGroups)
+ renderFeature(intro,content)
+}
+renderSite()
+</script>
+</body></html>

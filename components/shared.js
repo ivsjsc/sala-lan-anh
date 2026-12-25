@@ -1,0 +1,47 @@
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+const page=document.body.dataset.page
+const params=new URLSearchParams(location.search)
+let english=params.get('lang')==='en'
+const t=(vi,en)=>english?en:vi
+const paths=['M20 10Q20 16 12 22Q4 16 4 10A8 8 0 1 1 20 10M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10','M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 14H10M14 14H16M8 17H10','M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21','M6 9L12 15L18 9','M15 5L8 12L15 19','M9 5L16 12L9 19','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M2 12H22M12 2Q3 12 12 22Q21 12 12 2','M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21']
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'
+const regions=['Long Thành','Nhơn Trạch']
+const branches=[
+ [3,0,'Nguyễn Hữu Cảnh',''],
+ [10,0,'8.8–8.10 · STC Long Thành','BGD6ripibrAuuYeB8'],
+ [12,0,'LKP 2.1–2.3 · STC Long Thành','MWB5gpTjsbGW32xT9'],
+ [16,0,'LKP 20.1–20.3 · STC, Bình Sơn 2','ix4z387X87AbWHEKA'],
+ [18,0,'LKP 8.5 · STC, Thanh Bình','BoPKwPvVXZbmA91h9'],
+ [1,1,'Phước An','https://g.page/salalananh?share'],
+ [5,1,'20–21 Huỳnh Văn Nghệ, Hiệp Phước','bGiqcTNFMLN72CXz7'],
+ [6,1,'B1–B3 · Thăng Long Home, ĐT25B','AcBk1G74hmM9svwv8'],
+ [8,1,'B1–B3, C36–C38 · Thăng Long Home, ĐT25B','AcBk1G74hmM9svwv8'],
+ [11,1,'366 Nguyễn Văn Ký, Phước An','dfS9EYP55h6U8D2W8']
+]
+const nameOf=b=>'Hotel '+b[0]+' · '+regions[b[1]]
+const outgoing=(url,text,cls='')=>'<a class="'+cls+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+'</a>'
+const sections=['sala-coffee','khach-san','massage','lan-anh-club-pickleball','mua-sam']
+const serviceNames=()=>[t('Lan Anh Coffee & Nhà hàng','Lan Anh Coffee & Restaurant'),t('Khách sạn','Hotels'),'Lan Anh Beauty Center','Lan Anh Club Pickleball','Lan Anh Mart']
+
+function pageUrl(key,hotelId){
+ const query=new URLSearchParams()
+ if(english)query.set('lang','en')
+ if(hotelId)query.set('hotel',hotelId)
+ return key+'.html'+(query.size?'?'+query:'')
+}
+const homeLink=id=>(page?pageUrl('index'):'')+'#'+id
+const bookingLink=id=>page?pageUrl('index',id)+'#book':'#book'
+const sectionLinks=()=>sections.map((key,i)=>'<a href="'+pageUrl(key)+'">'+serviceNames()[i]+'</a>').join('')
+const columns=foot=>regions.map((region,k)=>'<div><h3>'+region+'</h3>'+branches.filter(b=>b[1]===k).map(b=>{
+ const [id,,address,short]=b
+ const map=short.startsWith('https')?short:short?'https://maps.app.goo.gl/'+short:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Sala Lan Anh Hotel '+id+' '+address+' '+region+' Đồng Nai')
+ return '<div class="branchRow"><a href="'+bookingLink(id)+'" data-hotel="'+id+'"><strong>Hotel '+id+'</strong><span>'+address+'</span></a>'+outgoing(map,'<span aria-label="Google Maps · Hotel '+id+'">'+icon(0)+'</span>'+(foot?'':' Maps'),'pin')+'</div>'
+ }).join('')+'</div>').join('')
+
+function renderSite(){
+ document.documentElement.lang=t('vi','en')
+ renderHeader()
+ renderFooter()
+ renderContact()
+ render()
+}

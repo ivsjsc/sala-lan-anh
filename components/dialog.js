@@ -1,0 +1,10 @@
+document.body.insertAdjacentHTML('beforeend','<dialog><button id="close" aria-label="Đóng">×</button><div id="content"></div></dialog>')
+const dialog=$('dialog'),box=$('#content')
+function openBox(html,mode=''){dialog.className=mode;box.innerHTML=html;if(!dialog.open)dialog.showModal()}
+function photo(i,images,label){
+ openBox('<img src="'+images[i]+'" alt=""><div class="line"><button aria-label="'+t('Ảnh trước','Previous')+'">'+icon(4)+'</button><span></span><button aria-label="'+t('Ảnh sau','Next')+'">'+icon(5)+'</button></div>','photo')
+ $('.photo .line span').textContent=label(i)
+ all('.photo .line button').forEach((b,j)=>b.onclick=()=>photo((i+(j?1:-1)+images.length)%images.length,images,label))
+}
+
+$('#close').onclick=()=>dialog.close()

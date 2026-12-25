@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lan Anh Coffee & Nhà hàng | Sala Lan Anh</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="explore.css">
+<body id="top" data-page="sala-coffee">
+<main class="wrap servicePage">
+ <div id="explore"></div>
+ <section id="feature"></section>
+</main>
+<script src="components/shared.js"></script>
+<script src="components/header.js"></script>
+<script src="components/footer.js"></script>
+<script src="components/dialog.js"></script>
+<script src="components/contact.js"></script>
+<script src="catalog.js"></script>
+<script src="components/products.js"></script>
+<script src="explore.js"></script>
+<script>
+function render(){
+ const intro=[t('Hiệp Phước · Nhơn Trạch','Hiệp Phước · Nhơn Trạch'),t('Bánh ngọt, cà phê, trà, món ăn và sản phẩm 24GO Mart. Vui lòng xác nhận giá và món còn phục vụ trước khi gọi.','Pastries, coffee, tea, meals and 24GO Mart products. Confirm prices and availability before ordering.'),'<a class="cta" href="tel:1900277268">'+t('Gọi quán','Call café')+' · 1900 277268</a>'+outgoing('https://www.google.com/maps?cid=14303955453533478392','Google Maps','link')]
+ const content='<img class="wide" src="media/coffee.png" alt="Sala Coffee & Tea House" loading="lazy">'+
+   catalog(['drinks','food',...martGroups])+
+   '<div class="resources">'+outgoing(originSite+'danh-muc-san-pham/san-pham-sala-coffee/',t('Tất cả sản phẩm','All products'),'link')+outgoing(originSite+'tin-tuc-coffee/',t('Tin tức','News'),'link')+outgoing(originSite+'tuyen-dung-sala-coffee/',t('Tuyển dụng','Careers'),'link')+'<a class="link" href="mailto:salacoffee2019@gmail.com">salacoffee2019@gmail.com</a></div>'+
+   '<details><summary>'+t('Bộ sưu tập thức uống','Drinks gallery')+' ('+coffeeLabels.length+')</summary>'+album('coffee',coffeeLabels.length,'Sala Coffee',coffeeLabels)+'</details>'+album('team',5,'Sala Coffee & Tea House')
+ renderFeature(intro,content)
+}
+renderSite()
+</script>
+</body></html>

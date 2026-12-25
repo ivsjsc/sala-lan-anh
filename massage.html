@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lan Anh Beauty Center | Sala Lan Anh</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="explore.css">
+<body id="top" data-page="massage">
+<main class="wrap servicePage">
+ <div id="explore"></div>
+ <section id="feature"></section>
+</main>
+<script src="components/shared.js"></script>
+<script src="components/header.js"></script>
+<script src="components/footer.js"></script>
+<script src="components/dialog.js"></script>
+<script src="components/contact.js"></script>
+
+<script src="explore.js"></script>
+<script>
+function render(){
+ const intro=[t('Viện Thẩm mỹ Quốc tế Sala','Sala International Beauty Center'),t('Massage chân, toàn thân và mặt tại Spa Sala Lan Anh, đường Nguyễn Hữu Cảnh, Long Thành. Gọi trung tâm để hỏi chi phí và lịch hẹn.','Foot, body and facial massage at Spa Sala Lan Anh on Nguyễn Hữu Cảnh Street, Long Thành. Call for prices and appointments.'),call('0898 683 968',t('Hỏi lịch hẹn','Appointments'))+map('Viện Thẩm mỹ Quốc tế Sala Nguyễn Hữu Cảnh')+outgoing('http://vienthammyquoctesala.com/',t('Website của viện','Center website'),'link')]
+ const content='<img class="wide" src="media/massage-banner.jpg" alt="Viện Thẩm mỹ Quốc tế Sala" loading="lazy">'+
+   film('kvBVgUAZ_fE',t('Sala tại sự kiện Doanh nhân trẻ Đồng Nai','Sala at the Đồng Nai Young Entrepreneurs event'))+
+   album('beauty',5,t('Lễ khai trương viện thẩm mỹ','Beauty center opening'))
+ renderFeature(intro,content)
+}
+renderSite()
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lan Anh Club Pickleball | Sala Lan Anh</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="explore.css">
+<body id="top" data-page="lan-anh-club-pickleball">
+<main class="wrap servicePage">
+ <div id="explore"></div>
+ <section id="feature"></section>
+</main>
+<script src="components/shared.js"></script>
+<script src="components/header.js"></script>
+<script src="components/footer.js"></script>
+<script src="components/dialog.js"></script>
+<script src="components/contact.js"></script>
+
+<script src="explore.js"></script>
+<script>
+function render(){
+ const intro=[t('Đặt sân tại Long Thành','Book a court in Long Thành'),t('Sân ở 318 Nguyễn Hữu Cảnh, Long Thành. Chọn ngày và khung giờ trên KiotViet, sau đó kiểm tra giá và xác nhận của câu lạc bộ.','Find the club at 318 Nguyễn Hữu Cảnh, Long Thành. Choose a date and time on KiotViet, then check the rate and club confirmation.'),outgoing('https://booksalon.kiotviet.vn/d4ec6c9d',t('Đặt sân qua KiotViet','Book on KiotViet'),'cta')+map('Lan Anh Club Pickleball 318 Nguyễn Hữu Cảnh')+call('0898 682 868',t('Gọi đặt sân','Call club'))]
+ const content='<div class="facts"><b>9 '+t('sân','courts')+'</b><b>3.500 m²</b><b>24/7</b></div><p>'+t('Câu lạc bộ có huấn luyện viên hướng dẫn người mới và người chơi muốn nâng cao kỹ năng. Liên hệ trước để xác nhận giờ sân trống, giá thuê và lịch tập.','Coaching is available for beginners and experienced players. Contact the club to confirm court availability, fees and training times.')+'</p>'+
+   film('JZxDfkcT2hY',t('Khai trương câu lạc bộ · 06/01/2025','Club opening · 6 January 2025'))+album('club',16,t('Sân đấu & hoạt động câu lạc bộ','Courts & club events'))
+ renderFeature(intro,content)
+}
+renderSite()
+</script>
+</body></html>
