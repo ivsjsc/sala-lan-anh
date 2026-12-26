@@ -15,3 +15,10 @@ Mở `index.html` trực tiếp hoặc phục vụ nguyên thư mục bằng má
 - Mỗi mã trong `products` dùng ảnh `media/<slug>.jpg`. Dùng lại mã trong `catalogGroups` và `roomListings`. Một phòng có thể có mặt tại nhiều cơ sở. Chỉ gắn mã chi nhánh dạng số khi đã xác nhận trùng với `branches` trong `components/shared.js`.
 - `explore.js` dựng album và video. Ảnh album đánh số liên tiếp từ 1. Khi cập nhật ảnh, kiểm tra số lượng trong lời gọi `album` và tên trong `coffeeLabels`. Các nhóm Mart dùng chung trên hai trang. Bảng giá `media/mart.pdf` riêng từ [Mua sắm](http://salalananh.com.vn/mua-sam/), có thể khác thời điểm với danh mục.
 - Nguồn sự kiện và ảnh là [Beauty Center](http://salalananh.com.vn/massage/) và [Pickleball](http://salalananh.com.vn/lan-anh-club-pickleball/). Video YouTube và đặt sân KiotViet cần kết nối mạng.
+
+## Đặt phòng trực tiếp qua Kamra v2.8.13
+
+- Mặc định `bookingSites` trong `components/booking.js` trống. Các chi nhánh vẫn có đối tác, điện thoại, sao chép và soạn email theo yêu cầu đã chọn. Website không gửi email tự động.
+- Chỉ bật khi có máy chủ HTTPS và chi nhánh đã được duyệt. Khai báo theo mã số trong `branches`, ví dụ `bookingSites[11]={origin:'https://pms.example.org',property:'Tên Property đã xác minh',slug:'slug-da-xac-minh'}`. Đối chiếu đúng Property, page_slug, VND, bảng giá, tồn phòng, múi giờ và chính sách cọc. Không lưu khóa hay mật khẩu. Máy chủ phải cho phép CORS từ đúng origin của website.
+- Khi khách bấm Đặt phòng cho một phòng, trình duyệt gọi GET `/api/method/kamra.public_api.search_stay` với mã cơ sở, ngày và số người lớn. Giá hiển thị lấy từ gói đầu tiên sau thuế của các hạng phòng đặt được. Nhiều phòng chuyển sang Kamra để phân bổ khách. Chỉ trang `/kamra/book` của Kamra xử lý thông tin cá nhân và tạo đơn. Giờ dự kiến và tiện ích cần báo riêng cho lễ tân.
+- Kiểm thử VI/EN trên điện thoại và desktop, xác nhận ngày và cơ sở ở trang đích, kiểm tra phòng trống, hết phòng, lỗi mạng, nhiều phòng và cơ sở chưa bật. Gỡ cấu hình chi nhánh và phát hành lại để ngừng chuyển khách mới. Đơn trong PMS vẫn giữ nguyên.

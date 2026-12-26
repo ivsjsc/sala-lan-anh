@@ -98,6 +98,14 @@ $('#book').onsubmit=e=>{
  const summary='Sala Lan Anh · '+hotel.value+' · '+branch()[2]+'\n'+fmt(start.value)+' '+$('#eta').value+' – '+fmt(end.value)+' '+$('#etd').value+' · '+((Date.parse(end.value)-Date.parse(start.value))/86400000)+t(' đêm',' night(s)')+'\n'+counts()+(chosen.size?'\n'+t('Vui lòng kiểm tra dịch vụ và phụ phí cho các mục sau. ','Please confirm availability and charges for the following. ')+selectedNames():'')
  const request=t('Xin chào, cho tôi hỏi phòng trống và tổng giá cho kỳ nghỉ sau được không?','Hello, could you confirm availability and the total price for this stay?')+'\n'+summary
  openBox('<div class="kicker">Sala Lan Anh</div><h2>'+t('Chọn kênh đặt phòng','Choose a booking channel')+'</h2><p>'+summary.replaceAll('\n','<br>')+'</p>'+partners()+'<p>'+t('Vui lòng liên hệ lễ tân để kiểm tra phòng trống và giá. Phòng chưa được giữ.','Contact reception for rates and availability. No room has been reserved.')+'</p><a class="cta" href="tel:+84898682868">'+t('Gọi ','Call ')+'0898 682 868</a><button class="link">'+t('Sao chép yêu cầu đặt phòng','Copy booking enquiry')+'</button>'+social())
+ const direct=document.createElement('div')
+ $('.partner').before(direct)
+ showDirectBooking(direct,branch()[0],{checkin:start.value,checkout:end.value,adults:guests,rooms})
+ const email=document.createElement('a')
+ email.className='link'
+ email.textContent=t('Soạn email hỏi phòng','Draft email enquiry')
+ email.href=$('#contact a[href^="mailto:"]').href+'?subject='+encodeURIComponent(t('Hỏi phòng · ','Room enquiry · ')+hotel.value)+'&body='+encodeURIComponent(request)
+ $('#content button').after(email)
  $('#content button').onclick=async function(){try{await navigator.clipboard.writeText(request);this.textContent=t('Đã sao chép','Copied')}catch{let a=document.createElement('textarea');a.value=request;a.rows=6;a.style.width='100%';box.append(a);a.select()}}
 }
 
