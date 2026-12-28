@@ -43,8 +43,15 @@ function pageUrl(key,hotelId){
 }
 const homeLink=id=>(page?pageUrl('index'):'')+'#'+id
 const bookingLink=id=>page?pageUrl('index',id)+'#book':'#book'
+const resorts={
+ year:2027,
+ projects:[{id:'long-an',name:'Long An Resort'},{id:'phu-my',name:'Phú Mỹ Resort'}],
+ label:()=>t('Resort','Resorts','度假村'),
+ opening:()=>t('Dự kiến khai trương năm ','Expected to open in ','预计于 ')+resorts.year+t('','',' 年开业'),
+ goal:()=>t('Resort hướng tới hạng 4 sao','Resorts targeting a four-star rating','以四星级为目标的度假村')
+}
 const sectionLinks=()=>sections.map((key,i)=>'<a href="'+pageUrl(key)+'">'+serviceNames()[i]+'</a>').join('')+
- '<a href="'+homeLink('resorts')+'">'+t('Resort 2027','Resorts 2027','度假村 2027')+'</a>'
+ '<a href="'+pageUrl('resort')+'">'+resorts.label()+' '+resorts.year+'</a>'
 const columns=foot=>regions.map((region,k)=>'<div><h3>'+region+'</h3>'+branches.filter(b=>b[1]===k).map(b=>{
  const [id,,address,short]=b
  const map=branchMap(b)
@@ -65,17 +72,16 @@ const findTitle=b=>t('Tìm ','Find ','查找 ')+nameOf(b)+t(' trên…',' on…'
 const findButton=b=>'<button type="button" class="findBranch" data-find="'+b[0]+'" aria-haspopup="dialog" aria-label="'+findTitle(b)+'">'+t('Tìm trên…','Find on…','查找…')+'</button>'
 
 function upcomingResorts(){
- const opening=t('Dự kiến khai trương năm 2027','Expected to open in 2027','预计于 2027 年开业')
- const names=['Long An Resort','Phú Mỹ Resort']
  return `<section class="resortShowcase" id="resorts" aria-labelledby="resortTitle">
-  <div class="kicker">Sala Lan Anh · 2027</div>
-  <h2 id="resortTitle">${t('Resort hướng tới hạng 4 sao','Resorts targeting a four-star rating','以四星级为目标的度假村')}</h2>
-  <div class="resortList">${names.map((name,i)=>`<article>
+  <div class="kicker">Sala Lan Anh · ${resorts.year}</div>
+  <h2 id="resortTitle">${resorts.goal()}</h2>
+  <div class="resortList">${resorts.projects.map(({name,id},i)=>`<article><a href="${pageUrl('resort')}#${id}">
    <svg aria-hidden="true" viewBox="0 0 360 108" preserveAspectRatio="xMidYMax slice">
     <circle cx="${i?235:112}" cy="45" r="25" fill="currentColor" stroke="none"/>
     <path d="M0 78Q45 41 102 66T227 64T360 58M0 60Q66 43 135 74T270 74T360 68M0 84H360M65 92H155M200 92H294M128 100H216"/>
    </svg>
-   <h3 lang="vi">${name}</h3><span>${opening}</span>
+   <h3 lang="vi">${name}</h3><span>${resorts.opening()} →</span></a>
   </article>`).join('')}</div>
+  <a class="resortMore" href="${pageUrl('resort')}">${t('Khám phá hai dự án','Explore both projects','探索两个项目')} →</a>
  </section>`
 }
