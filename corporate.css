@@ -56,3 +56,25 @@
  html{scroll-behavior:auto}
  .cover a:hover{transform:none}
 }
+
+.guide,.story{display:grid;gap:30px;align-items:center}
+.guide img,.story img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.scenarios{display:flex;gap:6px;flex-wrap:wrap;margin:26px 0}
+.scenarios button{font-size:14px;border:1px solid #b4a997;padding:10px 14px;border-radius:24px}
+.scenarios button[aria-pressed=true],.scenarios button:hover{background:#102f45;color:white;border-color:#102f45}
+.guide h3,.duties h3{font:600 20px/1.45 var(--ui);letter-spacing:normal}
+.guide p{margin-bottom:0}
+.night{background:#09263b}
+.night .block,.night p{color:#faf8f3}
+.night .kicker,.night a{color:#edc98e}
+.night a,.story a{display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:5px}
+.duties{display:grid;gap:24px;margin-top:32px}
+.duties>div{border-top:2px solid #b88c50;padding:16px 0}
+#brochure .cta{background:#102f45;padding:16px;line-height:1.6;text-decoration:none}
+#brochure .routes a{max-width:100%}
+#partnership .cover h1{font-size:clamp(36px,4vw,72px)}
+@media(min-width:850px){
+ .guide,.story,.duties{grid-template-columns:1fr 1fr;gap:6%}
+ .guide img{height:100%;min-height:420px;max-height:540px}
+ .guideText{padding:22px 0}
+}
