@@ -1,6 +1,6 @@
 document.body.insertAdjacentHTML('afterbegin','<header><a class="brand" href="#top"><img src="sala5.jpg" alt=""><span>SALA LAN ANH<small>HOTEL & VILLAS</small></span></a><nav></nav><div class="actions"><label class="language"><span aria-hidden="true"></span><select id="lang"><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">简体中文</option><option value="en" lang="en">English</option></select></label><a class="cta" href="#book" id="bookNow"></a><button id="menu" aria-label="Menu">☰</button></div></header>')
 const header=$('header')
-const marks=['M4 10h15v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7zM19 11h1a3 3 0 0 1-2 6M3 22h18M8 7q-2-2 0-5M13 7q-2-2 0-5','M2 21v-9h20v9M4 12V5h16v7M7 12V9h10v3M2 17h20M12 9v3','M12 20Q2 21 2 10Q10 11 12 20Q22 21 22 10Q14 11 12 20M12 18Q5 10 12 3Q19 10 12 18M6 21h12','M3 19l6-6m-4 8 6-6M8 13Q4 9 10 4Q15 0 20 5Q24 10 18 15Q14 19 10 15ZM3 19l2 2M15 19a3 3 0 1 0 6 0a3 3 0 1 0-6 0','M3 8h18l1 13H2zM8 11V6a4 4 0 0 1 8 0v5']
+const marks=['M4 10h15v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7zM19 11h1a3 3 0 0 1-2 6M3 22h18M8 7q-2-2 0-5M13 7q-2-2 0-5','M2 21v-9h20v9M4 12V5h16v7M7 12V9h10v3M2 17h20M12 9v3','M12 20Q2 21 2 10Q10 11 12 20Q22 21 22 10Q14 11 12 20M12 18Q5 10 12 3Q19 10 12 18M6 21h12','M3 19l6-6m-4 8 6-6M8 13Q4 9 10 4Q15 0 20 5Q24 10 18 15Q14 19 10 15ZM3 19l2 2M15 19a3 3 0 1 0 6 0a3 3 0 1 0-6 0','M3 8h18l1 13H2zM8 11V6a4 4 0 0 1 8 0v5','M2 7H22V21H2ZM8 7V3H16V7M2 12Q12 16 22 12M12 12V16']
 function renderHeader(){
  header.querySelector('.brand').href=homeLink('top')
  const names=serviceNames()
