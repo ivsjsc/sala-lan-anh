@@ -140,6 +140,7 @@ function playIntro(){
  video.play().catch(()=>{ /* Native controls remain available. */ })
 }
 function render(){
+ $('#resortPreview').innerHTML=upcomingResorts()
  const filmLabel=t('Xem video giới thiệu','Watch introduction','观看介绍视频')+' · 0:34'
  all('.watch').forEach(el=>el.textContent=filmLabel)
  all('.intro .watch,.preview').forEach(el=>el.onclick=playIntro)
