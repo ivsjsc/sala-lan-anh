@@ -41,8 +41,8 @@ const bookingLink=id=>page?pageUrl('index',id)+'#book':'#book'
 const sectionLinks=()=>sections.map((key,i)=>'<a href="'+pageUrl(key)+'">'+serviceNames()[i]+'</a>').join('')
 const columns=foot=>regions.map((region,k)=>'<div><h3>'+region+'</h3>'+branches.filter(b=>b[1]===k).map(b=>{
  const [id,,address,short]=b
- const map=short.startsWith('https')?short:short?'https://maps.app.goo.gl/'+short:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Sala Lan Anh Hotel '+id+' '+address+' '+region+' Đồng Nai')
- return '<div class="branchRow"><a href="'+bookingLink(id)+'" data-hotel="'+id+'"><strong>Hotel '+id+'</strong><span>'+address+'</span></a>'+outgoing(map,'<span aria-label="Google Maps · Hotel '+id+'">'+icon(0)+'</span>'+(foot?'':' Maps'),'pin')+'</div>'
+ const map=branchMap(b)
+ return '<div class="branchRow"><a href="'+bookingLink(id)+'" data-hotel="'+id+'"><strong>Hotel '+id+'</strong><span>'+address+'</span></a>'+outgoing(map,'<span aria-label="Google Maps · Hotel '+id+'">'+icon(0)+'</span>'+(foot?'':' Maps'),'pin')+findButton(b)+'</div>'
  }).join('')+'</div>').join('')
 
 function renderSite(){
@@ -52,3 +52,8 @@ function renderSite(){
  renderContact()
  render()
 }
+
+const destination=b=>'Sala Lan Anh Hotel '+b[0]+', '+b[2]+', '+regions[b[1]]+', Đồng Nai'
+const branchMap=b=>b[3].startsWith('https:')?b[3]:b[3]?'https://maps.app.goo.gl/'+b[3]:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(destination(b))
+const findTitle=b=>t('Tìm ','Find ','查找 ')+nameOf(b)+t(' trên…',' on…','…')
+const findButton=b=>'<button type="button" class="findBranch" data-find="'+b[0]+'" aria-haspopup="dialog" aria-label="'+findTitle(b)+'">'+t('Tìm trên…','Find on…','查找…')+'</button>'

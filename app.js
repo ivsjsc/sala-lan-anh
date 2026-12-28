@@ -8,6 +8,8 @@ function counts(g=guests,r=rooms){return g+t(' khách, ',' guest'+(g>1?'s':'')+'
 function fields(){
  end.min=next(start.value||start.min)
  if(end.value<end.min)end.value=end.min
+ $('#findStay').textContent=findTitle(branch())
+ $('#findStay').onclick=()=>openFinder(branch())
  const values=[hotel.value,fmt(start.value),fmt(end.value),counts()]
  all('.val').forEach((e,i)=>e.innerHTML=values[i]+icon(3))
 }
@@ -18,8 +20,8 @@ const hero=$('.hero'), background=$('#heroFilm'), motion=$('#motion')
 const portrait=matchMedia('(max-width: 760px) and (orientation: portrait)')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const network=navigator.connection
-const limitMotion=()=>reduced.matches||network?.saveData||['slow-2g','2g','3g'].includes(network?.effectiveType)
-let visible=false, ready=false, stopped=limitMotion(), failed=false
+const limitMotion=()=>reduced.matches||network?.saveData
+let visible=false, stopped=limitMotion(), failed=false
 
 function motionLabel(){
  const label=stopped?t('Phát video nền','Play background video','播放背景视频'):t('Tạm dừng video nền','Pause background video','暂停背景视频')
@@ -30,11 +32,13 @@ function motionLabel(){
 }
 function syncFilm(){
  motionLabel()
- if(failed||stopped||slide!==0||document.hidden||!visible||!ready||dialog.open){
+ if(failed||stopped||slide!==0||document.hidden||!visible||dialog.open){
+  background.autoplay=false
   background.pause()
   return
  }
  if(!background.hasAttribute('src')){
+  background.autoplay=true
   background.muted=true
   background.src=portrait.matches?'media/hero-mobile.mp4':'media/hero-wide.mp4'
  }
@@ -52,7 +56,6 @@ background.addEventListener('error',()=>{
 })
 motion.onclick=()=>{
  stopped=!stopped
- ready=true
  visible=true
  syncFilm()
 }
@@ -67,12 +70,6 @@ function motionPreference(){
 }
 reduced.addEventListener('change',motionPreference)
 network?.addEventListener('change',motionPreference)
-const poster=$('.hero picture img')
-poster.decode().catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
- ready=true
- syncFilm()
-})))
-
 function show(i){
  slide=i
  $('.credit').textContent=i?caption(i):''
@@ -126,13 +123,7 @@ function directory(){
  $('#timeOut').textContent=t('Giờ đi dự kiến','Estimated departure','预计离店时间')
 }
 function partners(){
- const [id,k,addr]=branch(), arrival=start.value, departure=end.value
- const query='Sala Lan Anh Hotel '+id+' '+addr+' '+regions[k]+' Đồng Nai'
- const url=(base,params)=>base+'?'+new URLSearchParams(params)
- const booking=url(id===11?'https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html':'https://www.booking.com/searchresults.html',{...(id===11?{}:{ss:query}),checkin:arrival,checkout:departure,group_adults:guests,no_rooms:rooms,group_children:0})
- const agoda=url('https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html',{checkIn:arrival,checkOut:departure,los:(Date.parse(departure)-Date.parse(arrival))/86400000,adults:guests,rooms,children:0})
- const trip=url('https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/',{checkIn:arrival,checkOut:departure,adult:guests,room:rooms})
- return '<div class="partner">'+(id===3?outgoing(agoda,'Agoda · Hotel 3','cta'):'')+outgoing(booking,id===11?'Booking.com · Hotel 11':t('Tìm trên Booking.com','Search Booking.com','在 Booking.com 搜索'),'cta')+(id===11?outgoing(trip,'Trip.com · Hotel 11','cta'):'')+'</div><p class="notice">'+t('Kiểm tra lại địa chỉ, ngày, phòng và số khách trên ứng dụng hoặc website đối tác. Tìm kiếm có thể trả về khách sạn khác. Số khách được tính là người lớn. Giờ dự kiến và dịch vụ cần báo riêng cho lễ tân.','Verify the address, dates, rooms and guests on the partner site or app. Search may show other properties. Guests are counted as adults. Confirm times and services separately with reception.','请在合作平台核对地址、日期、房间数和人数。搜索结果可能包含其他酒店。所有住客均按成人计算，请另向前台确认到离店时间及服务。')+'</p>'
+ return finderLinks(branch())+'<p class="notice">'+t('Kiểm tra lại địa chỉ, ngày, phòng và số khách trên ứng dụng hoặc website đối tác. Tìm kiếm có thể trả về khách sạn khác. Số khách được tính là người lớn. Giờ dự kiến và dịch vụ cần báo riêng cho lễ tân.','Verify the address, dates, rooms and guests on the partner site or app. Search may show other properties. Guests are counted as adults. Confirm times and services separately with reception.','请在合作平台核对地址、日期、房间数和人数。搜索结果可能包含其他酒店。所有住客均按成人计算，请另向前台确认到离店时间及服务。')+'</p>'
 }
 
 function playIntro(){
@@ -186,8 +177,8 @@ $('#book').onsubmit=e=>{
  email.className='link'
  email.textContent=t('Soạn email hỏi phòng','Draft email enquiry','撰写询房邮件')
  email.href=$('#contact a[href^="mailto:"]').href+'?subject='+encodeURIComponent(t('Hỏi phòng · ','Room enquiry · ','客房咨询 · ')+hotel.value)+'&body='+encodeURIComponent(request)
- $('#content button').after(email)
- $('#content button').onclick=async function(){try{await navigator.clipboard.writeText(request);this.textContent=t('Đã sao chép','Copied','已复制')}catch{let a=document.createElement('textarea');a.value=request;a.rows=6;a.style.width='100%';box.append(a);a.select()}}
+ $('#content button.link').after(email)
+ $('#content button.link').onclick=async function(){try{await navigator.clipboard.writeText(request);this.textContent=t('Đã sao chép','Copied','已复制')}catch{let a=document.createElement('textarea');a.value=request;a.rows=6;a.style.width='100%';box.append(a);a.select()}}
 }
 
 function followLegacyLink(){

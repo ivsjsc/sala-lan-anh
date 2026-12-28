@@ -19,9 +19,62 @@ function renderContact(){
   const local=localPhone&&localPhone.getAttribute('href')!=='tel:+84898682868'?localPhone.outerHTML:''
   openBox('<div class="kicker">Sala Lan Anh</div><h2>'+label+'</h2>'+local+
    '<a class="cta" href="tel:+84898682868">'+t('Lễ tân','Reception','前台')+' · 0898 682 868</a>'+
-   '<a class="link" href="mailto:salalananhhotel@gmail.com">salalananhhotel@gmail.com</a>'+social(),'contactBox')
+   '<a class="link" href="mailto:salalananhhotel@gmail.com">salalananhhotel@gmail.com</a>'+social()+finderPicker(),'contactBox')
  }
 }
 function updateBackTop(){$('#backTop').hidden=scrollY<300}
 window.addEventListener('scroll',updateBackTop,{passive:true})
 updateBackTop()
+
+function finderLinks(b){
+ const id=b[0]
+ const stay=!page&&$('#arrival').value&&$('#departure').value>$('#arrival').value
+ const dates=stay?{checkin:start.value,checkout:end.value,group_adults:guests,no_rooms:rooms,group_children:0}:{}
+ const url=(base,args)=>base+'?'+new URLSearchParams(args)
+ const booking=url(id===11?'https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html':'https://www.booking.com/searchresults.html',{...(id===11?{}:{ss:destination(b)}),...dates})
+ const agoda=url('https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html',stay?{checkIn:start.value,checkOut:end.value,los:(Date.parse(end.value)-Date.parse(start.value))/86400000,adults:guests,rooms,children:0}:{})
+ const trip=url('https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/',stay?{checkIn:start.value,checkOut:end.value,adult:guests,room:rooms}:{})
+ const shared=[6,8].includes(id)
+ return '<section class="finder"><strong>'+findTitle(b)+'</strong><p class="destination">'+destination(b)+'</p>'+
+ outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst')+
+ (shared?'<p>'+t('Hotel 6 và 8 chung ghim. Hãy xác nhận số căn với lễ tân trước khi đặt xe.','Hotels 6 and 8 share a pin. Confirm the unit before booking a ride.','6 号与 8 号酒店共用定位点，叫车前请向前台确认楼号。')+'</p>':'')+
+ '<h3>'+t('Đặt phòng','Book a stay','预订客房')+'</h3><div class="partner">'+
+ (id===3?outgoing(agoda,'Agoda ↗'):'')+outgoing(booking,id===11?'Booking.com ↗':t('Tìm trên Booking.com','Search Booking.com','在 Booking.com 搜索')+' ↗')+
+ (id===11?outgoing(trip,'Trip.com ↗'):'')+'</div>'+
+ (id===11?'':'<p>'+t('Kiểm tra địa chỉ trong kết quả tìm kiếm.','Check the address in search results.','请核对搜索结果中的地址。')+'</p>')+
+ '<h3>'+t('Đặt xe','Book a ride','叫车')+'</h3><p>'+t('Sao chép địa chỉ rồi dán vào ô điểm đến trong ứng dụng.','Copy the address and paste it as the destination in your app.','复制地址并粘贴到叫车应用的目的地栏。')+'</p>'+
+ '<button type="button" data-copy-place aria-live="polite">'+t('Sao chép địa chỉ','Copy address','复制地址')+'</button><div class="rides">'+
+ outgoing('https://grab.onelink.me/2695613898?af_dp=grab%3A%2F%2Fopen','Grab ↗')+outgoing('https://www.greensm.com/vn-vi','Xanh SM ↗')+outgoing('https://be.com.vn/','be ↗')+'</div></section>'
+}
+let lastLocation
+function finderPicker(b=(!page&&$('#place').options.length?branch():lastLocation||branches[0])){
+ return '<label class="choosePlace">'+t('Chi nhánh','Location','分店')+'<select data-location>'+branches.map(item=>'<option value="'+item[0]+'" '+(item===b?'selected':'')+'>'+nameOf(item)+' · '+item[2]+'</option>').join('')+'</select></label>'+finderLinks(b)
+}
+function openFinder(b){
+ lastLocation=b
+ if(!page)selectHotel(b[0])
+ openBox(finderPicker(b),'locationBox')
+}
+document.addEventListener('click',async e=>{
+ const find=e.target.closest('[data-find]')
+ if(find)openFinder(branches.find(b=>b[0]===Number(find.dataset.find)))
+ const button=e.target.closest('[data-copy-place]')
+ if(!button)return
+ const address=button.closest('.finder').querySelector('.destination')
+ try{
+  await navigator.clipboard.writeText(address.textContent)
+  button.textContent=t('Đã sao chép','Copied','已复制')
+ }catch{
+  const range=document.createRange()
+  range.selectNodeContents(address)
+  getSelection().removeAllRanges()
+  getSelection().addRange(range)
+  button.textContent=t('Sao chép phần đã chọn','Copy selected text','请复制选中的文字')
+ }
+})
+document.addEventListener('change',e=>{
+ if(!e.target.matches('[data-location]'))return
+ lastLocation=branches.find(b=>b[0]===Number(e.target.value))
+ if(!page)selectHotel(lastLocation[0])
+ box.querySelector('.finder').outerHTML=finderLinks(lastLocation)
+})
