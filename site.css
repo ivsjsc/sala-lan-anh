@@ -138,3 +138,19 @@ dialog.introFilm:not(.photo){width:min(94vw,118svh,1080px);padding:0;background:
 #motion:hover{background:#102b26}
 @media(max-width:420px){.heroActions .watch{font-size:13px;padding-inline:13px;gap:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#heroFilm,header,button,a{transition:none}}
+
+#findStay,.findBranch{font:600 14px/1.45 var(--ui);text-decoration:underline;text-underline-offset:4px;padding:10px 0}
+#findStay{grid-column:1/-1;color:#78532d;justify-self:start}
+.findBranch{flex:none;color:inherit}
+.choosePlace{display:block;margin:18px 0 10px;font:600 14px var(--ui)}
+.choosePlace select{display:block;position:static;opacity:1;margin-top:6px;max-width:100%;height:46px;background:white;border:1px solid #cabfae;font-size:16px}
+.finder{margin:16px 0;text-align:left;font:16px/1.45 var(--ui);color:#173630}
+.finder h3{font:600 16px var(--ui);margin:18px 0 8px}
+.finder p{font:14px/1.5 var(--ui);margin:5px 0 10px}
+.finder .partner,.rides{display:flex;flex-wrap:wrap;gap:8px}
+.finder a,.finder button{display:inline-flex;justify-content:center;align-items:center;padding:10px 13px;min-height:44px;border:1px solid #b4a384;font:500 14px var(--ui);text-decoration:none}
+.finder .mapFirst,.finder a:hover,.finder button:hover{background:#173630;color:white;border-color:#173630}
+.finder .mapFirst{width:100%}
+.rides{margin-top:8px}
+.rides a{flex:auto}
+@media(max-width:480px){.branchRow{gap:6px;flex-wrap:wrap}.branchRow a:first-child{min-width:40%}.branchRow .pin,.findBranch{font-size:13px}}

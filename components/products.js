@@ -489,7 +489,7 @@ function productCard(slug,site){
  const location=branchInfo?nameOf(branchInfo):site
  const label=t(name,...(productNames[slug]||[name,name]))
  const book=branchInfo?'<a class="link" href="'+bookingLink(site)+'" data-reserve="'+site+'">'+t('Chọn Hotel ','Select Hotel ','选择 Hotel ')+site+'</a>':''
- return '<div class="item"><button data-zoom><img loading="lazy" src="media/'+slug+'.jpg" alt=""><small>'+(location||'')+'</small><span>'+label+'</span><strong>'+(original?'<del>'+money(original)+'</del> ':'')+money(price)+'</strong></button>'+book+'</div>'
+ return '<div class="item"><button data-zoom><img loading="lazy" src="media/'+slug+'.jpg" alt=""><small>'+(location||'')+'</small><span>'+label+'</span><strong>'+(original?'<del>'+money(original)+'</del> ':'')+money(price)+'</strong></button>'+book+(branchInfo?findButton(branchInfo):'')+'</div>'
 }
 
 function catalog(keys){
@@ -509,3 +509,4 @@ function catalog(keys){
   return '<section><h3>'+headings[key]+'</h3>'+tiles+'</section>'
  }).join('')+'</div>'
 }
+

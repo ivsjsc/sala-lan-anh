@@ -25,4 +25,5 @@ Mở `index.html` trực tiếp hoặc phục vụ nguyên thư mục bằng má
 
 ## Video nền trang chủ
 
-Banner dùng ảnh WebP trước, sau đó tải một video MP4 không âm thanh theo khung hình ban đầu. Bản dọc dành cho màn hình dọc rộng tối đa 760 px. Không tự phát khi trình duyệt báo giảm chuyển động, tiết kiệm dữ liệu hoặc mạng 3G trở xuống. Video dừng khi banner khuất, tab ẩn, đổi ảnh hoặc mở hộp thoại. Nút xem giới thiệu vẫn mở riêng bản đầy đủ có âm thanh.
+Banner dùng ảnh WebP trước, sau đó tải một video MP4 không âm thanh theo khung hình ban đầu. Bản dọc dành cho màn hình dọc rộng tối đa 760 px. Không tự phát khi trình duyệt báo giảm chuyển động, hoặc tiết kiệm dữ liệu. Video dừng khi banner khuất, tab ẩn, đổi ảnh hoặc mở hộp thoại. Nút xem giới thiệu vẫn mở riêng bản đầy đủ có âm thanh.
+
