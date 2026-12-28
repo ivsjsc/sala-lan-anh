@@ -5,8 +5,13 @@ function renderHeader(){
  header.querySelector('.brand').href=homeLink('top')
  const names=serviceNames()
  $('#explore').innerHTML='<div class="choices">'+sections.map((key,i)=>'<a href="'+pageUrl(key)+'" '+(key===page?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[i]+'"/></svg>'+names[i]+'</a>').join('')+'</div>'
- $('nav').innerHTML='<a href="'+homeLink('top')+'">'+t('Trang chủ','Home','首页')+'</a><details class="discover"><summary>'+t('Khám phá','Explore','探索')+icon(3)+'</summary><div>'+sectionLinks()+'</div></details>'+
-  '<a href="'+pageUrl('khach-san')+'">'+names[1]+'</a>'+
+ if(!page)$('#explore').insertAdjacentHTML('afterbegin',`
+  <a class="businessSpot" href="${pageUrl('corporate-stays')}">
+   <span><small>LONG THÀNH · NHƠN TRẠCH</small><strong>${corporateTitle()}</strong>
+   <span>${t('Tìm cơ sở và nhận báo giá theo đoàn','Find a property and request a group quote','查找分店并获取团队报价')} →</span></span>
+  </a>`)
+ $('nav').innerHTML='<a href="'+homeLink('top')+'">'+t('Trang chủ','Home','首页')+'</a><details class="discover"><summary>'+t('Khám phá','Explore','探索')+icon(3)+'</summary><div>'+sectionLinks()+franchiseLink()+'</div></details>'+
+  aboutLink()+'<a href="'+pageUrl('khach-san')+'">'+names[1]+'</a>'+
   ['services','locations','gallery','contact'].map((key,i)=>'<a href="'+(key==='contact'?'#contact':homeLink(key))+'">'+t(['Tiện ích','Chi nhánh','Thư viện ảnh','Liên hệ'],['Amenities','Locations','Gallery','Contact'],['设施','分店','相册','联系我们'])[i]+'</a>').join('')
  $('#bookNow').href=homeLink('book')
  $('.language span').innerHTML=icon(6)+t('VI','EN','中文')+icon(3)

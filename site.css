@@ -154,3 +154,15 @@ dialog.introFilm:not(.photo){width:min(94vw,118svh,1080px);padding:0;background:
 .rides{margin-top:8px}
 .rides a{flex:auto}
 @media(max-width:480px){.branchRow{gap:6px;flex-wrap:wrap}.branchRow a:first-child{min-width:40%}.branchRow .pin,.findBranch{font-size:13px}}
+
+.businessSpot{display:block;margin-bottom:20px;background:linear-gradient(90deg,#09263b 5%,#09263be6 37%,#09263b22),url(room1.jpg) center 55%/cover;color:white;padding:clamp(24px,5vw,64px)}
+.businessSpot small{letter-spacing:2px;color:#f7d69e}
+.businessSpot strong{display:block;max-width:20ch;font:400 clamp(29px,4vw,53px)/1.24 var(--display);margin:14px 0 22px}
+.businessSpot span span{color:#ffe1af;font-weight:500}
+.businessSpot:hover span span{text-decoration:underline}
+.choices a[href^="corporate-stays"]{background:#09263b;color:#ffe1af;border-color:#daa558}
+.choices a[href^="corporate-stays"] svg,.discover a[href^="corporate-stays"],nav a[aria-current]{color:#f3cc91}
+.choices a[href^="corporate-stays"]:hover{background:#154362}
+@media(max-width:760px){
+ .businessSpot{background-image:linear-gradient(#09263b88,#09263bfa),url(room1.jpg);padding-top:80px}
+}
