@@ -122,3 +122,19 @@ dialog.introFilm:not(.photo){width:min(94vw,118svh,1080px);padding:0;background:
 .introFilm video{display:block;width:100%;aspect-ratio:16/9;background:black;max-height:68svh}
 .introFilm a{display:inline-block;margin:12px 20px;font-size:14px;color:#efd198}
 @media(max-height:480px){.introFilm a{display:none}.introFilm h2{padding-block:12px}.introFilm #close{top:0}}
+
+.hero picture,#heroFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.hero picture img{object-position:center}
+#heroFilm{opacity:0;transition:opacity .55s ease}
+#heroFilm.playing{opacity:1}
+.hero.alternate #heroFilm{opacity:0;transition:none}
+.hero .shade{background:linear-gradient(#00152abd,rgba(4,23,38,.43) 33%,rgba(3,20,33,.53) 57%,#00172985)}
+.heroActions{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px}
+.heroActions .watch{margin:0}
+#motion{width:46px;height:46px;border-radius:50%;background:#102b26ad;border:1px solid #ffffffa6;display:grid;place-items:center}
+#motion[hidden]{display:none}
+#motion::before{content:"";width:5px;height:14px;border-inline:3px solid white}
+#motion.paused::before{width:0;height:0;border:7px solid transparent;border-left:11px solid white;border-right:0;margin-left:3px}
+#motion:hover{background:#102b26}
+@media(max-width:420px){.heroActions .watch{font-size:13px;padding-inline:13px;gap:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#heroFilm,header,button,a{transition:none}}
