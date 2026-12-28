@@ -50,7 +50,28 @@ function showProperties(){
  }).join('')
 }
 
+function stayOptions(){
+ return [
+  [t('Ngắn ngày','Short visits','短期出差'),t('Một chuyến khảo sát nhà máy','A factory visit','工厂考察'),
+   t('Chọn khu vực làm việc rồi kiểm tra đường từ khách sạn đến đúng cổng nhà máy. Khi hỏi phòng, ghi giờ đến dự kiến, giờ vào ca và nhu cầu ăn sáng sớm để lễ tân kiểm tra.','Choose your work area and check the route to the correct factory gate. Include your arrival time, shift start and any early breakfast request so reception can check what is possible.','先选择工作区域，核对酒店到指定厂门的路线。询房时请注明预计抵达时间、上班时间和是否需要提前用早餐，以便前台核实。'),'room2.jpg'],
+  [t('Dài hạn','Long stays','长期派驻'),t('Chỗ ở cho cả kỳ công tác','A base for the whole assignment','为整个派驻期安排住宿'),
+   t('Ghi ngày bắt đầu, ngày dự kiến kết thúc và những cuối tuần bạn cần giữ phòng. Nếu cần bàn làm việc, giặt là hoặc gia hạn từng tháng, hãy đề nghị cơ sở xác nhận dịch vụ và chi phí riêng.','List your start date, expected end date and weekends when you need to keep the room. Ask the property to confirm a desk, laundry or monthly extensions and any additional costs.','注明开始和预计结束日期，以及周末是否留房。如需书桌、洗衣或按月续住，请向分店确认服务及额外费用。'),'room1.jpg'],
+  [t('Theo đoàn','Group stays','团队入住'),t('Nhiều nhóm đến khác ngày','Staggered arrivals','分批抵达'),
+   t('Chia lịch theo từng đợt với số người, số phòng và loại giường. Chỉ định người được phép đổi lịch và thống nhất khoản nào công ty thanh toán trước khi xác nhận phòng.','Break down guests, rooms and bed preferences by arrival date. Identify who can change dates and agree which costs the company will cover before confirming.','按抵达日期列出人数、房间数和床型需求。订房前请指定有权改期的联系人，并商定公司承担的费用。'),'sala3.jpg']
+ ]
+}
+
+function stayExample(){
+ return `<section class="night"><div class="block story">
+ <img loading="lazy" src="sala2.jpg" alt="Sala Lan Anh Hotel 10">
+ <div><span class="kicker">${t('Ví dụ bố trí đoàn','Example itinerary','团队住宿示例')}</span>
+ <h2>${t('5 phòng trong 14 đêm','5 rooms for 14 nights','5 间房，14 晚')}</h2>
+ <p>${t('Một đoàn kỹ sư thay ca sau tuần đầu. Nếu giữ đủ 5 phòng suốt hai tuần, doanh nghiệp cần báo giá cho 70 đêm phòng. Hãy ghi ngày bàn giao phòng và giờ đến của nhóm tiếp theo để lễ tân kiểm tra khoảng thời gian chuyển ca.','An engineering team rotates after week one. Keeping all five rooms for two weeks means requesting a quote for 70 room nights. Share the handover date and the next team’s arrival time so reception can check the changeover.','工程团队在第一周后轮换。若连续两周保留全部五间房，需按 70 间夜询价。请注明交接日期和下一批人员的抵达时间，方便前台核实衔接安排。')}</p>
+ <a href="#quote">${t('Soạn yêu cầu cho đoàn của bạn','Prepare your group enquiry','填写团队询价需求')} →</a></div></div></section>`
+}
+
 function render(){
+ const options=stayOptions()
  const old=$('#quoteForm')
  const values=old?new FormData(old):null
  const zone=$('#area')?.value||'0'
@@ -67,6 +88,7 @@ function render(){
   <p>${t('Giải pháp lưu trú dành cho chuyên gia và doanh nghiệp tại Đồng Nai.','Accommodation for visiting experts and business teams in Đồng Nai.','为同奈省的专家及企业团队提供住宿方案。')}</p>
   <a class="cta" href="#quote">${quote} ↗</a><a href="#finder">${find} ↓</a></div>
  </section>
+ ${guide(t('Đoàn của bạn lưu trú thế nào?','Plan your stay','选择住宿方式'),options)}
  <section class="block" id="finder"><span class="kicker">01 / Đồng Nai</span><h2>${find}</h2>
  <label>${t('Khu vực làm việc','Work area','工作区域')}<select id="area">${areas().map((a,i)=>`<option value="${i}">${a}</option>`).join('')}</select></label>
  <p>${t('Danh sách theo địa bàn, không xếp theo khoảng cách. Kiểm tra tuyến đến cổng làm việc và xác nhận tiện ích với từng cơ sở.','Grouped by district, without distance ranking. Check routes to your work entrance and confirm amenities with each property.','按地区列出，不按距离排序。请核对前往工作地点入口的路线，并向各店确认设施。')}</p>
@@ -80,12 +102,14 @@ function render(){
  <p>${t('Hai bên thỏa thuận về hợp đồng, thanh toán, hóa đơn và đầu mối quản lý đặt phòng.','Both parties agree on contract terms, payment, invoicing and booking coordination.','双方协商合同、付款、开票及预订管理事宜。')}</p>
  <ol>${steps.map(s=>'<li>'+s+'</li>').join('')}</ol>
  </section>
+ ${stayExample()}
  <section class="band" id="quote"><div class="block"><h2>${quote}</h2>${quoteForm()}</div></section>
  <section class="block"><h2>${t('Câu hỏi thường gặp','Frequently asked questions','常见问题')}</h2>
  ${questions().map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`
  $('#area').value=zone
  $('#area').onchange=showProperties
  showProperties()
+ bindGuide(options)
  bindQuote(values)
 }
 
