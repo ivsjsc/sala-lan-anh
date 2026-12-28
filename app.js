@@ -14,12 +14,77 @@ function fields(){
 for(const e of [start,end,hotel])e.onchange=fields
 const pictures=['sala2.jpg','sala1.jpg','sala3.jpg','room0.jpg','room1.jpg','room2.jpg','sala6.jpg','sala0.jpg','sala4.jpg']
 function caption(i){return t(['Sala Lan Anh Hotel 10','Mặt tiền khách sạn','Sala Lan Anh Hotel 16','Phòng nghỉ · Long Thành','Phòng giường đôi','Sảnh lễ tân · Long Thành','Không gian và tiện ích','Lễ trao giải năm 2025','Chứng nhận Top 10'],['Sala Lan Anh Hotel 10','Hotel exterior','Sala Lan Anh Hotel 16','Guest room · Long Thành','Double room','Reception · Long Thành','Spaces and facilities','2025 awards ceremony','Top 10 certificate'],['Sala Lan Anh Hotel 10','酒店外观','Sala Lan Anh Hotel 16','客房 · Long Thành','双人房','前台 · Long Thành','环境与设施','2025 年颁奖典礼','十强证书'])[i]}
+const hero=$('.hero'), background=$('#heroFilm'), motion=$('#motion')
+const portrait=matchMedia('(max-width: 760px) and (orientation: portrait)')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const network=navigator.connection
+const limitMotion=()=>reduced.matches||network?.saveData||['slow-2g','2g','3g'].includes(network?.effectiveType)
+let visible=false, ready=false, stopped=limitMotion(), failed=false
+
+function motionLabel(){
+ const label=stopped?t('Phát video nền','Play background video','播放背景视频'):t('Tạm dừng video nền','Pause background video','暂停背景视频')
+ motion.title=label
+ motion.setAttribute('aria-label',label)
+ motion.classList.toggle('paused',stopped)
+ motion.hidden=failed||slide!==0
+}
+function syncFilm(){
+ motionLabel()
+ if(failed||stopped||slide!==0||document.hidden||!visible||!ready||dialog.open){
+  background.pause()
+  return
+ }
+ if(!background.hasAttribute('src')){
+  background.muted=true
+  background.src=portrait.matches?'media/hero-mobile.mp4':'media/hero-wide.mp4'
+ }
+ if(background.paused)background.play().catch(err=>{
+  if(err.name==='AbortError')return
+  stopped=true
+  motionLabel()
+ })
+}
+background.addEventListener('playing',()=>background.classList.add('playing'))
+background.addEventListener('error',()=>{
+ failed=true
+ background.classList.remove('playing')
+ motionLabel()
+})
+motion.onclick=()=>{
+ stopped=!stopped
+ ready=true
+ visible=true
+ syncFilm()
+}
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting
+ syncFilm()
+}).observe(hero)
+document.addEventListener('visibilitychange',syncFilm)
+new MutationObserver(syncFilm).observe(dialog,{attributes:true,attributeFilter:['open']})
+function motionPreference(){
+ if(limitMotion()){stopped=true;syncFilm()}
+}
+reduced.addEventListener('change',motionPreference)
+network?.addEventListener('change',motionPreference)
+const poster=$('.hero picture img')
+poster.decode().catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ ready=true
+ syncFilm()
+})))
+
 function show(i){
- $('.credit').textContent=caption(i)
- $('.hero img').alt=caption(i)
  slide=i
- $('.hero img').src=pictures[i]
- all('.bars button').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-label',t('Ảnh ','Image ','图片 ')+(j+1))})
+ $('.credit').textContent=i?caption(i):''
+ const alternate=$('#alternate')
+ if(i){
+  alternate.src=pictures[i]
+  alternate.alt=caption(i)
+ }
+ alternate.hidden=!i
+ hero.classList.toggle('alternate',!!i)
+ syncFilm()
+ all('.bars button').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-pressed',j===i);b.setAttribute('aria-label',t('Ảnh ','Image ','图片 ')+(j+1))})
  $('#tag').textContent=i?t('Khép lại ngày dài trong không gian ấm cúng','A quiet retreat at the end of the day','结束忙碌的一天，享受温馨时光'):t('Một khoảng bình yên giữa lòng Đồng Nai','A peaceful escape in the heart of Đồng Nai','在同奈省中心，享一隅宁静')
 }
 
