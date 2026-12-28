@@ -28,6 +28,10 @@ const branches=[
 const nameOf=b=>'Hotel '+b[0]+' · '+regions[b[1]]
 const outgoing=(url,text,cls='')=>'<a class="'+cls+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+'</a>'
 const sections=['sala-coffee','khach-san','massage','lan-anh-club-pickleball','mua-sam','corporate-stays']
+const aboutTitle=()=>t('Về chúng tôi','About us','关于我们')
+const franchiseTitle=()=>t('Nhượng quyền','Franchising','品牌加盟')
+const aboutLink=()=>'<a href="'+pageUrl('ve-chung-toi')+'" '+(page==='ve-chung-toi'?'aria-current="page"':'')+'>'+aboutTitle()+'</a>'
+const franchiseLink=()=>'<a href="'+pageUrl('ve-chung-toi')+'#franchise">'+franchiseTitle()+'</a>'
 const corporateTitle=()=>t('Lưu trú chuyên gia & doanh nghiệp','Corporate & Expert Stays','企业及专家住宿')
 const serviceNames=()=>[t('Lan Anh Coffee & Nhà hàng','Lan Anh Coffee & Restaurant','Lan Anh 咖啡厅与餐厅'),t('Khách sạn','Hotels','酒店'),...(language==='zh'?['Lan Anh 美容中心','Lan Anh 匹克球俱乐部','Lan Anh 便利店']:['Lan Anh Beauty Center','Lan Anh Club Pickleball','Lan Anh Mart']),corporateTitle()]
 

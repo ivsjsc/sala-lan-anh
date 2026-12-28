@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Về chúng tôi | Sala Lan Anh</title>
+<meta name="description" content="Sala Lan Anh Hotel &amp; Villas tại Đồng Nai và thông tin hợp tác nhượng quyền.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="corporate.css">
+<body id="top" data-page="ve-chung-toi">
+<main id="corporate">
+ <div hidden id="explore"></div>
+ <div id="about"></div>
+</main>
+<script src="components/shared.js"></script>
+<script src="components/header.js"></script>
+<script src="components/footer.js"></script>
+<script src="components/dialog.js"></script>
+<script src="components/contact.js"></script>
+<script>
+function render(){
+ const intro=t('Sala Lan Anh Hotel & Villas có các cơ sở lưu trú tại Long Thành và Nhơn Trạch, Đồng Nai. Khách có thể chọn phòng cho chuyến đi cá nhân, gia đình hoặc đoàn chuyên gia theo địa điểm làm việc.','Sala Lan Anh Hotel & Villas offers accommodation in Long Thành and Nhơn Trạch, Đồng Nai. Individuals, families and project teams can explore properties by location.','Sala Lan Anh Hotel & Villas 在同奈省隆城和仁泽设有分店。个人、家庭和项目团队可根据行程和工作地点选择住宿。')
+ document.title=aboutTitle()+' · '+franchiseTitle()+' | Sala Lan Anh'
+ $('meta[name=description]').content=intro
+ $('#about').innerHTML=`
+ <section class="cover">
+  <img src="sala2.jpg" alt="Sala Lan Anh Hotel 10">
+  <div><span class="kicker">Sala Lan Anh Hotel & Villas</span>
+  <h1>${aboutTitle()}</h1><p>${intro}</p>
+  <a class="cta" href="#franchise">${franchiseTitle()} ↓</a>
+  <a href="${pageUrl('corporate-stays')}">${corporateTitle()} →</a>
+  <a href="${homeLink('locations')}">${t('Xem các cơ sở','Explore locations','查看分店')} →</a></div>
+ </section>
+ <section class="block" id="franchise">
+  <span class="kicker">Sala Lan Anh</span><h2>${franchiseTitle()}</h2>
+  <p>${t('Bạn đang vận hành khách sạn hoặc đầu tư khu nghỉ dưỡng? Hồ sơ giới thiệu mô hình hợp tác, trách nhiệm vận hành và cách đánh giá chi phí từng dự án. Trang 7 có phiếu thông tin để chuẩn bị cho buổi trao đổi.','Managing a hotel or investing in a resort? The brochure outlines the partnership, operating responsibilities and project costs. Use the worksheet on page 7 to prepare for a conversation.','您正在经营酒店或投资度假村吗？加盟资料介绍合作模式、运营职责及项目成本评估方法。可填写第七页的项目资料表，为洽谈做准备。')}</p>
+  <p>${t('Bản dự thảo · 7 trang · Tiếng Việt','Draft · 7 pages · Vietnamese','草案 · 共 7 页 · 越南语')}</p>
+  <div class="routes">
+   ${outgoing('ho-so-nhuong-quyen.html',t('Xem hồ sơ nhượng quyền','View franchise brochure','查看加盟资料')+' ↗','cta')}
+   <a download href="ho-so-nhuong-quyen.pdf">${t("Tải PDF","Download PDF","下载 PDF")} ↓</a>
+   <a download="Sala-Lan-Anh-Ho-so-nhuong-quyen.html" href="ho-so-nhuong-quyen.html">${t('Tải hồ sơ','Download brochure','下载资料')} (HTML) ↓</a>
+   ${$('#contact a[href^="mailto:"]').outerHTML}
+  </div>
+ </section>`
+}
+renderSite()
+</script>
+</body></html>
