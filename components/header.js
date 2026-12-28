@@ -4,6 +4,9 @@ const marks=['M4 10h15v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7zM19 11h1a3 3 0 0 1-2 6M3
 function renderHeader(){
  header.querySelector('.brand').href=homeLink('top')
  const names=serviceNames()
+ const current=page||'index'
+ const corporate=typeof segments==='function'
+
  $('#explore').innerHTML='<div class="choices">'+sections.map((key,i)=>'<a href="'+pageUrl(key)+'" '+(key===page?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[i]+'"/></svg>'+names[i]+'</a>').join('')+'</div>'
  if(!page)$('#explore').insertAdjacentHTML('afterbegin',`
   <a class="businessSpot" href="${pageUrl('corporate-stays')}">
@@ -14,6 +17,13 @@ function renderHeader(){
   aboutLink()+'<a href="'+pageUrl('khach-san')+'">'+names[1]+'</a>'+
   '<a href="'+pageUrl('resort')+'" '+(page==='resort'?'aria-current="page"':'')+'>'+resorts.label()+'</a>'+
   ['services','locations','contact'].map((key,i)=>'<a href="'+(key==='contact'?'#contact':homeLink(key))+'">'+t(['Tiện ích','Chi nhánh','Liên hệ'],['Amenities','Locations','Contact'],['设施','分店','联系我们'])[i]+'</a>').join('')
+ for(const a of all('#siteNav a')){
+  const target=a.getAttribute('href').split('?')[0]
+  if(target===current+'.html'||(!page&&target==='#top'))a.setAttribute('aria-current','page')
+  if(corporate&&target==='corporate-stays.html')a.classList.add('activeGroup')
+ }
+ $('.discover').classList.toggle('activeGroup',corporate||!!$('.discover a[aria-current]'))
+ $('nav').setAttribute('aria-label',t('Điều hướng chính','Main navigation','主导航'))
  $('#bookNow').href=homeLink('book')
  $('.language span').innerHTML=icon(6)+t('VI','EN','中文')+icon(3)
  $('#lang').value=language
@@ -23,7 +33,13 @@ function renderHeader(){
 
 
 }
-document.addEventListener('click',e=>{if(!e.target.closest('.discover summary'))$('.discover').open=false})
+function dismissNavigation(e){
+ if(!header.contains(e.target)||e.target.closest('.language,.brand,#bookNow'))setMenu(false)
+ else if(!e.target.closest('.discover'))$('.discover').open=false
+}
+document.addEventListener('click',dismissNavigation)
+document.addEventListener('focusin',dismissNavigation)
+matchMedia('(max-width:1150px)').addEventListener('change',()=>setMenu(false))
 function setMenu(open){
  header.classList.toggle('open',open)
  $('#menu').setAttribute('aria-expanded',String(open))
@@ -42,6 +58,7 @@ $('#menu').onclick=e=>{
 }
 header.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)})
 $('#lang').onchange=e=>{
+ setMenu(false)
  language=e.target.value
  try{localStorage.setItem(languageKey,language)}catch{}
  const url=new URL(location.href)

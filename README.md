@@ -27,3 +27,17 @@ Mở `index.html` trực tiếp hoặc phục vụ nguyên thư mục bằng má
 
 Banner dùng ảnh WebP trước, sau đó tải một video MP4 không âm thanh theo khung hình ban đầu. Bản dọc dành cho màn hình dọc rộng tối đa 760 px. Không tự phát khi trình duyệt báo giảm chuyển động, hoặc tiết kiệm dữ liệu. Video dừng khi banner khuất, tab ẩn, đổi ảnh hoặc mở hộp thoại. Nút xem giới thiệu vẫn mở riêng bản đầy đủ có âm thanh.
 
+
+## Lưu trú doanh nghiệp
+
+Mở `corporate-stays.html?lang=vi#solutions` để chọn nhóm. Mỗi trang nhóm dùng tên tệp trùng với `id` trong `segments.js`. Tệp này cung cấp tên, ảnh, biểu tượng, nội dung ba ngôn ngữ, khu vực gợi ý ban đầu và liên kết liên quan. `solution.js` dựng trang, `finder.js` dùng chung dữ liệu chi nhánh và danh mục phòng. Khi chỉnh nội dung, đối chiếu cả metadata tĩnh trong HTML và `sitemap.xml`.
+
+Liên kết báo giá chỉ mang ngôn ngữ và mã nhóm, ví dụ `corporate-stays.html?lang=en&segment=manufacturing#quote`. Chỉ các mã đã khai báo mới được chọn. Mọi thay đổi trên biểu mẫu làm mất hiệu lực bản nháp trước. Khách tự sao chép nội dung và gửi bằng ứng dụng email hoặc Zalo. Liên kết email chỉ đặt tiêu đề chung để thông tin liên hệ không đi vào URL. Không ghi thông tin khách vào localStorage.
+
+## Kiểm tra trước khi phát hành
+
+- Chạy `python3 -m http.server 8000 --bind 127.0.0.1` tại gốc kho. Kiểm tra giao diện tiếng Việt, Anh và Trung giản thể ở 375, 390, 768, 1024 và 1440 px.
+- Mở từng thẻ bằng bàn phím, đổi khu vực và ngôn ngữ, kiểm tra hai liên kết liên quan, chuyển sang báo giá, thử ngày không hợp lệ và kiểm tra nhóm trong bản nháp. Chỉ dùng dữ liệu giả và không gửi đi.
+- Kiểm tra liên kết cũ `index.html?hotel=16#book`, video nền, menu, các mục dịch vụ, Resort và Nhượng quyền. Không đổi cấu hình Kamra để thử giao diện.
+- Xác nhận nội dung với đơn vị vận hành, kiểm tra liên kết liên hệ và quyền dùng ảnh trước khi gộp nhánh. Sau khi được duyệt phát hành, kiểm tra tài nguyên tĩnh và URL ngôn ngữ tại đường dẫn con /sala-lan-anh/.
+- Sitemap liệt kê URL mặc định tiếng Việt và hai biến thể en, zh. Các tham số lọc, nhóm khách và chi nhánh không tạo trang chỉ mục riêng. Khai báo sitemap trong Search Console sau khi phát hành. robots.txt có hiệu lực ở gốc tên miền, cần phối hợp với quản trị ivsjsc.github.io nếu cần quy tắc cho toàn miền. Tệp hồ sơ dự thảo không nằm trong sitemap. Việc này không ngăn truy cập công khai.

@@ -64,6 +64,22 @@ function renderSite(){
  renderFooter()
  renderContact()
  render()
+ updateMetadata()
+}
+
+function updateMetadata(){
+ const meta=$('meta[name="description"]')
+ if(!page){
+  document.title=t('Khách sạn và villa','Hotels and villas','酒店与别墅')+' | Sala Lan Anh · Đồng Nai'
+  meta.content=t('Khám phá khách sạn, villa và dịch vụ của Sala Lan Anh tại Long Thành và Nhơn Trạch, Đồng Nai. Tra cứu cơ sở và hỏi phòng.','Find Sala Lan Anh hotels, villas and services in Long Thành and Nhơn Trạch, Đồng Nai. Browse properties and enquire about rooms.','探索同奈省隆城和仁泽的 Sala Lan Anh 酒店、别墅及服务，查看分店并咨询客房。')
+ }
+ const canonical=$('link[rel="canonical"]')
+ const url=new URL(canonical.href)
+ url.search=language==='vi'?'':'?lang='+language
+ canonical.href=url.href
+ $('meta[property="og:url"]').content=url.href
+ $('meta[property="og:title"]').content=document.title
+ $('meta[property="og:description"]').content=meta.content
 }
 
 const destination=b=>'Sala Lan Anh Hotel '+b[0]+', '+b[2]+', '+regions[b[1]]+', Đồng Nai'
