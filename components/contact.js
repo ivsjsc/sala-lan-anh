@@ -26,6 +26,7 @@ function updateBackTop(){$('#backTop').hidden=scrollY<300}
 window.addEventListener('scroll',updateBackTop,{passive:true})
 updateBackTop()
 
+// Only add ride links verified in the provider app for the specific branch and entrance.
 function finderLinks(b){
  const id=b[0]
  const stay=!page&&$('#arrival').value&&$('#departure').value>$('#arrival').value
@@ -38,13 +39,12 @@ function finderLinks(b){
  return '<section class="finder"><strong>'+findTitle(b)+'</strong><p class="destination">'+destination(b)+'</p>'+
  outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst')+
  (shared?'<p>'+t('Hotel 6 và 8 chung ghim. Hãy xác nhận số căn với lễ tân trước khi đặt xe.','Hotels 6 and 8 share a pin. Confirm the unit before booking a ride.','6 号与 8 号酒店共用定位点，叫车前请向前台确认楼号。')+'</p>':'')+
+ '<button type="button" data-copy-place aria-live="polite">'+t('Sao chép địa chỉ','Copy address','复制地址')+'</button>'+
  '<h3>'+t('Đặt phòng','Book a stay','预订客房')+'</h3><div class="partner">'+
  (id===3?outgoing(agoda,'Agoda ↗'):'')+outgoing(booking,id===11?'Booking.com ↗':t('Tìm trên Booking.com','Search Booking.com','在 Booking.com 搜索')+' ↗')+
  (id===11?outgoing(trip,'Trip.com ↗'):'')+'</div>'+
  (id===11?'':'<p>'+t('Kiểm tra địa chỉ trong kết quả tìm kiếm.','Check the address in search results.','请核对搜索结果中的地址。')+'</p>')+
- '<h3>'+t('Đặt xe','Book a ride','叫车')+'</h3><p>'+t('Sao chép địa chỉ rồi dán vào ô điểm đến trong ứng dụng.','Copy the address and paste it as the destination in your app.','复制地址并粘贴到叫车应用的目的地栏。')+'</p>'+
- '<button type="button" data-copy-place aria-live="polite">'+t('Sao chép địa chỉ','Copy address','复制地址')+'</button><div class="rides">'+
- outgoing('https://grab.onelink.me/2695613898?af_dp=grab%3A%2F%2Fopen','Grab ↗')+outgoing('https://www.greensm.com/vn-vi','Xanh SM ↗')+outgoing('https://be.com.vn/','be ↗')+'</div></section>'
+ '</section>'
 }
 let lastLocation
 function finderPicker(b=(!page&&$('#place').options.length?branch():lastLocation||branches[0])){
