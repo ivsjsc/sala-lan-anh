@@ -166,3 +166,13 @@ dialog.introFilm:not(.photo){width:min(94vw,118svh,1080px);padding:0;background:
 @media(max-width:760px){
  .businessSpot{background-image:linear-gradient(#09263b88,#09263bfa),url(room1.jpg);padding-top:80px}
 }
+
+.resortShowcase{color:#09263b;text-align:center;margin-block:48px}
+.resortShowcase .kicker{color:#875b29;letter-spacing:3px}
+.resortShowcase h2{text-wrap:balance;font-size:clamp(30px,3.6vw,54px);margin:16px auto 32px}
+.resortList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.resortList article{background:linear-gradient(155deg,#174761,#082439);color:#fffaf0;padding:30px 12px 42px}
+.resortList article:last-child{background:linear-gradient(155deg,#285854,#0b302e)}
+.resortList svg{display:block;width:100%;height:auto;color:#ebc78c;stroke-width:1}
+.resortList article h3{color:inherit;font:400 clamp(26px,3vw,42px)/1.25 var(--display);margin:20px 0 10px}
+.resortList span{color:#ffe1ae;font:500 15px/1.5 var(--ui)}
