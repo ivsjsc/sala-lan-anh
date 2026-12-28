@@ -14,8 +14,15 @@ function film(id,title){
 
 function renderFeature([kicker,description,actions],content){
  const title=serviceNames()[sections.indexOf(page)]
+ $('meta[name=description]').content=description
  document.title=title+' | Sala Lan Anh'
  $('#feature').innerHTML='<div class="featureHead"><div><div class="kicker">'+kicker+'</div><h1>'+title+'</h1><p>'+description+'</p></div><div class="featureLinks">'+actions+'</div></div>'+content+'<p class="sources">'+outgoing(originSite+page+'/',t('Xem trang gốc','View original page','查看原网页')+' ↗')+'</p>'
+ const next={ 'sala-coffee':'mua-sam','mua-sam':'sala-coffee',massage:'khach-san','lan-anh-club-pickleball':'sala-coffee','khach-san':'corporate-stays' }[page]
+ const link=document.createElement('a')
+ link.className='serviceNext'
+ link.href=pageUrl(next)+(next==='corporate-stays'?'#solutions':'')
+ link.textContent=(next==='corporate-stays'?t('Giải pháp cho từng đoàn','Team accommodation','团队住宿方案'):serviceNames()[sections.indexOf(next)])+' →'
+ $('#feature .sources').before(link)
  bindFeature()
 }
 function bindFeature(){
