@@ -15,7 +15,7 @@ function film(id,title){
 function renderFeature([kicker,description,actions],content){
  const title=serviceNames()[sections.indexOf(page)]
  document.title=title+' | Sala Lan Anh'
- $('#feature').innerHTML='<div class="featureHead"><div><div class="kicker">'+kicker+'</div><h1>'+title+'</h1><p>'+description+'</p></div><div class="featureLinks">'+actions+'</div></div>'+content+'<p class="sources">'+outgoing(originSite+page+'/',t('Xem trang gốc','View original page')+' ↗')+'</p>'
+ $('#feature').innerHTML='<div class="featureHead"><div><div class="kicker">'+kicker+'</div><h1>'+title+'</h1><p>'+description+'</p></div><div class="featureLinks">'+actions+'</div></div>'+content+'<p class="sources">'+outgoing(originSite+page+'/',t('Xem trang gốc','View original page','查看原网页')+' ↗')+'</p>'
  bindFeature()
 }
 function bindFeature(){

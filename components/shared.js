@@ -1,8 +1,15 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const page=document.body.dataset.page
 const params=new URLSearchParams(location.search)
-let english=params.get('lang')==='en'
-const t=(vi,en)=>english?en:vi
+const languages=['vi','zh','en']
+const languageKey='sala.language'
+let language=params.get('lang')
+if(language==='zh-CN'||language==='zh-Hans')language='zh'
+if(!languages.includes(language)){
+ try{language=localStorage.getItem(languageKey)}catch{}
+ if(!languages.includes(language))language='vi'
+}
+const t=(vi,en,zh)=>language==='zh'?zh:language==='en'?en:vi
 const paths=['M20 10Q20 16 12 22Q4 16 4 10A8 8 0 1 1 20 10M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10','M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 14H10M14 14H16M8 17H10','M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21','M6 9L12 15L18 9','M15 5L8 12L15 19','M9 5L16 12L9 19','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M2 12H22M12 2Q3 12 12 22Q21 12 12 2','M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21']
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'
 const regions=['Long Thành','Nhơn Trạch']
@@ -21,11 +28,11 @@ const branches=[
 const nameOf=b=>'Hotel '+b[0]+' · '+regions[b[1]]
 const outgoing=(url,text,cls='')=>'<a class="'+cls+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+'</a>'
 const sections=['sala-coffee','khach-san','massage','lan-anh-club-pickleball','mua-sam']
-const serviceNames=()=>[t('Lan Anh Coffee & Nhà hàng','Lan Anh Coffee & Restaurant'),t('Khách sạn','Hotels'),'Lan Anh Beauty Center','Lan Anh Club Pickleball','Lan Anh Mart']
+const serviceNames=()=>[t('Lan Anh Coffee & Nhà hàng','Lan Anh Coffee & Restaurant','Lan Anh 咖啡厅与餐厅'),t('Khách sạn','Hotels','酒店'),...(language==='zh'?['Lan Anh 美容中心','Lan Anh 匹克球俱乐部','Lan Anh 便利店']:['Lan Anh Beauty Center','Lan Anh Club Pickleball','Lan Anh Mart'])]
 
 function pageUrl(key,hotelId){
  const query=new URLSearchParams()
- if(english)query.set('lang','en')
+ query.set('lang',language)
  if(hotelId)query.set('hotel',hotelId)
  return key+'.html'+(query.size?'?'+query:'')
 }
@@ -39,7 +46,7 @@ const columns=foot=>regions.map((region,k)=>'<div><h3>'+region+'</h3>'+branches.
  }).join('')+'</div>').join('')
 
 function renderSite(){
- document.documentElement.lang=t('vi','en')
+ document.documentElement.lang=t('vi','en','zh-Hans')
  renderHeader()
  renderFooter()
  renderContact()
