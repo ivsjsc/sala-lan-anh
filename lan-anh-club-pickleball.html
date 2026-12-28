@@ -18,9 +18,9 @@
 <script src="explore.js"></script>
 <script>
 function render(){
- const intro=[t('Đặt sân tại Long Thành','Book a court in Long Thành'),t('Sân ở 318 Nguyễn Hữu Cảnh, Long Thành. Chọn ngày và khung giờ trên KiotViet, sau đó kiểm tra giá và xác nhận của câu lạc bộ.','Find the club at 318 Nguyễn Hữu Cảnh, Long Thành. Choose a date and time on KiotViet, then check the rate and club confirmation.'),outgoing('https://booksalon.kiotviet.vn/d4ec6c9d',t('Đặt sân qua KiotViet','Book on KiotViet'),'cta')+map('Lan Anh Club Pickleball 318 Nguyễn Hữu Cảnh')+call('0898 682 868',t('Gọi đặt sân','Call club'))]
- const content='<div class="facts"><b>9 '+t('sân','courts')+'</b><b>3.500 m²</b><b>24/7</b></div><p>'+t('Câu lạc bộ có huấn luyện viên hướng dẫn người mới và người chơi muốn nâng cao kỹ năng. Liên hệ trước để xác nhận giờ sân trống, giá thuê và lịch tập.','Coaching is available for beginners and experienced players. Contact the club to confirm court availability, fees and training times.')+'</p>'+
-   film('JZxDfkcT2hY',t('Khai trương câu lạc bộ · 06/01/2025','Club opening · 6 January 2025'))+album('club',16,t('Sân đấu & hoạt động câu lạc bộ','Courts & club events'))
+ const intro=[t('Đặt sân tại Long Thành','Book a court in Long Thành','预订 Long Thành 球场'),t('Sân ở 318 Nguyễn Hữu Cảnh, Long Thành. Chọn ngày và khung giờ trên KiotViet, sau đó kiểm tra giá và xác nhận của câu lạc bộ.','Find the club at 318 Nguyễn Hữu Cảnh, Long Thành. Choose a date and time on KiotViet, then check the rate and club confirmation.','球场位于 318 Nguyễn Hữu Cảnh, Long Thành。请在 KiotViet 选择日期和时段，核对价格并确认俱乐部已接受预订。'),outgoing('https://booksalon.kiotviet.vn/d4ec6c9d',t('Đặt sân qua KiotViet','Book on KiotViet','通过 KiotViet 预订'),'cta')+map('Lan Anh Club Pickleball 318 Nguyễn Hữu Cảnh')+call('0898 682 868',t('Gọi đặt sân','Call club','致电俱乐部'))]
+ const content='<div class="facts"><b>9 '+t('sân','courts','片球场')+'</b><b>3.500 m²</b><b>24/7</b></div><p>'+t('Câu lạc bộ có huấn luyện viên hướng dẫn người mới và người chơi muốn nâng cao kỹ năng. Liên hệ trước để xác nhận giờ sân trống, giá thuê và lịch tập.','Coaching is available for beginners and experienced players. Contact the club to confirm court availability, fees and training times.','俱乐部为初学者及进阶球员提供教练指导。请提前联系俱乐部确认空场时间、费用和课程安排。')+'</p>'+
+   film('JZxDfkcT2hY',t('Khai trương câu lạc bộ · 06/01/2025','Club opening · 6 January 2025','俱乐部开业 · 2025 年 1 月 6 日'))+album('club',16,t('Sân đấu & hoạt động câu lạc bộ','Courts & club events','球场与俱乐部活动'))
  renderFeature(intro,content)
 }
 renderSite()

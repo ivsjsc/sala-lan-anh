@@ -345,3 +345,6 @@ const coffeeLabels=[
  "",
  "YELLOW SAND"
 ]
+
+const coffeeEnglish='Bạc xỉu milk coffee|Coconut coffee|Black coffee|Hazelnut coffee|Fresh milk coffee|Milk coffee|Hazelnut chocolate|Black tea with cheese foam|Black milk tea|Green tea with cheese foam|Peach and passion fruit green tea|Jasmine peach green tea with cheese foam|Green milk tea|Orange, peach and strawberry oolong|Mango, kumquat and strawberry oolong|Orange, mango and passion fruit tea|Lemon tea|Peach, orange and lemongrass tea|Peach tea with cheese foam|Rose tea with cheese foam|Mango oolong with cheese foam|Cinnamon and licorice tea|Strawberry milk tea|Red bean milk tea with cheese foam|Sala milk tea|Blueberry milk tea|Jasmine green tea|Pink guava green tea|Mango and kumquat tea|Strawberry Yo tea|Blueberry Yo tea|Mango Yo tea||Yellow Sand'.split('|')
+const coffeeChinese='越式奶咖 Bạc xỉu|椰子咖啡|黑咖啡|榛果咖啡|鲜奶咖啡|牛奶咖啡|榛果巧克力|芝士奶盖红茶|红茶奶茶|芝士奶盖绿茶|蜜桃百香果绿茶|芝士奶盖茉莉蜜桃绿茶|奶绿|香橙蜜桃草莓乌龙茶|芒果金桔草莓乌龙茶|香橙芒果百香果茶|柠檬茶|蜜桃香橙香茅茶|芝士奶盖蜜桃茶|芝士奶盖玫瑰茶|芝士奶盖芒果乌龙茶|肉桂甘草茶|草莓奶茶|芝士奶盖红豆奶茶|Sala 奶茶|蓝莓奶茶|茉莉绿茶|红心番石榴绿茶|芒果金桔茶|草莓 Yo 茶|蓝莓 Yo 茶|芒果 Yo 茶||Yellow Sand'.split('|')
