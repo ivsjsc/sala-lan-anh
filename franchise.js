@@ -1,3 +1,34 @@
+function hotelStandards(){
+ const groups=[
+ t(['Quy mô và kiến trúc','Từ 80 phòng ngủ. Diện tích tối thiểu gồm cả phòng vệ sinh là 21 m² cho phòng đơn và 25 m² cho phòng đôi.','Kiến trúc hài hòa, nội thất đồng bộ, sang trọng.','Có sảnh đón khách, chỗ đỗ xe, thang máy và tiện nghi cho người khuyết tật.'],
+ ['Scale and design','At least 80 rooms. Minimum area including bathroom is 21 m² for a single and 25 m² for a double.','Coordinated architecture and refined interiors.','Lobby, parking, lifts and accessible facilities.'],
+ ['规模与设计','至少80间客房。含卫生间，单人房至少21平方米，双人房至少25平方米。','建筑协调，室内设计统一雅致。','设有大堂、停车位、电梯及无障碍设施。']),
+ t(['Trang thiết bị phòng ngủ','Giường, nệm và bộ chăn ga gối chất lượng cao. Cách âm và chiếu sáng tốt.','Điều hòa, TV, Wi-Fi, điện thoại, minibar, két sắt, bàn làm việc và tủ quần áo.','Phòng tắm riêng có nước nóng lạnh, máy sấy tóc, khăn và đồ dùng cá nhân.'],
+ ['Guest rooms','Quality beds, mattresses and linens, effective sound insulation and lighting.','Air conditioning, TV, Wi-Fi, phone, minibar, safe, desk and wardrobe.','Private bathroom with hot and cold water, hairdryer, towels and toiletries.'],
+ ['客房设施','优质床具、床垫及床品，良好的隔音与照明。','空调、电视、无线网络、电话、迷你吧、保险箱、书桌及衣柜。','独立卫浴配冷热水、吹风机、毛巾及洗漱用品。']),
+ t(['Tiện ích và dịch vụ','Nhà hàng, quầy bar, phòng họp, hội nghị và phòng tập thể dục.','Hồ bơi có thể được xem xét miễn trong một số trường hợp theo chú thích (2) của tiêu chuẩn.','Lễ tân và bảo vệ 24/24, dọn phòng hằng ngày, giặt là và phục vụ ăn uống tại phòng.'],
+ ['Facilities and services','Restaurant, bar, meeting and conference facilities, gym.','A pool exemption may be considered under note (2) of the standard.','24-hour reception and security, daily housekeeping, laundry and in-room dining.'],
+ ['配套与服务','餐厅、酒吧、会议场地和健身房。','符合标准注（2）规定时，可考虑豁免泳池要求。','全天候前台与安保，每日清洁、洗衣和送餐服务。']),
+ t(['Nhân sự và vận hành','Quản lý có chuyên môn và kinh nghiệm. Nhân viên được đào tạo nghiệp vụ, đáp ứng yêu cầu ngoại ngữ theo vị trí.','Đồng phục, bảng tên và tác phong chuyên nghiệp. Có quy trình phục vụ và xử lý khiếu nại rõ ràng.'],
+ ['People and operations','Qualified, experienced managers and trained staff with role-specific language skills.','Uniforms, name badges, professional conduct and clear service and complaint procedures.'],
+ ['人员与运营','管理人员具备专业能力和经验。员工接受岗位培训并满足相应外语要求。','统一着装、佩戴工牌、举止专业，明确服务与投诉处理流程。']),
+ t(['An toàn và vệ sinh','Bảo đảm an ninh trật tự, phòng cháy chữa cháy, lối thoát hiểm và nguồn điện dự phòng.','Bảo đảm an toàn thực phẩm, xử lý rác và nước thải, bảo vệ môi trường và bảo trì thiết bị định kỳ.'],
+ ['Safety and hygiene','Security, fire protection, emergency exits and backup power.','Food safety, waste and wastewater treatment, environmental protection and regular maintenance.'],
+ ['安全与卫生','落实治安、消防、疏散通道与备用电源要求。','保障食品安全，处理垃圾与污水，保护环境并定期维护设备。']),
+ t(['Điều kiện xếp hạng','Đạt 257/257 tiêu chí bắt buộc và tối thiểu 62/77 điểm khuyến khích.','Từng cơ sở chỉ công bố hạng 4 sao khi có quyết định công nhận còn hiệu lực của cơ quan có thẩm quyền.'],
+ ['Rating requirements','Meet all 257 mandatory criteria and score at least 62 out of 77 optional points.','Each property needs valid official recognition before advertising four stars.'],
+ ['评星条件','满足全部257项必备标准，鼓励项目至少获得77分中的62分。','各门店须获主管机关正式认定且在有效期内，方可宣传四星等级。'])
+ ]
+ return `<section id="standards" class="block">
+ <div><span class="kicker">TCVN 4391:2015 · <span aria-hidden="true">★★★★</span></span>
+ <h2>${t('Tiêu chuẩn khách sạn 4 sao','Four-star hotel standards','四星级酒店标准')}</h2>
+ <p>${t('Tóm tắt cho khách sạn thông thường. Khu nghỉ dưỡng áp dụng bộ tiêu chí riêng theo loại hình.','Summary for standard hotels. Resort hotels follow separate criteria.','本摘要适用于普通酒店。度假酒店另有相应标准。')}</p>
+ <div class="minimums">${[80,'21 m²','25 m²'].map((v,i)=>'<div><strong>'+v+'</strong>'+t(['Phòng tối thiểu','Phòng đơn','Phòng đôi'],['Min. rooms','Single','Double'],['最少客房数','单人房','双人房'])[i]+'</div>').join('')}</div>
+ <p>${t('Khách sạn dưới 80 phòng vẫn có thể áp dụng chuẩn dịch vụ nội bộ của Sala Lan Anh hướng tới 4 sao, nhưng chưa đủ quy mô để được công nhận hạng này.','Hotels with fewer than 80 rooms may adopt Sala Lan Anh’s internal service standards but fall short of the four-star room count.','不足80间客房的普通酒店可采用品牌内部服务标准，但尚未达到四星级规模要求。')}</p>
+ <a href="https://kientructrangkim.com/wp-content/uploads/2019/09/tieu-chuan-khach-san-4391-2015.pdf#page=36" target="_blank" rel="noopener">${t('Đọc toàn văn','Read the standard in Vietnamese','查看越南语原文')} (PDF) ↗</a></div>
+ <div>${groups.map(([name,...items],i)=>`<details ${i===0?'open':''}><summary><span>0${i+1}</span> ${name}</summary><ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul></details>`).join('')}</div></section>`
+}
+
 function projectOptions(){
  return [
   [t('Khách sạn','Existing hotel','在营酒店'),t('Giữ lại gì khi đổi thương hiệu?','What can you keep when rebranding?','更换品牌时可以保留什么？'),
@@ -29,10 +60,12 @@ function render(){
  $('#partnership').innerHTML=`
  <section class="cover">
   <img src="sala3.jpg" alt="Sala Lan Anh Hotel 16" fetchpriority="high">
-  <div><span class="kicker">Sala Lan Anh Hotel & Villas</span><h1>${title}</h1><p>${intro}</p>
+  <div><span class="kicker">${t('Định hướng phát triển · Toàn quốc','Development vision · Vietnam','发展方向 · 越南全国')}</span><h1>${t('Thương hiệu Sala Lan Anh đẩy mạnh nhượng quyền chuỗi khách sạn & resort 4 sao cả nước','Sala Lan Anh expands hotel & resort franchising across Vietnam with a four-star goal','Sala Lan Anh 在越南全国推进以四星级为目标的酒店及度假村加盟计划')} <span aria-hidden="true">💙</span></h1><p>${intro}</p>
   <a class="cta" href="#brochure">${t('Hồ sơ & liên hệ','Brochure & contact','加盟资料与联系')} ↓</a>
+  <a href="#standards">${t("Xem tiêu chuẩn 4 sao","Four-star criteria","四星级标准")} ↓</a>
   <a href="#guide">${t('Đánh giá dự án của bạn','Assess your project','评估您的项目')} ↓</a></div>
  </section>
+ ${hotelStandards()}
  ${guide(t('Bạn đang phát triển cơ sở nào?','What kind of property are you planning?','您的项目属于哪种类型？'),options)}
  <section class="night"><div class="block story">
   <img loading="lazy" src="room2.jpg" alt="${t('Sảnh lễ tân','Hotel reception','酒店前台')}">
