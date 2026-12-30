@@ -14,6 +14,25 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="corporate.css">
+<style>
+#partnership .cover h1{font-size:clamp(30px,3.15vw,56px);line-height:1.18;margin:20px 0}
+#partnership .cover h1 span{font-size:.6em}
+#partnership .cover a{display:inline-block;margin:14px 16px 0 0;padding:12px 0}
+#partnership .cover .cta{padding:12px 18px;border-radius:6px}
+#standards{display:grid;gap:clamp(28px,6vw,90px);scroll-margin-top:90px;line-height:1.65;border-bottom:1px solid #dbcdb8}
+#standards h2{line-height:1.17;margin:14px 0}
+#standards a{text-decoration:underline;text-underline-offset:4px}
+#standards summary span{color:#835727;margin-right:10px;font-variant-numeric:tabular-nums}
+#standards summary:hover,#standards details[open] summary{color:#835727}
+#standards ul{padding-left:22px;margin-bottom:0}
+#standards li{margin-top:9px}
+#standards li::marker{color:#94642b}
+.minimums{display:grid;grid-template-columns:repeat(3,1fr);background:#102f45;color:white;text-align:center;padding:20px 0;margin:24px 0;border-radius:10px;font-size:14px}
+.minimums div+div{border-left:1px solid #ffffff42}
+.minimums strong{display:block;color:#ffda9d;font:clamp(22px,2.4vw,36px)/1.4 Georgia,serif}
+@media(min-width:920px){#standards{grid-template-columns:1fr 1.12fr}}
+@media(max-width:600px){#partnership .cover>div{padding:48px 6% 32px}#partnership .cover p{font-size:16px}#partnership .cover a{font-size:14px;margin-right:12px}.minimums{font-size:12px}}
+</style>
 <body id="top" data-page="nhuong-quyen">
 <main id="corporate">
  <div hidden id="explore"></div>
