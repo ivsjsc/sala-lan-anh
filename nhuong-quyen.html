@@ -22,16 +22,34 @@
 #standards{display:grid;gap:clamp(28px,6vw,90px);scroll-margin-top:90px;line-height:1.65;border-bottom:1px solid #dbcdb8}
 #standards h2{line-height:1.17;margin:14px 0}
 #standards a{text-decoration:underline;text-underline-offset:4px}
-#standards summary span{color:#835727;margin-right:10px;font-variant-numeric:tabular-nums}
-#standards summary:hover,#standards details[open] summary{color:#835727}
-#standards ul{padding-left:22px;margin-bottom:0}
-#standards li{margin-top:9px}
+:is(#standards,#profile) summary span{color:#835727;margin-right:10px;font-variant-numeric:tabular-nums}
+:is(#standards,#profile) summary:hover,:is(#standards,#profile) details[open] summary{color:#835727}
+:is(#standards,#profile) details{padding:0}
+:is(#standards,#profile) summary{display:flex;align-items:center;list-style:none;padding:19px 2px;scroll-margin-top:94px}
+:is(#standards,#profile) summary::-webkit-details-marker{display:none}
+:is(#standards,#profile) summary::after{content:"";width:8px;height:8px;flex:none;margin:0 6px 4px auto;border:solid #94642b;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+:is(#standards,#profile) details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+#standards ul{margin:0;padding:0 16px 19px 46px}
+#standards li{margin:0;padding:0 0 0 3px;background:transparent;color:var(--ink)}
+#standards li+li{margin-top:8px}
+@media(prefers-reduced-motion:no-preference){
+ :is(#standards,#profile) summary::after{transition:transform .2s ease}
+ @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+  :is(#standards,#profile) details{interpolate-size:allow-keywords}
+  :is(#standards,#profile) details::details-content{height:0;opacity:0;overflow:clip;transition:height .24s ease,opacity .18s ease,content-visibility .24s allow-discrete}
+  :is(#standards,#profile) details[open]::details-content{height:auto;opacity:1}
+ }
+}
 #standards li::marker{color:#94642b}
 .minimums{display:grid;grid-template-columns:repeat(3,1fr);background:#102f45;color:white;text-align:center;padding:20px 0;margin:24px 0;border-radius:10px;font-size:14px}
 .minimums div+div{border-left:1px solid #ffffff42}
 .minimums strong{display:block;color:#ffda9d;font:clamp(22px,2.4vw,36px)/1.4 Georgia,serif}
 @media(min-width:920px){#standards{grid-template-columns:1fr 1.12fr}}
 @media(max-width:600px){#partnership .cover>div{padding:48px 6% 32px}#partnership .cover p{font-size:16px}#partnership .cover a{font-size:14px;margin-right:12px}.minimums{font-size:12px}}
+#profile{scroll-margin-top:90px}
+#profile details p{max-width:82ch;margin:0 0 18px}
+#profile summary{gap:12px}
+#profile .routes a{overflow-wrap:anywhere;max-width:100%}
 </style>
 <body id="top" data-page="nhuong-quyen">
 <main id="corporate">

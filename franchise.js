@@ -1,3 +1,27 @@
+function franchiseProfile(){
+ const entries=[
+  t(['Hai cụm khách sạn tại Đồng Nai','Tại Long Thành, đoàn có thể chọn Hotel 3 trên đường Nguyễn Hữu Cảnh hoặc Hotel 10, 12, 16 và 18 tại khu đô thị STC. Tại Nhơn Trạch, Hotel 1 và 11 ở Phước An, Hotel 5 ở Hiệp Phước, Hotel 6 và 8 ở Thăng Long Home. Bộ phận đặt phòng sẽ đối chiếu ca làm và tuyến xe trước khi đề xuất nơi ở.'],
+    ['Two hotel clusters in Đồng Nai','In Long Thành, groups can choose Hotel 3 on Nguyễn Hữu Cảnh or Hotels 10, 12, 16 and 18 in STC. In Nhơn Trạch, Hotels 1 and 11 are in Phước An, Hotel 5 in Hiệp Phước and Hotels 6 and 8 in Thăng Long Home. Reservations checks shifts and transport routes before recommending a property.'],
+    ['同奈省两大酒店集群','Long Thành 可选 Nguyễn Hữu Cảnh 路的3号店或 STC 的10、12、16和18号店。Nhơn Trạch 的1和11号店位于 Phước An，5号店在 Hiệp Phước，6和8号店在 Thăng Long Home。预订团队会根据班次和接送路线推荐住宿。']),
+  t(['Villa, dịch vụ và dự án nghỉ dưỡng','ID Villa tại ID Junction, Long Thành có 4 phòng ngủ cho gia đình hoặc nhóm chuyên gia. Tùy địa điểm, khách có thể dùng bữa tại Lan Anh Coffee & Nhà hàng, mua sắm tại 24GO Mart, chăm sóc sắc đẹp hoặc chơi pickleball. Long An Resort và Phú Mỹ Resort nằm trong kế hoạch dự kiến năm 2027, chưa mở đặt phòng theo hồ sơ này.'],
+    ['Villa, amenities and resort plans','ID Villa in ID Junction, Long Thành has four bedrooms for families or project teams. Depending on the location, guests can visit Lan Anh Coffee & Restaurant, 24GO Mart, the beauty centre or pickleball courts. Long An Resort and Phú Mỹ Resort are proposed for 2027. This profile does not offer bookings for either project.'],
+    ['别墅、配套与度假村规划','Long Thành 的 ID Junction 设有四卧室 ID Villa，适合家庭及专家团队。各地配套包括 Lan Anh 咖啡餐厅、24GO Mart、美容中心和匹克球场，具体以所在地为准。Long An 和 Phú Mỹ 度假村为2027年拟建项目，本资料不接受这两个项目的预订。']),
+  t(['Ví dụ tiếp nhận một đoàn chuyên gia','5 phòng × 14 đêm = 70 đêm phòng nếu đoàn ở đủ lịch. Sala Lan Anh xác nhận ca làm, tuyến xe và loại giường với doanh nghiệp. Chủ cơ sở duyệt giá và số phòng trước khi gửi báo giá. Khi đoàn trả phòng, hai bên đối chiếu số đêm thực ở và khoản đã thu.'],
+    ['A project team staying for two weeks','Five rooms for 14 nights total 70 room nights if the team stays as planned. Sala Lan Anh checks shifts, transport and bed types with the employer. The owner approves rates and availability before quotation. Both sides reconcile actual stays and payments at checkout.'],
+    ['专家团队入住示例','5间客房入住14晚，按计划共计70间夜。品牌方与企业确认班次、接送路线和床型，业主核准房价及房量后再报价。退房时双方核对实际入住间夜及收款。']),
+  t(['Chuẩn bị cho buổi khảo sát','Gửi tên, địa chỉ, đầu mối liên hệ, số phòng và ngân sách dự kiến. Nếu có, bổ sung công suất, giá thực thu và chi phí theo kênh trong 12 tháng. Chỉ gửi số liệu tổng hợp, không gửi mật khẩu hay thông tin định danh khách.','Hai bên kiểm tra sảnh và phòng mẫu, thử quy trình phục vụ, đối chiếu quyền khai thác, hồ sơ an toàn và kết quả kinh doanh. Trước khi xét ký, cơ sở cần đạt cả phần cơ sở vật chất và dịch vụ theo đánh giá nội bộ. Hai bên cùng dự toán chi phí cải tạo, biển hiệu, thiết bị, đào tạo và thời gian ngừng bán.'],
+    ['Preparing for a site visit','Send the property name, address, contact, room count and budget. Include 12 months of occupancy, realised rates and channel costs if available. Share aggregate figures only. Omit passwords and guest identifiers.','Both teams review the lobby, a sample room, service routines, operating rights, safety records and trading results. Facilities and service must both pass internal review before signing is considered. Allow for renovation, signage, equipment, training and downtime.'],
+    ['现场考察准备','请提供酒店名称、地址、联系人、房量及预算。如有，可附过去12个月的入住率、实收房价及渠道费用。仅提供汇总数据，请勿发送密码或住客身份信息。','双方检查大堂和样板房、服务流程、经营权、安全资料及经营情况。设施与服务均通过内部评估后再考虑签约，并共同估算改造、招牌、设备、培训成本和停业时间。'])
+ ]
+ return `<section id="profile" class="block">
+ <span class="kicker">R09 · ${t('Dự thảo chờ duyệt','Draft pending approval','待审批草案')}</span>
+ <h2>${t('Hồ sơ năng lực và hợp tác','Brand and partnership profile','品牌实力与合作方案')}</h2>
+ <p>${t('Sala Lan Anh tìm khách doanh nghiệp, đào tạo lễ tân và chuyển giao quy trình. Chủ khách sạn trực tiếp điều hành, quyết định giá bán và thu tiền.','Sala Lan Anh develops corporate accounts, trains front desk staff and shares operating procedures. Owners manage the hotel, set rates and collect payments.','品牌方拓展企业客户、培训前台并移交运营流程。业主直接经营、自主定价及收款。')}</p>
+ ${entries.map(([label,...body])=>`<details name="brand-profile"><summary>${label}</summary>${body.map(line=>'<p>'+line+'</p>').join('')}</details>`).join('')}
+ <div class="routes"><a class="cta" href="tel:+84898682868">${t('Hẹn khảo sát','Arrange a visit','预约考察')} · 0898 682 868</a><a href="mailto:salalananhhotel@gmail.com">salalananhhotel@gmail.com</a></div>
+ </section>`
+}
+
 function hotelStandards(){
  const groups=[
  t(['Quy mô và kiến trúc','Từ 80 phòng ngủ. Diện tích tối thiểu gồm cả phòng vệ sinh là 21 m² cho phòng đơn và 25 m² cho phòng đôi.','Kiến trúc hài hòa, nội thất đồng bộ, sang trọng.','Có sảnh đón khách, chỗ đỗ xe, thang máy và tiện nghi cho người khuyết tật.'],
@@ -26,7 +50,7 @@ function hotelStandards(){
  <div class="minimums">${[80,'21 m²','25 m²'].map((v,i)=>'<div><strong>'+v+'</strong>'+t(['Phòng tối thiểu','Phòng đơn','Phòng đôi'],['Min. rooms','Single','Double'],['最少客房数','单人房','双人房'])[i]+'</div>').join('')}</div>
  <p>${t('Khách sạn dưới 80 phòng vẫn có thể áp dụng chuẩn dịch vụ nội bộ của Sala Lan Anh hướng tới 4 sao, nhưng chưa đủ quy mô để được công nhận hạng này.','Hotels with fewer than 80 rooms may adopt Sala Lan Anh’s internal service standards but fall short of the four-star room count.','不足80间客房的普通酒店可采用品牌内部服务标准，但尚未达到四星级规模要求。')}</p>
  <a href="https://kientructrangkim.com/wp-content/uploads/2019/09/tieu-chuan-khach-san-4391-2015.pdf#page=36" target="_blank" rel="noopener">${t('Đọc toàn văn','Read the standard in Vietnamese','查看越南语原文')} (PDF) ↗</a></div>
- <div>${groups.map(([name,...items],i)=>`<details ${i===0?'open':''}><summary><span>0${i+1}</span> ${name}</summary><ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul></details>`).join('')}</div></section>`
+ <div>${groups.map(([name,...items],i)=>`<details name="hotel-standards" ${i===0?'open':''}><summary><span>0${i+1}</span> ${name}</summary><ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul></details>`).join('')}</div></section>`
 }
 
 function projectOptions(){
@@ -61,11 +85,12 @@ function render(){
  <section class="cover">
   <img src="sala3.jpg" alt="Sala Lan Anh Hotel 16" fetchpriority="high">
   <div><span class="kicker">${t('Định hướng phát triển · Toàn quốc','Development vision · Vietnam','发展方向 · 越南全国')}</span><h1>${t('Thương hiệu Sala Lan Anh đẩy mạnh nhượng quyền chuỗi khách sạn & resort 4 sao cả nước','Sala Lan Anh expands hotel & resort franchising across Vietnam with a four-star goal','Sala Lan Anh 在越南全国推进以四星级为目标的酒店及度假村加盟计划')} <span aria-hidden="true">💙</span></h1><p>${intro}</p>
-  <a class="cta" href="#brochure">${t('Hồ sơ & liên hệ','Brochure & contact','加盟资料与联系')} ↓</a>
+  <a class="cta" href="#profile">${t('Hồ sơ & liên hệ','Brochure & contact','加盟资料与联系')} ↓</a>
   <a href="#standards">${t("Xem tiêu chuẩn 4 sao","Four-star criteria","四星级标准")} ↓</a>
   <a href="#guide">${t('Đánh giá dự án của bạn','Assess your project','评估您的项目')} ↓</a></div>
  </section>
  ${hotelStandards()}
+ ${franchiseProfile()}
  ${guide(t('Bạn đang phát triển cơ sở nào?','What kind of property are you planning?','您的项目属于哪种类型？'),options)}
  <section class="night"><div class="block story">
   <img loading="lazy" src="room2.jpg" alt="${t('Sảnh lễ tân','Hotel reception','酒店前台')}">
@@ -96,5 +121,12 @@ function render(){
  <section class="block"><h2>${t('Câu hỏi thường gặp','Frequently asked questions','常见问题')}</h2>
  ${franchiseQuestions().map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`
  bindGuide(options)
+ // Older browsers ignore the exclusive group on <details>.
+ if(!('name' in document.createElement('details'))){
+  const rows=all('#standards details,#profile details')
+  rows.forEach(row=>row.addEventListener('toggle',()=>{
+   if(row.open) rows.forEach(other=>{if(other!==row && other.parentElement===row.parentElement) other.open=false})
+  }))
+ }
 }
 renderSite()
