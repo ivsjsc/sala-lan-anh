@@ -38,7 +38,8 @@ const verifiedOtaListings=Object.freeze({
  3:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html']], // owner confirmed
  5:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/vung-tau-vn.html']], // owner confirmed, 72082272
  10:[['Agoda','https://www.agoda.com/vi-vn/cong-ty-tnhh-tm-dv-sala-lan-anh-luxury/hotel/ho-chi-minh-city-vn.html']], // exact catalogue address, 97801945
- 11:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/all/thai-thien-vn.html'],['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html'],['Trip.com','https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/']] // owner confirmed all three; Agoda 92523856
+ 11:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/all/thai-thien-vn.html'],['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html'],['Trip.com','https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/']], // owner confirmed all three; Agoda 92523856
+ 16:[['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-16-stc-long-thanh.vi.html']] // owner supplied exact property link; no live inventory connection
 })
 function bookingMapLink(b){
  return outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst branchMapAction')
