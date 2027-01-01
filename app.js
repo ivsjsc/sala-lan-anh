@@ -8,6 +8,7 @@ function counts(g=guests,r=rooms){return g+t(' khách, ',' guest'+(g>1?'s':'')+'
 function fields(){
  end.min=next(start.value||start.min)
  if(end.value<end.min)end.value=end.min
+ chosenStay(branch())
  $('#findStay').textContent=findTitle(branch())
  $('#findStay').onclick=()=>openFinder(branch())
  const values=[hotel.value,fmt(start.value),fmt(end.value),counts()]
@@ -108,13 +109,84 @@ function services(){
 const branch=()=>branches[hotel.selectedIndex]
 function selectHotel(id){
  hotel.selectedIndex=branches.findIndex(b=>b[0]===id)
+ $('#areaDirectory')?.refresh()
  fields()
+}
+// A catalogue photograph is not proof of a room type or a property's exact entrance.
+function branchVisual(b){
+ const id=b[0], own=branchPhotos(id)[0]
+ if(id===10||id===16)return [id===10?'sala2.jpg':'sala3.jpg','Hotel '+id]
+ if(own)return [own.src,t('Ảnh danh mục','Catalogue photo','目录图片')+' · Hotel '+id]
+ const shared=roomListings.find(r=>r.site===id)
+ if(shared)return ['media/'+shared.slug+'.jpg',t('Ảnh hạng phòng dùng chung','Shared room illustration','共用房型示意图')]
+ return [({3:'room0.jpg',11:'room1.jpg',18:'room2.jpg'})[id]||'sala6.jpg',t('Ảnh minh họa SaLa','SaLa illustration','SaLa 示意图')]
+}
+function mapPhoto(b){
+ const [src,label]=branchVisual(b)
+ return outgoing(branchMap(b),'<img loading="lazy" src="'+src+'" alt=""><span>'+label+'</span><b>'+icon(0)+'Google Maps ↗</b><span class="mapFor">'+nameOf(b)+'</span>','mapPhoto')
+}
+function branchHint(b){
+ const id=b[0]
+ if(id===3)return t('Tìm theo tên trên Maps. Hãy xác nhận địa chỉ với lễ tân.','Map search by name. Confirm the address with reception.','按名称搜索地图，请向前台确认地址。')
+ if(id===6||id===8)return t('Hotel 6 và 8 chung ghim. Xác nhận số căn trước khi đến.','Shared pin for Hotels 6 and 8. Confirm the unit first.','6 与 8 号店共用定位点，请确认楼号。')
+ const listings=roomListings.filter(r=>r.site===id)
+ if(listings.length)return t('Trong danh mục · ','Listed rooms · ','目录房型 · ')+listings.map(r=>products[r.slug].name.split(' (')[0].replace(' STC 10','')).join(' · ')
+ return id===18?t('Khu STC · Đối chiếu số căn 8.5.','STC · Look for unit 8.5.','STC · 请核对 8.5 号。'):t('Đường Nguyễn Văn Ký · Số nhà 366','Nguyễn Văn Ký Street · No. 366','Nguyễn Văn Ký 路 366 号')
+}
+function chosenStay(b){
+ $('#pickHotel').setAttribute('aria-label',t('Chọn khu vực và chi nhánh','Select area and hotel','选择区域和分店')+' · '+nameOf(b))
+ $('#chosenStay').innerHTML=mapPhoto(b)+'<div><strong>'+b[2]+'</strong><small>'+branchHint(b)+'</small></div>'
+}
+function branchBrowser(root,picking){
+ let area=picking?branch()[1]:-1
+ const labels=[t('Tất cả','All','全部'),...regions]
+ const title=t('Chọn khu vực','Choose an area','选择区域')
+ const search=t('Tìm theo tên, số hoặc đường','Search by hotel or street','按酒店或街道搜索')
+ root.innerHTML='<div class="areaBar"><div role="group" aria-label="'+title+'">'+labels.map((r,i)=>'<button type="button" data-region="'+(i-1)+'">'+r+' <small>'+branches.filter(b=>!i||b[1]===i-1).length+'</small></button>').join('')+'</div><input type="search" aria-label="'+search+'" placeholder="'+search+'"></div><div class="areaCards"></div>'
+ const input=root.querySelector('input'),cards=root.querySelector('.areaCards')
+ const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/\b0+(?=\d)/g,'').trim()
+ function update(){
+  root.querySelectorAll('[data-region]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.region)===area))
+  const words=clean(input.value).split(/\s+/)
+  const rows=branches.filter(b=>(area<0||area===b[1])&&words.every(word=>/^\d+$/.test(word)?String(b[0])===word||clean(b[2]).split(/\D+/).includes(word):clean(destination(b)).includes(word)))
+  cards.innerHTML=rows.map(b=>{
+   const current=b===branch()
+   const label=current?t('Đã chọn','Selected','已选'):t('Chọn chi nhánh','Select hotel','选择分店')
+   return '<article class="areaCard">'+mapPhoto(b)+'<div><small>'+regions[b[1]]+'</small><h3>Hotel '+b[0]+'</h3><p>'+b[2]+'</p><small>'+branchHint(b)+'</small><div class="areaActions"><button type="button" data-pick="'+b[0]+'" aria-label="'+label+' · Hotel '+b[0]+'" aria-pressed="'+current+'">'+(current?'✓ ':'')+label+'</button>'+(picking?'':findButton(b))+'</div></div></article>'
+  }).join('')||'<p role="status">'+t('Không tìm thấy chi nhánh.','No hotels found.','未找到分店。')+' <button type="button" class="link" data-reset>'+t('Xem tất cả','Show all','查看全部')+'</button></p>'
+ }
+ input.oninput=()=>{area=-1;update()}
+ root.onclick=e=>{
+  const btn=e.target.closest('button')
+  if(!btn)return
+  if(btn.hasAttribute('data-region')||btn.hasAttribute('data-reset')){
+   area=Number(btn.dataset.region??-1);input.value='';update()
+   root.querySelector('[data-region="'+area+'"]').focus({preventScroll:true})
+  }
+  if(btn.dataset.pick){
+   if(picking)dialog.close()
+   selectHotel(Number(btn.dataset.pick))
+   $('#pickHotel').focus({preventScroll:true})
+   if(!picking)$('#book').scrollIntoView({block:'center'})
+  }
+ }
+ root.refresh=update
+ update()
+}
+function chooseArea(){
+ openBox('<div class="kicker">Sala Lan Anh</div><h2 id="chooseTitle">'+t('Chọn khu vực','Choose an area','选择区域')+'</h2><div class="areaPicker"></div>','areaDialog')
+ dialog.setAttribute('aria-labelledby','chooseTitle')
+ dialog.addEventListener('close',()=>dialog.removeAttribute('aria-labelledby'),{once:true})
+ branchBrowser($('.areaPicker'),true)
+ dialog.scrollTop=0
 }
 function directory(){
  const previous=hotel.value
  hotel.innerHTML=regions.map((r,k)=>'<optgroup label="'+r+'">'+branches.filter(b=>b[1]===k).map(b=>'<option value="'+nameOf(b)+'">Hotel '+b[0]+' · '+b[2]+'</option>').join('')+'</optgroup>').join('')
  if(branches.some(b=>nameOf(b)===previous))hotel.value=previous
- $('#locations').innerHTML='<div class="kicker">Sala Lan Anh</div><h2>'+t('Hệ thống khách sạn','Hotel locations','酒店分店')+'</h2><p>'+t('Chọn tên khách sạn để đặt phòng hoặc mở bản đồ bằng biểu tượng vị trí. Hotel 6 và 8 dùng chung điểm bản đồ, vui lòng kiểm tra số căn với lễ tân.','Select a hotel to book or use the pin for directions. Hotels 6 and 8 share a map pin. Confirm the unit with reception.','点击酒店名称预订，或点击地图图标查看路线。6 号与 8 号酒店共用一个定位点，请向前台确认具体楼号。')+'</p><div class="branches">'+columns(false)+'</div>'
+ $('#locations').innerHTML='<div class="kicker">Sala Lan Anh</div><h2>'+t('Hệ thống khách sạn','Hotel locations','酒店分店')+'</h2><div id="areaDirectory"></div>'
+ branchBrowser($('#areaDirectory'),false)
+ $('#pickHotel').onclick=chooseArea
  all('[data-hotel]').forEach(a=>{
  a.onclick=()=>selectHotel(+a.dataset.hotel)
  a.nextElementSibling.setAttribute('aria-label','Google Maps · Hotel '+a.dataset.hotel)
@@ -151,7 +223,7 @@ function render(){
  show(slide)
  all('.cap').forEach((e,i)=>{let name=t(['Chi nhánh','Nhận phòng','Trả phòng','Khách & phòng'],['Location','Check-in','Check-out','Guests & rooms'],['分店','入住日期','退房日期','人数与房间'])[i];e.innerHTML=icon([0,1,1,2][i])+name;if(i<3)e.parentElement.lastElementChild.setAttribute('aria-label',name)})
  fields()
- $('form .cta').innerHTML=icon(7)+t('Đặt phòng','Book now','立即预订')
+ $('form .cta').innerHTML=icon(7)+t('Tìm phòng','Search rooms','搜索客房')
  $('#stay div').innerHTML='<div class="kicker">Sala Lan Anh</div><h2>'+t('Kỳ nghỉ tại Đồng Nai','Your stay in Đồng Nai','入住同奈省')+'</h2><p>'+t('Bạn đến công tác ở Nhơn Trạch hay ghé Long Thành cùng gia đình? Chọn điểm dừng gần lịch trình của bạn, sau đó trao đổi với lễ tân về loại giường, giờ đến và những yêu cầu riêng.','Visiting Nhơn Trạch for work or Long Thành with family? Choose the location closest to your plans and discuss beds, arrival time and special requests with reception.','到 Nhơn Trạch 出差，或与家人游览 Long Thành？请选择靠近目的地的分店，并与前台确认床型、到店时间和特别需求。')+'</p><a href="#locations" class="link">'+t('Chọn chi nhánh','Choose a location','选择分店')+'</a>'
  $('#award').innerHTML='<div class="awards"><button><img loading="lazy" src="sala0.jpg" alt="'+caption(7)+'"></button><button><img loading="lazy" src="sala4.jpg" alt="'+caption(8)+'"></button></div><div><div class="kicker">Sala Lan Anh Hotel</div><h2>'+t('Top 10 Thương hiệu xuất sắc Châu Á 2025','Top 10 Asia Excellent Brand 2025','2025 年亚洲十大卓越品牌')+'</h2><button class="link">'+t('Xem chứng nhận','View certificate','查看证书')+'</button></div>'
  all('#award button').forEach((b,i)=>b.onclick=()=>photo(i?8:7,pictures,caption))
@@ -171,9 +243,14 @@ $('#book').onsubmit=e=>{
  const summary='Sala Lan Anh · '+hotel.value+' · '+branch()[2]+'\n'+fmt(start.value)+' '+$('#eta').value+' – '+fmt(end.value)+' '+$('#etd').value+' · '+((Date.parse(end.value)-Date.parse(start.value))/86400000)+t(' đêm',' night(s)',' 晚')+'\n'+counts()+(chosen.size?'\n'+t('Vui lòng kiểm tra dịch vụ và phụ phí cho các mục sau. ','Please confirm availability and charges for the following. ','请确认以下服务是否提供及相关费用：')+selectedNames():'')
  const request=t('Xin chào, cho tôi hỏi phòng trống và tổng giá cho kỳ nghỉ sau được không?','Hello, could you confirm availability and the total price for this stay?','您好，请问以下日期有空房吗？住宿总价是多少？')+'\n'+summary
  openBox('<div class="kicker">Sala Lan Anh</div><h2>'+t('Chọn kênh đặt phòng','Choose a booking channel','选择预订渠道')+'</h2><p>'+summary.replaceAll('\n','<br>')+'</p>'+partners()+'<p>'+t('Vui lòng liên hệ lễ tân để kiểm tra phòng trống và giá. Phòng chưa được giữ.','Contact reception for rates and availability. No room has been reserved.','请联系前台确认房价及空房情况。目前尚未为您保留房间。')+'</p><a class="cta" href="tel:+84898682868">'+t('Gọi ','Call ','致电 ')+'0898 682 868</a><button class="link">'+t('Sao chép yêu cầu đặt phòng','Copy booking enquiry','复制询房信息')+'</button>'+social())
+ dialog.className='stay-results'
+ box.querySelector('h2').insertAdjacentHTML('afterend',mapPhoto(branch()))
  const direct=document.createElement('div')
  $('.partner').before(direct)
- showDirectBooking(direct,branch()[0],{checkin:start.value,checkout:end.value,adults:guests,rooms})
+ const inventory=document.createElement('div')
+ direct.append(inventory)
+ showDirectBooking(inventory,branch()[0],{checkin:start.value,checkout:end.value,adults:guests,rooms})
+ addBookingLink(direct,{hotel:branch()[0],start:start.value,end:end.value,arrival:$('#eta').value,departure:$('#etd').value,persons:guests,rooms,note:chosen.size?selectedNames():''},language)
  const email=document.createElement('a')
  email.className='link'
  email.textContent=t('Soạn email hỏi phòng','Draft email enquiry','撰写询房邮件')

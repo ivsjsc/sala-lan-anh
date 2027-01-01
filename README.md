@@ -20,7 +20,7 @@ Mở `index.html` trực tiếp hoặc phục vụ nguyên thư mục bằng má
 
 - Mặc định `bookingSites` trong `components/booking.js` trống. Các chi nhánh vẫn có đối tác, điện thoại, sao chép và soạn email theo yêu cầu đã chọn. Website không gửi email tự động.
 - Chỉ bật khi có máy chủ HTTPS và chi nhánh đã được duyệt. Khai báo theo mã số trong `branches`, ví dụ `bookingSites[11]={origin:'https://pms.example.org',property:'Tên Property đã xác minh',slug:'slug-da-xac-minh'}`. Đối chiếu đúng Property, page_slug, VND, bảng giá, tồn phòng, múi giờ và chính sách cọc. Không lưu khóa hay mật khẩu. Máy chủ phải cho phép CORS từ đúng origin của website.
-- Khi khách bấm Đặt phòng cho một phòng, trình duyệt gọi GET `/api/method/kamra.public_api.search_stay` với mã cơ sở, ngày và số người lớn. Giá hiển thị lấy từ gói đầu tiên sau thuế của các hạng phòng đặt được. Nhiều phòng chuyển sang Kamra để phân bổ khách. Chỉ trang `/kamra/book` của Kamra xử lý thông tin cá nhân và tạo đơn. Giờ dự kiến và tiện ích cần báo riêng cho lễ tân.
+- Khi khách bấm Tìm phòng cho một phòng, trình duyệt gọi GET `/api/method/kamra.public_api.search_stay` với mã cơ sở, ngày và số người lớn. Mỗi gói có giá VND sau thuế hợp lệ được hiển thị theo tổng tăng dần. Điều kiện hủy thiếu cần kiểm tra tại Kamra. Khách chọn lại hạng và gói tại Kamra vì liên kết chỉ chuyển cơ sở, ngày và số khách/phòng. Nhiều phòng chuyển sang Kamra để phân bổ khách. Chỉ trang `/kamra/book` của Kamra xử lý thông tin cá nhân và tạo đơn. Giờ dự kiến và tiện ích cần báo riêng cho lễ tân.
 - Kiểm thử VI/ZH/EN trên điện thoại và desktop, xác nhận ngày và cơ sở ở trang đích, kiểm tra phòng trống, hết phòng, lỗi mạng, nhiều phòng và cơ sở chưa bật. Gỡ cấu hình chi nhánh và phát hành lại để ngừng chuyển khách mới. Đơn trong PMS vẫn giữ nguyên.
 
 ## Video nền trang chủ
@@ -41,3 +41,15 @@ Liên kết báo giá chỉ mang ngôn ngữ và mã nhóm, ví dụ `corporate-
 - Kiểm tra liên kết cũ `index.html?hotel=16#book`, video nền, menu, các mục dịch vụ, Resort và Nhượng quyền. Không đổi cấu hình Kamra để thử giao diện.
 - Xác nhận nội dung với đơn vị vận hành, kiểm tra liên kết liên hệ và quyền dùng ảnh trước khi gộp nhánh. Sau khi được duyệt phát hành, kiểm tra tài nguyên tĩnh và URL ngôn ngữ tại đường dẫn con /sala-lan-anh/.
 - Sitemap liệt kê URL mặc định tiếng Việt và hai biến thể en, zh. Các tham số lọc, nhóm khách và chi nhánh không tạo trang chỉ mục riêng. Khai báo sitemap trong Search Console sau khi phát hành. robots.txt có hiệu lực ở gốc tên miền, cần phối hợp với quản trị ivsjsc.github.io nếu cần quy tắc cho toàn miền. Tệp hồ sơ dự thảo không nằm trong sitemap. Việc này không ngăn truy cập công khai.
+
+## Chuyển kỳ nghỉ sang SaLa Booking
+Form trang chủ mở https://zalo.salalananh.com/ với fragment #stay? chứa mã chi nhánh, ngày, giờ, số khách, số phòng, tên dịch vụ và ngôn ngữ. Không thêm thông tin cá nhân hoặc mã phiên. Cần phát hành bản BookingApp hỗ trợ stay-link trước website. Khách kiểm tra lại và chủ động gửi yêu cầu. Chỉ bật bookingSites theo quy trình Kamra ở trên khi đã xác minh từng cơ sở. Bản thử local xem build-brand-qa.mjs trong repo sala-booking-zalominiapp.
+
+### Chi tiết phòng
+Trang chủ nạp catalog.js và components/room-detail.js. Ảnh danh mục chỉ hiện khi roomListings có một chi nhánh dạng số duy nhất cho slug. Không suy chi nhánh từ tên file, ảnh album hay Luxury Hotel 11. Ảnh danh mục không xác nhận hạng PMS. Địa chỉ Hotel 03 cần đối chiếu với lễ tân vì Booking và danh mục khác nhau. Không dùng giá tĩnh để báo giá theo kỳ. Các thuộc tính PMS tùy chọn cần đối chiếu schema trước khi bật chi nhánh.
+
+## Chọn khu vực và chỉ đường
+Trang chủ dùng chung branches, branchMap và branchPhotos cho bộ chọn, danh sách và hộp hỏi phòng. Tìm không dấu trên cả hai khu vực. Ghim Hotel 6/8 dùng chung, Hotel 3 tìm theo tên. Chỉ dùng ảnh gắn đúng mã hoặc mặt tiền đã có chú thích. Với ảnh hạng phòng chung và ảnh minh họa, giữ nhãn trên ảnh. LinkedIn và Zalo OA trong components/contact.js dùng chung cho liên hệ và chân trang. Phát hành bằng quy trình brand-only của sala-booking, không mở bán.
+
+## Xuất bản Cloudflare Pages
+Repo ivsjsc/sala-lan-anh, nhánh main. Build từ checkout sạch bằng node build-cloudflare.mjs, output public-site. Chỉ tải tài nguyên công khai. Không bật GitHub Pages. Không đổi bookingSites, không đưa cấu hình PMS, Zalo, thông tin xác thực hoặc dữ liệu khách vào kho công khai. Tên miền chuẩn là https://salalananh.com/.

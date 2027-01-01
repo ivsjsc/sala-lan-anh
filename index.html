@@ -5,23 +5,27 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sala Lan Anh Hotel &amp; Villas | Đồng Nai">
 <meta property="og:description" content="Khám phá khách sạn, villa và dịch vụ của Sala Lan Anh tại Long Thành và Nhơn Trạch, Đồng Nai. Tra cứu cơ sở và hỏi phòng.">
-<meta property="og:url" content="https://ivsjsc.github.io/sala-lan-anh/index.html">
-<meta property="og:image" content="https://ivsjsc.github.io/sala-lan-anh/sala2.jpg">
-<link rel="canonical" href="https://ivsjsc.github.io/sala-lan-anh/index.html">
-<link rel="alternate" hreflang="vi" href="https://ivsjsc.github.io/sala-lan-anh/index.html?lang=vi">
-<link rel="alternate" hreflang="en" href="https://ivsjsc.github.io/sala-lan-anh/index.html?lang=en">
-<link rel="alternate" hreflang="zh-Hans" href="https://ivsjsc.github.io/sala-lan-anh/index.html?lang=zh">
+<meta property="og:url" content="https://salalananh.com/index.html">
+<meta property="og:image" content="https://salalananh.com/sala2.jpg">
+<link rel="canonical" href="https://salalananh.com/index.html">
+<link rel="alternate" hreflang="vi" href="https://salalananh.com/index.html?lang=vi">
+<link rel="alternate" hreflang="en" href="https://salalananh.com/index.html?lang=en">
+<link rel="alternate" hreflang="zh-Hans" href="https://salalananh.com/index.html?lang=zh">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="components/stay.css">
 <body id="top">
 <main><section class="hero"><picture><source media="(max-width: 760px) and (orientation: portrait)" srcset="media/hero-mobile.webp"><img src="media/hero-wide.webp" alt="" fetchpriority="high"></picture><video id="heroFilm" autoplay loop muted playsinline preload="none" aria-hidden="true"></video><img id="alternate" alt="" hidden><div class="shade"></div><div class="intro"><div class="kicker">Hotel & Villas</div><h1>Sala Lan Anh</h1><p id="tag"></p><div class="heroActions"><button class="watch" aria-haspopup="dialog"></button><button id="motion" type="button"></button></div></div><div class="controls"><button></button><button></button></div><div class="bars"><button class="active"></button><button></button></div><span class="credit"></span></section>
-<form id="book"><label><span class="cap"></span><span class="val"></span><select id="place"><option>Long Thành</option><option>Nhơn Trạch</option></select></label><label><span class="cap"></span><span class="val"></span><input type="date" required id="arrival"></label><label><span class="cap"></span><span class="val"></span><input type="date" required id="departure"></label><button type="button" class="field"><span class="cap"></span><span class="val"></span></button><button class="cta"></button><div class="times"><label><span id="timeIn"></span><input type="time" id="eta" value="14:00" required></label><label><span id="timeOut"></span><input type="time" id="etd" value="12:00" required></label></div><button type="button" id="findStay" aria-haspopup="dialog"></button></form><section class="wrap" id="explore"></section>
+<select id="place" hidden></select><form id="book"><label><span class="cap"></span><span class="val"></span><button type="button" id="pickHotel" aria-haspopup="dialog"></button></label><label><span class="cap"></span><span class="val"></span><input type="date" required id="arrival"></label><label><span class="cap"></span><span class="val"></span><input type="date" required id="departure"></label><button type="button" class="field"><span class="cap"></span><span class="val"></span></button><button class="cta"></button><div class="times"><label><span id="timeIn"></span><input type="time" id="eta" value="14:00" required></label><label><span id="timeOut"></span><input type="time" id="etd" value="12:00" required></label></div><div class="whereStay"><div id="chosenStay"></div><button type="button" id="findStay" aria-haspopup="dialog"></button></div></form><section class="wrap" id="explore"></section>
 <section class="wrap split" id="stay"><button class="preview" aria-haspopup="dialog"><img src="media/sala-intro.jpg" width="1080" height="608" alt="" loading="lazy"><span class="watch"></span></button><div></div></section><section class="wrap" id="services"></section><section class="wrap" id="locations"></section><div class="wrap" id="resortPreview"></div><section class="wrap split" id="award"></section><section class="wrap" id="gallery"></section></main>
 <script src="components/shared.js"></script>
 <script src="components/header.js"></script>
 <script src="components/footer.js"></script>
 <script src="components/dialog.js"></script>
 <script src="components/contact.js"></script>
+<script src="catalog.js"></script>
+<script src="components/room-detail.js"></script>
+<script src="components/offer-browser.js"></script>
 <script src="components/booking.js"></script>
 <script src="app.js"></script>
 </body></html>

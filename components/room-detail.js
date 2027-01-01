@@ -1,0 +1,149 @@
+/* The catalogue links photos to listings, not to live PMS rate plans.
+   Album sequence numbers and shared images cannot identify a property. */
+function branchPhotos(id){
+ return roomListings.filter(r=>String(r.site)===String(id)&&
+  roomListings.filter(other=>other.slug===r.slug).length===1&&products[r.slug])
+  .map(r=>({src:'media/'+r.slug+'.jpg',caption:products[r.slug].name}))
+}
+function detailButton(label,run,style='stay-action'){
+ const button=roomElement('button',label,style)
+ button.type='button'
+ button.onclick=run
+ return button
+}
+function roomGallery(photos,property){
+ const el=roomElement
+ const area=el('div','','room-gallery')
+ if(!photos.length){
+  area.append(el('p',t('Chưa có ảnh được xác minh riêng cho chi nhánh này.','No verified photos for this property yet.','暂无该分店的已核实照片。'),'stay-alert'))
+  return area
+ }
+ const main=detailButton('',()=>focusPhoto(),'room-main')
+ const caption=el('p','','stay-summary')
+ caption.setAttribute('aria-live','polite')
+ const strip=el('div','','room-strip')
+ const zoom=t('Phóng to ảnh','Enlarge photo','放大照片')
+ function focusPhoto(){
+  const full=area.classList.toggle('enlarged')
+  main.setAttribute('aria-label',full?t('Thu nhỏ ảnh','Reduce photo','缩小照片'):zoom)
+ }
+ function show(i){
+  const photo=photos[i]
+  const img=new Image()
+  img.alt=photo.caption
+  img.onerror=()=>img.replaceWith(el('span',t('Không tải được ảnh','Photo unavailable','图片加载失败')))
+  img.src=photo.src
+  main.replaceChildren(img)
+  caption.textContent=(i+1)+' / '+photos.length+' · '+photo.caption
+  Array.from(strip.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
+ }
+ main.setAttribute('aria-label',zoom)
+ photos.forEach((photo,i)=>{
+  const b=detailButton('',()=>show(i),'room-thumb')
+  const img=new Image()
+  img.alt=photo.caption
+  img.src=photo.src
+  b.append(img)
+  strip.append(b)
+ })
+ show(0)
+ area.append(main,caption)
+ if(photos.length>1)area.append(strip)
+ area.append(el('small',property+' · '+t('Ảnh từ danh mục SaLa. Chưa xác minh ảnh đúng hạng đang chọn.','SaLa catalogue photos. Selected room type not verified.','SaLa 目录照片，尚未核实所选房型。')))
+ return area
+}
+function showRoomDetail(b,stay,offer,select,trigger){
+ const el=roomElement
+ const saved=document.createDocumentFragment()
+ const scroll=dialog.scrollTop
+ saved.append(...box.childNodes)
+ const view=el('section','','room-detail')
+ const missing=t('Chưa có thông tin xác minh','No verified information yet','暂无核实信息')
+ const name=nameOf(b)
+ const demo=offer?.simulation
+ function back(){
+  dialog.removeEventListener('cancel',escape)
+  dialog.removeEventListener('close',dispose)
+  box.replaceChildren(saved)
+  trigger?.focus({preventScroll:true})
+  dialog.scrollTop=scroll
+ }
+ function escape(e){e.preventDefault();back()}
+ function dispose(){dialog.removeEventListener('cancel',escape)}
+ dialog.addEventListener('cancel',escape)
+ dialog.addEventListener('close',dispose,{once:true})
+ const previous=detailButton(t('← Quay lại','← Back','← 返回'),back)
+ view.append(previous)
+ if(demo)view.append(el('div','MÔ PHỎNG · Giá, sức chứa và điều kiện chỉ dùng để thử. Không giữ phòng thật.','stay-alert'))
+ view.append(el('small',name),el('h2',offer?.title||t('Thông tin chỗ nghỉ','Property details','住宿详情')))
+ const nights=(Date.parse(stay.checkout)-Date.parse(stay.checkin))/86400000
+ view.append(el('p',fmt(stay.checkin)+' → '+fmt(stay.checkout)+' · '+nights+t(' đêm · ',' nights · ',' 晚 · ')+counts(stay.adults,stay.rooms),'stay-summary'))
+ const grid=el('div','','room-columns')
+ const info=el('div','','room-info')
+ function group(parent,title,rows){
+  const g=el('section','','room-group')
+  g.append(el('h3',title))
+  for(const [key,value] of rows){
+   const line=el('div','','room-fact')
+   line.append(el('b',key),el('span',value||missing))
+   g.append(line)
+  }
+  parent.append(g)
+  return g
+ }
+ const photos=branchPhotos(b[0])
+ const categories=roomListings.filter(r=>r.site===b[0]).map(r=>products[r.slug]?.name).filter(Boolean)
+ if(categories.length){
+  view.append(el('p',t('Danh mục SaLa tại ','SaLa listings at ','SaLa 目录 · ')+b[2]+' · '+categories.join(' · ')+
+   t('. Đây là các hạng đã đăng, chưa xác nhận còn phòng.','. These listings do not confirm availability.','。以上房型不代表有空房。'),'stay-summary'))
+ }
+ grid.append(roomGallery(photos,name),info)
+ view.append(grid)
+ group(info,t('Trong phòng','Inside the room','客房信息'),[
+  [t('Mô tả','Description','描述'),offer?.description],
+  [t('Giường','Beds','床型'),offer?.beds],
+  [t('Sức chứa','Capacity','入住人数'),offer?.capacityLabel],
+  [t('Phòng tắm','Bathroom','浴室'),offer?.bathroom],
+  [t('Thiết bị & Internet','Equipment & internet','设备和网络'),offer?.equipment]
+ ])
+ group(info,t('Tiện ích chỗ nghỉ','Property facilities','住宿设施'),[
+  [t('Dịch vụ & đỗ xe','Services & parking','服务和停车')],
+  [t('Ăn uống & bữa sáng','Dining & breakfast','餐饮和早餐')]
+ ])
+ const locationGroup=group(view,t('Vị trí & xung quanh','Location & surroundings','位置及周边'),[
+  [t('Địa chỉ theo SaLa','SaLa directory address','SaLa 目录地址'),destination(b)],
+  [t('Địa điểm & khoảng cách','Places & distances','周边及距离')]
+ ])
+ function link(label,url){
+  const a=el('a',label,'stay-action')
+  a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+  return a
+ }
+ if(b[0]===3){
+  locationGroup.append(el('p',t('Booking ghi 158 Trần Văn Ơn, khác danh mục SaLa. Vui lòng xác nhận điểm đến với lễ tân trước khi đi.','Booking lists 158 Trần Văn Ơn, a different address. Confirm with reception before travelling.','Booking 地址为 158 Trần Văn Ơn，与目录不一致，请先联系前台。'),'stay-alert'),
+   link('Booking.com · Hotel 03 ↗','https://www.booking.com/hotel/vn/sala-lan-anh-03-long-thanh.vi.html'))
+ }
+ const links=el('div','','stay-split')
+ links.append(link(t('Mở Google Maps','Open Google Maps','打开地图')+' ↗',branchMap(b)),
+  link(t('Tìm quanh đây','Explore nearby','搜索周边')+' ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t('Địa điểm gần ','Places near ','附近景点 ')+destination(b))))
+ locationGroup.insertAdjacentHTML('beforeend',mapPhoto(b))
+ locationGroup.append(links)
+ group(view,t('Giờ ở & chính sách','Times & policies','入住时间和政策'),[
+  [t('Giờ bạn chọn','Requested times','所选时间'),$('#eta').value+' → '+$('#etd').value+t(' · Chưa xác nhận',' · Not confirmed',' · 待确认')],
+  [t('Giờ nhận / trả chính thức','Check-in / out rules','入住和退房时间')],
+  [t('Trẻ em & giường phụ','Children & extra beds','儿童和加床')],
+  [t('Đặt cọc & thanh toán','Deposit & payment','押金和付款')],
+  [t('Giá & hủy phòng','Rate & cancellation','房价和取消'),offer?.terms]
+ ])
+ view.append(link(t('Nguồn · Danh mục khách sạn SaLa','Source · SaLa hotel catalogue','来源 · SaLa 酒店目录')+' ↗','khach-san.html'))
+ const footer=el('div','','room-total')
+ footer.append(el('strong',offer?(demo?'Mô phỏng · ':'')+offer.total.toLocaleString('vi-VN')+' ₫':t('Chưa có báo giá','No quote yet','暂无报价')))
+ footer.append(detailButton(select?t('Chọn phòng','Select room','选择客房'):t('Hỏi phòng','Enquire','咨询'),()=>{
+  back()
+  if(select){select(offer);dialog.scrollTop=0}
+ },'cta'))
+ view.append(footer)
+ box.append(view)
+ dialog.scrollTop=0
+ previous.focus({preventScroll:true})
+}
