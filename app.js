@@ -17,74 +17,126 @@ function fields(){
 for(const e of [start,end,hotel])e.onchange=fields
 const pictures=['sala2.jpg','sala1.jpg','sala3.jpg','room0.jpg','room1.jpg','room2.jpg','sala6.jpg','sala0.jpg','sala4.jpg']
 function caption(i){return t(['Sala Lan Anh Hotel 10','Mặt tiền khách sạn','Sala Lan Anh Hotel 16','Phòng nghỉ · Long Thành','Phòng giường đôi','Sảnh lễ tân · Long Thành','Không gian và tiện ích','Lễ trao giải năm 2025','Chứng nhận Top 10'],['Sala Lan Anh Hotel 10','Hotel exterior','Sala Lan Anh Hotel 16','Guest room · Long Thành','Double room','Reception · Long Thành','Spaces and facilities','2025 awards ceremony','Top 10 certificate'],['Sala Lan Anh Hotel 10','酒店外观','Sala Lan Anh Hotel 16','客房 · Long Thành','双人房','前台 · Long Thành','环境与设施','2025 年颁奖典礼','十强证书'])[i]}
-const hero=$('.hero'), background=$('#heroFilm'), motion=$('#motion')
-const portrait=matchMedia('(max-width: 760px) and (orientation: portrait)')
+// The hero is curated separately from the broader reference gallery. Local, branded
+// property photographs only; locations/room types are not implied by these examples.
+const heroSlides=[
+ {caption:['SaLa Lan Anh · Mặt tiền lúc chạng vạng','SaLa Lan Anh · Exterior at dusk','SaLa Lan Anh · 暮色外观']},
+ {src:'media/hero-reception-warm.webp',caption:['Không gian lễ tân · Ảnh tham khảo','Reception · Reference photo','前台 · 参考照片'],position:'center 54%'},
+ {src:'media/hero-hotel12-day.webp',caption:['SaLa Lan Anh Hotel 12 · Mặt tiền','SaLa Lan Anh Hotel 12 · Exterior','SaLa Lan Anh Hotel 12 · 外观'],position:'left center'},
+ {src:'media/hotel-17.jpg',caption:['Phòng nghỉ · Ảnh tham khảo','Guest room · Reference photo','客房 · 参考照片'],position:'right center'}
+]
+const heroCaption=i=>t(...heroSlides[i].caption)
+const hero=$('.hero'), media=$('.heroMedia'), motion=$('#motion')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const network=navigator.connection
 const limitMotion=()=>reduced.matches||network?.saveData
-let visible=false, stopped=limitMotion(), failed=false
-
+const carouselDelay=6000, fadeDuration=700
+let visible=false, stopped=Boolean(limitMotion()), hovering=false, timer=0, fadeTimer=0, requestVersion=0, pending=false
+const frames=[$('.heroMedia picture')]
+const imageFor=i=>i?frames[i]:frames[0].querySelector('img')
+const canAuto=()=>!stopped&&!limitMotion()&&visible&&!hovering&&!document.hidden&&!dialog.open&&!media.matches(':focus-within')
 function motionLabel(){
- const label=stopped?t('Phát video nền','Play background video','播放背景视频'):t('Tạm dừng video nền','Pause background video','暂停背景视频')
+ const paused=stopped||limitMotion()
+ const label=paused?t('Phát trình chiếu ảnh','Play photo slideshow','播放照片轮播'):t('Tạm dừng trình chiếu ảnh','Pause photo slideshow','暂停照片轮播')
  motion.title=label
  motion.setAttribute('aria-label',label)
- motion.classList.toggle('paused',stopped)
- motion.hidden=failed||slide!==0
+ motion.classList.toggle('paused',paused)
+ motion.disabled=Boolean(limitMotion())
+ hero.classList.toggle('motionLimited',Boolean(limitMotion()))
 }
-function syncFilm(){
+function schedule(){
+ clearTimeout(timer)
  motionLabel()
- if(failed||stopped||slide!==0||document.hidden||!visible||dialog.open){
-  background.autoplay=false
-  background.pause()
+ if(canAuto()&&!pending)timer=setTimeout(()=>show(slide+1,false),carouselDelay)
+}
+function updateLabels(manual=false){
+ $('.credit').setAttribute('aria-live',manual?'polite':'off')
+ $('.credit').textContent=heroCaption(slide)
+ for(let j=0;j<frames.length;j++)if(frames[j]){
+  imageFor(j).alt=heroCaption(j)
+  if(j===slide)frames[j].removeAttribute('aria-hidden')
+  else frames[j].setAttribute('aria-hidden','true')
+ }
+ all('.bars button').forEach((b,j)=>{
+  b.classList.toggle('active',j===slide)
+  b.setAttribute('aria-pressed',j===slide)
+  b.setAttribute('aria-label',t('Ảnh ','Image ','图片 ')+(j+1)+': '+heroCaption(j))
+ })
+ $('#tag').textContent=t('Lưu trú tại khu vực sân bay quốc tế Long Thành và các khu công nghiệp Long Thành – Nhơn Trạch.','Stay in the Long Thanh International Airport area and the Long Thanh–Nhon Trach industrial parks region.','在隆城国际机场周边及隆城—仁泽工业园区寻找住宿。')
+ motionLabel()
+}
+async function show(i,manual=true){
+ i=(i+heroSlides.length)%heroSlides.length
+ clearTimeout(timer)
+ const token=++requestVersion
+ if(i===slide){pending=false;updateLabels(manual);schedule();return}
+ pending=true
+ const data=heroSlides[i]
+ if(!frames[i]){
+  const img=document.createElement('img')
+  img.className='heroFrame'
+  img.alt=heroCaption(i)
+  img.setAttribute('aria-hidden','true')
+  img.decoding='async'
+  img.fetchPriority='low'
+  img.style.objectPosition=data.position||'center'
+  img.src=data.src
+  if(data.srcset)img.srcset=data.srcset
+  if(data.sizes)img.sizes=data.sizes
+  frames[i]=img
+  media.insertBefore(img,$('.heroMedia .shade'))
+ }
+ try{await imageFor(i).decode()}catch{
+  if(token===requestVersion){pending=false;schedule()}
   return
  }
- if(!background.hasAttribute('src')){
-  background.autoplay=true
-  background.muted=true
-  background.src=portrait.matches?'media/hero-mobile.mp4':'media/hero-wide.mp4'
- }
- if(background.paused)background.play().catch(err=>{
-  if(err.name==='AbortError')return
-  stopped=true
-  motionLabel()
- })
+ if(token!==requestVersion)return
+ if(!manual&&!canAuto()){pending=false;schedule();return}
+ clearTimeout(fadeTimer)
+ const prev=frames[slide], next=frames[i]
+ for(const frame of frames)if(frame)frame.classList.remove('heroOutgoing','heroCurrent','heroEntering')
+ prev.classList.add('heroOutgoing')
+ next.classList.add('heroEntering')
+ // Keep the existing image fully visible behind the decoded incoming image.
+ // Commit a distinct start frame so opacity animates only when motion is allowed.
+ void next.offsetWidth
+ next.classList.add('heroCurrent')
+ slide=i
+ updateLabels(manual)
+ pending=false
+ const finish=()=>{prev.classList.remove('heroOutgoing');next.classList.remove('heroEntering')}
+ if(limitMotion())finish();else fadeTimer=setTimeout(finish,fadeDuration+40)
+ schedule()
 }
-background.addEventListener('playing',()=>background.classList.add('playing'))
-background.addEventListener('error',()=>{
- failed=true
- background.classList.remove('playing')
- motionLabel()
-})
-motion.onclick=()=>{
- stopped=!stopped
- visible=true
- syncFilm()
-}
-new IntersectionObserver(([entry])=>{
- visible=entry.isIntersecting
- syncFilm()
-}).observe(hero)
-document.addEventListener('visibilitychange',syncFilm)
-new MutationObserver(syncFilm).observe(dialog,{attributes:true,attributeFilter:['open']})
-function motionPreference(){
- if(limitMotion()){stopped=true;syncFilm()}
-}
+motion.onclick=()=>{stopped=!stopped;schedule()}
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(media)
+document.addEventListener('visibilitychange',schedule)
+new MutationObserver(schedule).observe(dialog,{attributes:true,attributeFilter:['open']})
+function motionPreference(){if(limitMotion())stopped=true;schedule()}
 reduced.addEventListener('change',motionPreference)
 network?.addEventListener('change',motionPreference)
-function show(i){
- slide=i
- $('.credit').textContent=i?caption(i):''
- const alternate=$('#alternate')
- if(i){
-  alternate.src=pictures[i]
-  alternate.alt=caption(i)
+media.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovering=true;schedule()}})
+media.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovering=false;schedule()}})
+media.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))stopped=true;schedule()})
+media.addEventListener('focusout',()=>queueMicrotask(schedule))
+media.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  show(slide+(e.key==='ArrowRight'?1:-1))
  }
- alternate.hidden=!i
- hero.classList.toggle('alternate',!!i)
- syncFilm()
- all('.bars button').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-pressed',j===i);b.setAttribute('aria-label',t('Ảnh ','Image ','图片 ')+(j+1))})
- $('#tag').textContent=t('Lưu trú tại khu vực sân bay quốc tế Long Thành và các khu công nghiệp Long Thành – Nhơn Trạch.','Stay in the Long Thanh International Airport area and the Long Thanh–Nhon Trach industrial parks region.','在隆城国际机场周边及隆城—仁泽工业园区寻找住宿。')
-}
+})
+let gesture=null
+media.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||e.target.closest('button'))return
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY}
+})
+media.addEventListener('pointerup',e=>{
+ if(gesture?.id!==e.pointerId)return
+ const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y
+ gesture=null
+ if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.4)show(slide+(dx<0?1:-1))
+})
+media.addEventListener('pointercancel',()=>{gesture=null})
 
 const groups=[
  ['Phòng nghỉ & tiện nghi','Rooms & amenities','Phòng gia đình|Phòng không hút thuốc|Phòng cách âm|Phòng dành cho khách dễ dị ứng|Điều hòa|Wi-Fi|Thang máy|Bếp chung|Máy pha trà và cà phê','Family rooms|Non-smoking rooms|Soundproof rooms|Allergy-friendly rooms|Air conditioning|Wi-Fi|Lift|Shared kitchen|Tea and coffee maker','客房与设施','家庭房|无烟房|隔音房|防过敏客房|空调|Wi-Fi|电梯|共用厨房|茶具与咖啡机'],
@@ -220,9 +272,10 @@ function render(){
  all('.intro .watch,.preview').forEach(el=>el.onclick=playIntro)
  directory()
  services()
- all('.controls button').forEach((b,i)=>{b.innerHTML=icon(i+4);b.setAttribute('aria-label',t(['Ảnh trước','Ảnh sau'],['Previous','Next'],['上一张','下一张'])[i]);b.onclick=()=>show(1-slide)})
+ all('.controls button').forEach((b,i)=>{b.innerHTML=icon(i+4);b.setAttribute('aria-label',t(['Ảnh trước','Ảnh sau'],['Previous','Next'],['上一张','下一张'])[i]);b.onclick=()=>show(slide+(i?1:-1))})
  all('.bars button').forEach((b,i)=>b.onclick=()=>show(i))
- show(slide)
+ updateLabels()
+ schedule()
  all('.cap').forEach((e,i)=>{let name=t(['Chi nhánh','Nhận phòng','Trả phòng','Khách & phòng'],['Location','Check-in','Check-out','Guests & rooms'],['分店','入住日期','退房日期','人数与房间'])[i];e.innerHTML=icon([0,1,1,2][i])+name;if(i<3)e.parentElement.lastElementChild.setAttribute('aria-label',name)})
  fields()
  $('form .cta').innerHTML=icon(7)+t('Tìm phòng','Search rooms','搜索客房')
