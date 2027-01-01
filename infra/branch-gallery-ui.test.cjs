@@ -1,6 +1,6 @@
 // Read-only QA: block all external requests and writes. Exercise the real property selector and details modal.
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),base=process.env.BRAND_URL||'http://127.0.0.1:4271';assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base));
-const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:5,10:6,12:7};
+const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:9,10:12,12:12};
 (async()=>{const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'});try{
  for(const [width,lang,roomLabel,note] of [[375,'vi','Phòng nghỉ','Chưa gắn với hạng phòng cụ thể'],[1440,'en','Guest room','Specific room types'],[360,'zh','客房','尚未确认具体房型'],[768,'vi','Phòng nghỉ','Chưa gắn với hạng phòng cụ thể']]){
   const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[],bad=[],mutations=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))bad.push(r.url())});p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))mutations.push(r.url())});await p.route('**/*',r=>r.request().url().startsWith(base+'/')&&['GET','HEAD'].includes(r.request().method())?r.continue():r.abort());
@@ -16,7 +16,7 @@ const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:5,
    const gallery=l('dialog .reviewed-gallery'),thumbs=gallery.locator('.room-thumb'),main=gallery.locator('.room-main img'),caption=gallery.locator('.stay-summary');
    assert.equal(await thumbs.count(),expected[id]);assert((await main.getAttribute('alt')).includes(roomLabel));assert((await gallery.locator('small').innerText()).includes(note));
    const paths=await thumbs.locator('img').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src')));
-   assert.equal(new Set(paths).size,expected[id]);assert(paths.every(src=>src.startsWith(prefix)&&src.endsWith('.webp')));
+   assert.equal(new Set(paths).size,expected[id]);assert(paths.every(src=>(src.startsWith(prefix)||src.startsWith(prefix.replace('catalog-','gallery-')))&&src.endsWith('.webp')));
    assert(!paths.some(x=>/mart|seating\.webp/.test(x)&&id===3||x.endsWith('-mart.webp')));
    for(let i=0;i<paths.length;i++){
     const thumb=thumbs.nth(i); await thumb.focus();await p.keyboard.press('Enter');await p.waitForFunction(({src})=>{const img=document.querySelector('dialog .room-main img');return img?.getAttribute('src')===src&&img.complete&&img.naturalWidth>0},{src:paths[i]});
@@ -27,6 +27,6 @@ const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:5,
    assert.equal(await l('dialog .bookingChannels [data-hotel]').count(),0);assert(await l('dialog .pmsClosed').isDisabled());await l('#close').click();
    assert(await l('body').evaluate(e=>e.scrollWidth<=innerWidth+1));
   }
-  assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);assert.deepEqual(mutations,[]);await p.close();console.log('PASS 18 exact property gallery images, keyboard selection, zoom, 3 covers, other 7 unaffected',width,lang);
+  assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);assert.deepEqual(mutations,[]);await p.close();console.log('PASS 33 exact property gallery images, keyboard selection, zoom, 3 covers, other 7 unaffected',width,lang);
  }
 }finally{await browser.close()}})().catch(e=>{console.error(e.stack);process.exitCode=1});
