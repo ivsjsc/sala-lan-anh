@@ -6,6 +6,7 @@ async function showDirectBooking(target,id,stay){
  const property=branches.find(b=>b[0]===id)
  if(!property||isRenovating(id))return
  const profile=detailButton(t('Xem thông tin chi nhánh','View property details','查看分店详情'),()=>showRoomDetail(property,stay,null,null,profile))
+ profile.classList.add('propertyDetailsButton')
  target.append(profile)
  if(id===3&&stay.rooms===1&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('pilot')==='hotel3'){
   const url=new URL('https://pms.salalananh.com/direct')

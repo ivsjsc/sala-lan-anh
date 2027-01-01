@@ -257,8 +257,12 @@ function roomGallery(photos,property){
  area.append(el('small',property+' · '+(photos.some(photo=>photo.reviewed)?t('Ảnh cơ sở do SaLa cung cấp. Chưa gắn với hạng phòng cụ thể hoặc xác nhận dịch vụ hiện có.','Property photos supplied by SaLa. Specific room types and current service availability are not confirmed.','SaLa 提供的分店照片。尚未确认具体房型或当前服务供应情况。'):t('Ảnh từ danh mục SaLa. Chưa xác minh ảnh đúng hạng đang chọn.','SaLa catalogue photos. Selected room type not verified.','SaLa 目录照片，尚未核实所选房型。'))))
  return area
 }
-function showRoomDetail(b,stay,offer,select,trigger){
- if(isRenovating(b[0])){openFinder(b);return}
+function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false){
+ if(isRenovating(b[0])&&!profileOnly){openFinder(b);return}
+ const busy=isRenovating(b[0]),wasOpen=dialog.open,oldMode=dialog.className,oldLabel=dialog.getAttribute('aria-labelledby')
+ if(!wasOpen)openBox('','stay-results')
+ dialog.className='stay-results'
+
  const el=roomElement
  const saved=document.createDocumentFragment()
  const scroll=dialog.scrollTop
@@ -270,20 +274,32 @@ function showRoomDetail(b,stay,offer,select,trigger){
  function back(){
   dialog.removeEventListener('cancel',escape)
   dialog.removeEventListener('close',dispose)
+  if(!wasOpen){dialog.removeAttribute('aria-labelledby');dialog.close();trigger?.focus({preventScroll:true});return}
+  dialog.className=oldMode
+  if(oldLabel)dialog.setAttribute('aria-labelledby',oldLabel)
+  else dialog.removeAttribute('aria-labelledby')
   box.replaceChildren(saved)
   trigger?.focus({preventScroll:true})
   dialog.scrollTop=scroll
  }
  function escape(e){e.preventDefault();back()}
- function dispose(){dialog.removeEventListener('cancel',escape)}
+ function dispose(){dialog.removeEventListener('cancel',escape);dialog.removeAttribute('aria-labelledby');if(!wasOpen)trigger?.focus({preventScroll:true})}
  dialog.addEventListener('cancel',escape)
  dialog.addEventListener('close',dispose,{once:true})
  const previous=detailButton(t('← Quay lại','← Back','← 返回'),back)
  view.append(previous)
  if(demo)view.append(el('div','MÔ PHỎNG · Giá, sức chứa và điều kiện chỉ dùng để thử. Không giữ phòng thật.','stay-alert'))
- view.append(el('small',name),el('h2',offer?.title||t('Thông tin chỗ nghỉ','Property details','住宿详情')))
- const nights=(Date.parse(stay.checkout)-Date.parse(stay.checkin))/86400000
- view.append(el('p',fmt(stay.checkin)+' → '+fmt(stay.checkout)+' · '+nights+t(' đêm · ',' nights · ',' 晚 · ')+counts(stay.adults,stay.rooms),'stay-summary'))
+ view.dataset.propertyId=b[0]
+ view.append(el('small',name))
+ const heading=el('h2',offer?.title||t('Thông tin chỗ nghỉ','Property details','住宿详情'))
+ heading.id='propertyDetailsTitle'
+ dialog.setAttribute('aria-labelledby',heading.id)
+ view.append(heading)
+ if(busy)view.insertAdjacentHTML('beforeend',branchStatusBadge(b[0])+'<p class="stay-alert">'+renovationNote()+'</p>')
+ if(stay){
+  const nights=(Date.parse(stay.checkout)-Date.parse(stay.checkin))/86400000
+  view.append(el('p',fmt(stay.checkin)+' → '+fmt(stay.checkout)+' · '+nights+t(' đêm · ',' nights · ',' 晚 · ')+counts(stay.adults,stay.rooms),'stay-summary'))
+ }
  const grid=el('div','','room-columns')
  const info=el('div','','room-info')
  function group(parent,title,rows){
@@ -329,12 +345,11 @@ function showRoomDetail(b,stay,offer,select,trigger){
   locationGroup.append(el('p',t('SaLa xác nhận địa chỉ Hotel 3 là Nguyễn Hữu Cảnh, Long Thành. Địa chỉ trên Booking.com đang chờ cập nhật; không dùng vị trí đó để chỉ đường. Ghim và lối vào chưa xác minh, vui lòng hỏi lễ tân trước khi đến.','SaLa confirms Hotel 3 is on Nguyễn Hữu Cảnh, Long Thành. The Booking.com address is pending correction; do not use it for directions. The map pin and entrance are unverified, so ask reception before travelling.','SaLa 已确认3号店地址为 Nguyễn Hữu Cảnh, Long Thành。Booking.com 地址正在等待更正，请勿用该位置导航。定位点及入口尚未核实，出发前请向前台确认。'),'stay-alert'))
  }
  const links=el('div','','stay-split')
- links.append(link(t('Mở Google Maps','Open Google Maps','打开地图')+' ↗',branchMap(b)),
-  link(t('Tìm quanh đây','Explore nearby','搜索周边')+' ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t('Địa điểm gần ','Places near ','附近景点 ')+destination(b))))
- locationGroup.insertAdjacentHTML('beforeend',mapPhoto(b))
+ links.append(link(t('Tìm quanh đây','Explore nearby','搜索周边')+' ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t('Địa điểm gần ','Places near ','附近景点 ')+destination(b))))
+ locationGroup.insertAdjacentHTML('beforeend',mapPhoto(b,false))
  locationGroup.append(links)
  group(view,t('Giờ ở & chính sách','Times & policies','入住时间和政策'),[
-  [t('Giờ bạn chọn','Requested times','所选时间'),$('#eta').value+' → '+$('#etd').value+t(' · Chưa xác nhận',' · Not confirmed',' · 待确认')],
+  [t('Giờ bạn chọn','Requested times','所选时间'),stay?$('#eta').value+' → '+$('#etd').value+t(' · Chưa xác nhận',' · Not confirmed',' · 待确认'):null],
   [t('Giờ nhận / trả chính thức','Check-in / out rules','入住和退房时间')],
   [t('Trẻ em & giường phụ','Children & extra beds','儿童和加床')],
   [t('Đặt cọc & thanh toán','Deposit & payment','押金和付款')],
@@ -342,6 +357,7 @@ function showRoomDetail(b,stay,offer,select,trigger){
  ])
  view.insertAdjacentHTML('beforeend',bookingChannels(b))
  view.append(link(t('Nguồn · Danh mục khách sạn SaLa','Source · SaLa hotel catalogue','来源 · SaLa 酒店目录')+' ↗',pageUrl('khach-san')))
+ if(stay&&!busy){
  const footer=el('div','','room-total')
  footer.append(el('strong',offer?(demo?'Mô phỏng · ':'')+offer.total.toLocaleString('vi-VN')+' ₫':t('Chưa có báo giá','No quote yet','暂无报价')))
  footer.append(detailButton(select?t('Chọn phòng','Select room','选择客房'):t('Hỏi phòng','Enquire','咨询'),()=>{
@@ -349,6 +365,7 @@ function showRoomDetail(b,stay,offer,select,trigger){
   if(select){select(offer);dialog.scrollTop=0}
  },'cta'))
  view.append(footer)
+ }
  box.append(view)
  dialog.scrollTop=0
  previous.focus({preventScroll:true})

@@ -184,10 +184,22 @@ function branchVisual(b){
  if(shared)return ['media/'+shared.slug+'.jpg',t('Ảnh hạng phòng dùng chung','Shared room illustration','共用房型示意图')]
  return [({3:'room0.jpg',11:'room1.jpg',18:'room2.jpg'})[id]||'sala6.jpg',t('Ảnh minh họa SaLa','SaLa illustration','SaLa 示意图')]
 }
-function mapPhoto(b){
+function mapPhoto(b,interactive=true){
  const [src,label]=branchVisual(b)
- return outgoing(branchMap(b),'<img loading="lazy" src="'+src+'" alt=""><span>'+label+'</span><b>'+icon(0)+'Google Maps ↗</b><span class="mapFor">'+nameOf(b)+'</span>','mapPhoto')
+ const action=t('Xem thông tin chi nhánh','View property details','查看分店详情')
+ const inside='<img loading="lazy" src="'+src+'" alt=""><span>'+label+'</span>'+(interactive?'<b>'+action+' →</b>':'')
+ if(!interactive)return '<div class="mapPhoto propertyPhotoStatic">'+inside+'</div>'
+ return '<button type="button" class="mapPhoto propertyPhoto" data-property-detail="'+b[0]+'" aria-haspopup="dialog" aria-label="'+action+' · '+nameOf(b)+'">'+inside+'</button>'
 }
+function openPropertyDetails(b,trigger){
+ if(dialog.open&&dialog.classList.contains('stay-results')&&box.querySelector('.propertyDetailsButton')&&Number(box.querySelector('.bookingChannels')?.dataset.hotel)===b[0]){
+  // The booking header uses exactly the same detail view and stay as the text action.
+  showRoomDetail(b,{checkin:start.value,checkout:end.value,adults:guests,rooms},null,null,trigger)
+  return
+ }
+ showRoomDetail(b,null,null,null,trigger,true)
+}
+
 function branchHint(b){
  const id=b[0]
  if(id===3)return t('Địa chỉ: Nguyễn Hữu Cảnh, Long Thành. Ghim và lối vào chưa xác minh; hãy hỏi lễ tân.','Address: Nguyễn Hữu Cảnh, Long Thành. Map pin and entrance are unverified; ask reception.','地址：Nguyễn Hữu Cảnh, Long Thành。定位点及入口尚未核实，请向前台确认。')
