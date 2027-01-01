@@ -83,7 +83,7 @@ function show(i){
  hero.classList.toggle('alternate',!!i)
  syncFilm()
  all('.bars button').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-pressed',j===i);b.setAttribute('aria-label',t('Ảnh ','Image ','图片 ')+(j+1))})
- $('#tag').textContent=i?t('Khép lại ngày dài trong không gian ấm cúng','A quiet retreat at the end of the day','结束忙碌的一天，享受温馨时光'):t('Một khoảng bình yên giữa lòng Đồng Nai','A peaceful escape in the heart of Đồng Nai','在同奈省中心，享一隅宁静')
+ $('#tag').textContent=t('Lưu trú tại khu vực sân bay quốc tế Long Thành và các khu công nghiệp Long Thành – Nhơn Trạch.','Stay in the Long Thanh International Airport area and the Long Thanh–Nhon Trach industrial parks region.','在隆城国际机场周边及隆城—仁泽工业园区寻找住宿。')
 }
 
 const groups=[
@@ -212,6 +212,9 @@ function playIntro(){
 }
 function render(){
  $('#resortPreview').innerHTML=upcomingResorts()
+ $('.heroPrimary').innerHTML=t('Chọn chi nhánh','Choose a location','选择分店')+' <span aria-hidden="true">→</span>'
+ $('.heroContact').textContent=t('Liên hệ lễ tân','Contact reception','联系前台')
+ $('.hero .kicker').textContent=t('LONG THÀNH · NHƠN TRẠCH','LONG THÀNH · NHƠN TRẠCH','隆城 · 仁泽')
  const filmLabel=t('Xem video giới thiệu','Watch introduction','观看介绍视频')+' · 0:34'
  all('.watch').forEach(el=>el.textContent=filmLabel)
  all('.intro .watch,.preview').forEach(el=>el.onclick=playIntro)
