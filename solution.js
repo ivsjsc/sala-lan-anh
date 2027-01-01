@@ -3,7 +3,7 @@ function render(){
  const item=list.find(s=>s.id===page)
  const zone=$('#area')?.value??item.zone
  const hub=pageUrl('corporate-stays')
- const quote=hub+'&segment='+item.id+'#quote'
+ const quote=hub+(hub.includes('?')?'&':'?')+'segment='+item.id+'#quote'
  const related=item.related.map(id=>list.find(s=>s.id===id))
  const title=t('Lưu trú · ','Accommodation · ','住宿方案 · ')+item.title
  document.title=title+' | Sala Lan Anh'

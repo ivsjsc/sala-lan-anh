@@ -242,7 +242,7 @@ footer .social a{--badge:#112c36}
 .footerPrivacy{font-size:14px;max-width:74ch}.footerPrivacy summary{cursor:pointer;color:#eac88d}.footerPrivacy p{padding-inline-start:12px;border-inline-start:1px solid #eac88d}
 .footerBottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:15px;border-top:1px solid #ffffff26}
 .footerBottom a{margin:0}
-.filmGate{aspect-ratio:16/9;min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:clamp(18px,5vw,40px);background:#102f45;color:#fdfbf7}
+.filmGate{width:100%;max-width:100%;min-width:0;aspect-ratio:16/9;min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:clamp(18px,5vw,40px);background:#102f45;color:#fdfbf7}
 .filmGate[hidden]{display:none}
 .filmGate p{max-width:55ch;margin:0;font-size:14px;color:#dce5ea}
 .filmGate .cta{padding:12px 20px}.filmStop{display:block;margin:10px 0;text-align:left}
@@ -254,3 +254,6 @@ button,a,summary{ -webkit-tap-highlight-color: #d8b37435}
 @media(max-width:760px){.footerMain{grid-template-columns:1fr;gap:26px}.footerDiscover .footAreas{gap:0 16px}#contact .footgrid{grid-template-columns:1fr}.footerRegionHead{margin-top:24px}.footerBottom{padding-bottom:12px}}
 @media(max-width:390px){.footerDiscover .footAreas{grid-template-columns:1fr}#contact .branchRow{gap:4px}}
 @media(prefers-reduced-motion:reduce){.footerDiscover a:hover,.gallery button:hover,.cta:active,.findBranch:active,.quickActions button:active{transform:none}}
+
+/* Visible static navigation and content when the existing JS app has not initialized. */
+.seoFallbackLinks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0;overflow-wrap:anywhere}.seoFallbackLinks a,.seoFallback p a{text-decoration:underline;text-underline-offset:3px}

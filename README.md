@@ -57,3 +57,27 @@ Repo ivsjsc/sala-lan-anh, nhánh main. Build từ checkout sạch bằng node bu
 Cloudflare Pages project salalananh-web tự build nhánh main. Worker salalananh-brand-edge trên salalananh.com/* chỉ chuyển GET và HEAD cho tài nguyên trang chính. Đường dẫn và tham số được giữ trong trình duyệt, không chuyển cookie hay thông tin hỏi phòng cho Pages. Worker bỏ noindex của pages.dev trên tên miền chính. Khi lỗi 5xx, chuyển về Custom Domain sala-lan-anh-public (bản cũ, có thể thiếu tính năng mới). Các hostname Zalo, booking và www vẫn do Worker cũ phục vụ.
 
 Chỉ khi đổi cấu hình edge, chạy node infra/edge.test.mjs và wrangler deploy --dry-run -c infra/wrangler.json trước khi phát hành Worker bằng wrangler deploy --keep-vars -c infra/wrangler.json. Không cần quyền API trong GitHub. Rollback giao diện qua Pages Deployments, hoặc tháo route apex để quay về Worker cũ. Không xóa Custom Domain.
+
+
+## SEO · cổng phát hành kỹ thuật bắt buộc
+- Một URL canonical HTTPS trên `salalananh.com` cho mỗi trang thực sự: `/` hoặc đường dẫn không có `.html`; Pages tự chuyển URL `.html` cũ bằng redirect. Không thêm URL query `lang`/`hotel` vào sitemap. Bộ chọn VI/EN/ZH vẫn chạy ở trình duyệt; chưa tạo hreflang cho các bản dịch không được xuất HTML riêng. Metadata tĩnh và nội dung mặc định tiếng Việt phải hữu ích cả khi JavaScript không tải.
+- Website/Organization JSON-LD trên trang chủ chỉ dùng thương hiệu, logo và kênh công khai đã xác nhận; không thêm hạng sao, đánh giá, giá, tồn, tọa độ hoặc LocalBusiness chưa xác minh. Favicon ICO/PNG là phần biểu tượng của logo hiện có (`sala5.jpg`), không tạo nhãn hiệu mới.
+- `robots.txt` tham chiếu sitemap thực; chỉ sitemap URL 200 canonical. Pages preview vẫn `X-Robots-Tag: noindex`. Không đổi Worker, DNS, PMS, Zalo hoặc booking. Mỗi lệnh `node build-cloudflare.mjs` tự chạy `infra/seo.test.cjs` và chặn build nếu SEO sai. Kiểm tra mỗi lần phát hành: checkout sạch và `node build-cloudflare.mjs`; `node --test infra/seo.test.cjs infra/contact-social.test.cjs infra/booking-channels.test.cjs infra/edge.test.mjs`; browser SEO, booking, location và UX tests. Sau deploy đối chiếu live canonical/robots/sitemap/favicon/metadata/headers trên apex và Pages.
+- Tên miền `salalananh.com.vn` là nguồn cũ không có quyền quản trị hiện tại (01/01/2027). Không đổi DNS/hosting, không thực hiện Change of Address hay yêu cầu gỡ index. Các URL cũ chỉ là tham khảo lịch sử; liên kết điều hướng hiện tại ưu tiên website này. Nếu quyền quản trị được xác minh lại: kiểm kê URL cũ, chuyển 301 từng trang tương đương, duy trì redirect ít nhất một năm và xác minh cả hai tên miền tại Search Console. Không chuyển mọi URL cũ về trang chủ; nội dung đã loại bỏ có thể trả 404/410. Sau đó gửi sitemap `.com` và theo dõi index. Tài liệu Google: https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes , https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls , https://developers.google.com/search/docs/appearance/structured-data/organization , https://developers.google.com/search/docs/appearance/favicon-in-search .
+
+**Đối chiếu migration chỉ để tham khảo (không thao tác trên `.com.vn`):** 01/01/2027, HTTP trang gốc cũ trả 200 và tự canonical HTTP; HTTPS apex/www trả 503 từ môi trường kiểm tra. Các đường dẫn dưới đây được quan sát qua menu trang gốc HTTP, chưa xác minh toàn bộ route cũ hoặc quyền vận hành. Không quảng bá là 12 cơ sở đã xác minh.
+
+| Đường dẫn cũ quan sát | Đích tương đương trên `.com` nếu thực sự có quyền migration và nội dung phù hợp |
+| --- | --- |
+| `/` | `https://salalananh.com/` |
+| `/khach-san/` | `https://salalananh.com/khach-san` |
+| `/sala-coffee/` | `https://salalananh.com/sala-coffee` |
+| `/massage/` | `https://salalananh.com/massage` |
+| `/lan-anh-club-pickleball/` | `https://salalananh.com/lan-anh-club-pickleball` |
+| `/mua-sam/` | `https://salalananh.com/mua-sam` |
+| `/contact-us/` | `https://salalananh.com/#contact` (xem xét trang liên hệ riêng nếu cần nội dung tương đương) |
+| `/12-co-so-mot-tieu-chuan-dich-vu-tai-sala-lan-anh/` | Đối chiếu nội dung trước, chỉ chuyển `/khach-san` nếu tương đương; website hiện danh mục 10 mã hiện có, không khẳng định 12 |
+| `/hinh-anh-video/`, `/nguoi-sang-lap/` | Cần đối chiếu nội dung và quyền sử dụng; tránh redirect không liên quan |
+| `/khuyen-mai/`, `/thanh-toan/`, `/checkout/`, `/cart/`, `/lost-password/` | Không chuyển thẳng về trang chủ, không chuyển luồng thanh toán/tài khoản; kiểm tra phụ thuộc và nội dung hợp lệ trước; 404/410 nếu đã loại bỏ |
+
+Do không có quyền quản trị `.com.vn`, không thể triển khai 301 hoặc Change of Address hiện nay. Ưu tiên xác minh Search Console cho chính `.com` khi được phê duyệt tài khoản; gửi sitemap, kiểm tra URL Inspection, theo dõi canonical/index; cập nhật URL `.com` trên các hồ sơ doanh nghiệp, social, OTA do chủ tài khoản quản lý khi có phê duyệt. Không tạo quảng cáo, mua liên kết hay hứa thứ hạng Google; Google có thể cần vài tuần trở lên để thu thập và sắp xếp lại kết quả.
