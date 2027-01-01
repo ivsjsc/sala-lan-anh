@@ -197,6 +197,7 @@ function reviewedBranchCover(id){
 /* The catalogue links photos to listings, not to live PMS rate plans.
    Album sequence numbers and shared images cannot identify a property. */
 function branchPhotos(id){
+ if(Number(id)===16)return []
  const reviewed=reviewedBranchGallery[String(id)]
  if(reviewed){
   // Show a guest room first in the booking details; the directory has a separate cover.
@@ -314,7 +315,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false){
   return g
  }
  const photos=branchPhotos(b[0])
- const categories=roomListings.filter(r=>r.site===b[0]).map(r=>products[r.slug]?.name).filter(Boolean)
+ const categories=roomListings.filter(r=>r.site===b[0]&&b[0]!==16).map(r=>products[r.slug]?.name).filter(Boolean)
  if(categories.length){
   view.append(el('p',t('Danh mục SaLa tại ','SaLa listings at ','SaLa 目录 · ')+b[2]+' · '+categories.join(' · ')+
    t('. Đây là các hạng đã đăng, chưa xác nhận còn phòng.','. These listings do not confirm availability.','。以上房型不代表有空房。'),'stay-summary'))
@@ -329,6 +330,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false){
   [t('Thiết bị & Internet','Equipment & internet','设备和网络'),offer?.equipment]
  ])
  group(info,t('Tiện ích chỗ nghỉ','Property facilities','住宿设施'),[
+  ...(b[0]===16?[[t('Cửa hàng tiện lợi','Convenience store','便利店'),hotel16NoStoreNote()]]:[]),
   [t('Dịch vụ & đỗ xe','Services & parking','服务和停车')],
   [t('Ăn uống & bữa sáng','Dining & breakfast','餐饮和早餐')]
  ])

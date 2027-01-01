@@ -83,7 +83,7 @@ function render(){
  $('meta[name=description]').content=intro
  $('#partnership').innerHTML=`
  <section class="cover">
-  <img src="sala3.jpg" alt="Sala Lan Anh Hotel 16" fetchpriority="high">
+  <img src="media/catalog-hotel-12-exterior.webp" alt="Sala Lan Anh Hotel 12" fetchpriority="high">
   <div><span class="kicker">${t('Định hướng phát triển · Toàn quốc','Development vision · Vietnam','发展方向 · 越南全国')}</span><h1>${t('Nhượng quyền khách sạn & resort Sala Lan Anh hướng tới chuẩn vận hành 4 sao','Sala Lan Anh expands hotel & resort franchising across Vietnam with a four-star goal','Sala Lan Anh 在越南全国推进以四星级为目标的酒店及度假村加盟计划')} <span aria-hidden="true">💙</span></h1><p>${intro}</p>
   <a class="cta" href="#profile">${t('Hồ sơ & liên hệ','Brochure & contact','加盟资料与联系')} ↓</a>
   <a href="#standards">${t("Xem tiêu chuẩn 4 sao","Four-star criteria","四星级标准")} ↓</a>

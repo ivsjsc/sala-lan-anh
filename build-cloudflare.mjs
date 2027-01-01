@@ -8,6 +8,8 @@ const target='public-site'
 const files=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0')
 fs.mkdirSync(target) // fail closed on stale output
 for(const file of files){
+ // Archive legacy Hotel 16 marketing image in Git only; no unverified property photo on the public site.
+ if(file==='sala3.jpg')continue
  if(!/^(?:(?:components|fonts|media)\/)?[\w.-]+\.(?:html|js|css|jpe?g|webp|png|ico|mp4|woff2|pdf|xml|txt)$/.test(file))continue
  const dest=path.join(target,file)
  assert(fs.lstatSync(file).isFile() && fs.realpathSync(file).startsWith(fs.realpathSync('.')+path.sep))

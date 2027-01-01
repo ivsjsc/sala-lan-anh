@@ -331,3 +331,12 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 
 .bookingChannels .branchMapAction{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:10px 12px;border:1px solid #b4a384;border-radius:5px;text-align:center;font:600 14px/1.4 var(--ui);color:#173630;background:#fffdf9;text-decoration:none}
 .bookingChannels .branchMapAction:hover,.bookingChannels .branchMapAction:focus-visible{background:#173630;color:white}
+
+/* Explicitly unavailable photography: no substitute image is attributed to Hotel 16. */
+.propertyPhotoUnavailable{background:#e6e8e6;color:#344245;display:grid;place-items:center;text-align:center;font:600 13px/1.4 var(--ui)}
+.mapPhoto.propertyPhotoUnavailable{background:#dde2df;color:#30453e}
+.mapPhoto.propertyPhotoUnavailable:after{background:none}
+.mapPhoto.propertyPhotoUnavailable span{top:15px;font-size:12px;font-weight:600;text-shadow:none;color:#30453e}
+.mapPhoto.propertyPhotoUnavailable b{background:#30453e;color:#fff}
+.corporatePhotoUnavailable{min-height:145px;padding:18px}
+#services [hidden]{display:none!important}

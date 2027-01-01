@@ -19,8 +19,8 @@ function fields(){
  all('.val').forEach((e,i)=>e.innerHTML=values[i]+icon(3))
 }
 for(const e of [start,end,hotel])e.onchange=fields
-const pictures=['sala2.jpg','sala1.jpg','sala3.jpg','room0.jpg','room1.jpg','room2.jpg','sala6.jpg','sala0.jpg','sala4.jpg']
-function caption(i){return t(['Sala Lan Anh Hotel 10','Mặt tiền khách sạn','Sala Lan Anh Hotel 16','Phòng nghỉ · Long Thành','Phòng giường đôi','Sảnh lễ tân · Long Thành','Không gian và tiện ích','Lễ trao giải năm 2025','Chứng nhận Top 10'],['Sala Lan Anh Hotel 10','Hotel exterior','Sala Lan Anh Hotel 16','Guest room · Long Thành','Double room','Reception · Long Thành','Spaces and facilities','2025 awards ceremony','Top 10 certificate'],['Sala Lan Anh Hotel 10','酒店外观','Sala Lan Anh Hotel 16','客房 · Long Thành','双人房','前台 · Long Thành','环境与设施','2025 年颁奖典礼','十强证书'])[i]}
+const pictures=['sala2.jpg','sala1.jpg','media/catalog-hotel-12-exterior.webp','room0.jpg','room1.jpg','room2.jpg','sala6.jpg','sala0.jpg','sala4.jpg']
+function caption(i){return t(['Sala Lan Anh Hotel 10','Mặt tiền khách sạn','Sala Lan Anh Hotel 12','Phòng nghỉ · Long Thành','Phòng giường đôi','Sảnh lễ tân · Long Thành','Không gian và tiện ích','Lễ trao giải năm 2025','Chứng nhận Top 10'],['Sala Lan Anh Hotel 10','Hotel exterior','Sala Lan Anh Hotel 12','Guest room · Long Thành','Double room','Reception · Long Thành','Spaces and facilities','2025 awards ceremony','Top 10 certificate'],['Sala Lan Anh Hotel 10','酒店外观','Sala Lan Anh Hotel 12','客房 · Long Thành','双人房','前台 · Long Thành','环境与设施','2025 年颁奖典礼','十强证书'])[i]}
 // The hero is curated separately from the broader reference gallery. Local, branded
 // property photographs only; locations/room types are not implied by these examples.
 const heroSlides=[
@@ -155,13 +155,17 @@ const chosen=new Set()
 function selectedNames(){return [...chosen].map(key=>{let [g,i]=key.split('-');return t(groups[g][2],groups[g][3],groups[g][5]).split('|')[i]}).join(', ')}
 function updateServicesLink(){
  const link=$('#services .cta'),busy=isRenovating(branch()[0])
+ const hotel16=branch()[0]===16
+ const notice=$('#hotel16ServiceNote'),reference=$('#services img[data-general-reference]')
+ if(notice){notice.hidden=!hotel16;notice.textContent=hotel16?hotel16NoStoreNote()+' '+t('Danh sách bên cạnh chỉ dùng để hỏi lễ tân, không xác nhận các tiện ích tại Hotel 16.','The list is for enquiries only; it does not confirm amenities at Hotel 16.','此列表仅供向前台咨询，不代表16号酒店已提供这些设施。'):''}
+ if(reference)reference.hidden=hotel16
  link.href=busy?'#locations':'#book'
  link.textContent=busy?t('Chọn chi nhánh khác','Choose another location','选择其他分店'):t('Chọn ngày lưu trú','Select dates','选择入住日期')+(chosen.size?' · '+chosen.size+t(' mục đã chọn',' selected',' 项已选'):'')
 }
 function services(){
  const area=$('#services')
  const expanded=all('#services details').map(d=>d.open)
- area.innerHTML='<div><div class="kicker">Sala Lan Anh</div><h2>'+t('Dịch vụ & tiện ích','Services & amenities','服务与设施')+'</h2><p>'+t('Chọn dịch vụ bạn muốn hỏi cùng phòng nghỉ. Lễ tân sẽ xác nhận tình trạng phục vụ, thời gian và phụ phí tại chi nhánh bạn chọn.','Select services to include in your room enquiry. Ask reception to confirm availability, hours and any fees at your location.','请选择想随客房一同咨询的服务。前台将确认所选分店的服务供应情况、开放时间和附加费用。')+'</p><img loading="lazy" src="sala6.jpg" alt="'+caption(6)+'"></div><div>'+groups.map((g,k)=>'<details '+((expanded[k]??(k===0))?'open':'')+'><summary>'+t(g[0],g[1],g[4])+'</summary><div>'+t(g[2],g[3],g[5]).split('|').map((item,i)=>{const key=k+'-'+i;return '<label><input type="checkbox" value="'+key+'" '+(chosen.has(key)?'checked':'')+'>'+item+'</label>'}).join('')+'</div></details>').join('')+'<a class="cta" href="#book"></a><p class="sources">'+t('Danh mục tham khảo từ ','Reference listings from ','信息来源：')+'<a target="_blank" rel="noopener" href="https://www.agoda.com/en-nz/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html">Agoda</a>, '+(isRenovating(11)?'<span>Trip.com</span>':'<a target="_blank" rel="noopener" href="https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/">Trip.com</a>')+', <a target="_blank" rel="noopener" href="https://topbestviet.com/vi/luu-tru/sala-lan-anh-hotel/">TopBestViet</a>.</p></div>'
+ area.innerHTML='<div><div class="kicker">Sala Lan Anh</div><h2>'+t('Dịch vụ & tiện ích','Services & amenities','服务与设施')+'</h2><p>'+t('Chọn dịch vụ bạn muốn hỏi cùng phòng nghỉ. Lễ tân sẽ xác nhận tình trạng phục vụ, thời gian và phụ phí tại chi nhánh bạn chọn.','Select services to include in your room enquiry. Ask reception to confirm availability, hours and any fees at your location.','请选择想随客房一同咨询的服务。前台将确认所选分店的服务供应情况、开放时间和附加费用。')+'</p><p id="hotel16ServiceNote" class="notice" hidden></p><img data-general-reference loading="lazy" src="sala6.jpg" alt="'+caption(6)+'"></div><div>'+groups.map((g,k)=>'<details '+((expanded[k]??(k===0))?'open':'')+'><summary>'+t(g[0],g[1],g[4])+'</summary><div>'+t(g[2],g[3],g[5]).split('|').map((item,i)=>{const key=k+'-'+i;return '<label><input type="checkbox" value="'+key+'" '+(chosen.has(key)?'checked':'')+'>'+item+'</label>'}).join('')+'</div></details>').join('')+'<a class="cta" href="#book"></a><p class="sources">'+t('Danh mục tham khảo từ ','Reference listings from ','信息来源：')+'<a target="_blank" rel="noopener" href="https://www.agoda.com/en-nz/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html">Agoda</a>, '+(isRenovating(11)?'<span>Trip.com</span>':'<a target="_blank" rel="noopener" href="https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/">Trip.com</a>')+', <a target="_blank" rel="noopener" href="https://topbestviet.com/vi/luu-tru/sala-lan-anh-hotel/">TopBestViet</a>.</p></div>'
  area.onchange=e=>{if(e.target.checked)chosen.add(e.target.value);else chosen.delete(e.target.value);updateServicesLink()}
  updateServicesLink()
 }
@@ -178,7 +182,8 @@ function selectHotel(id){
 function branchVisual(b){
  const id=b[0], cover=reviewedBranchCover(id), own=branchPhotos(id)[0]
  if(cover)return [cover.src,cover.caption]
- if(id===10||id===16)return [id===10?'sala2.jpg':'sala3.jpg','Hotel '+id]
+ if(id===16)return [null,t('Chưa có ảnh xác minh','No verified photo','暂无核实照片')]
+ if(id===10)return ['sala2.jpg','Hotel '+id]
  if(own)return [own.src,t('Ảnh danh mục','Catalogue photo','目录图片')+' · Hotel '+id]
  const shared=roomListings.find(r=>r.site===id)
  if(shared)return ['media/'+shared.slug+'.jpg',t('Ảnh hạng phòng dùng chung','Shared room illustration','共用房型示意图')]
@@ -187,9 +192,10 @@ function branchVisual(b){
 function mapPhoto(b,interactive=true){
  const [src,label]=branchVisual(b)
  const action=t('Xem thông tin chi nhánh','View property details','查看分店详情')
- const inside='<img loading="lazy" src="'+src+'" alt=""><span>'+label+'</span>'+(interactive?'<b>'+action+' →</b>':'')
- if(!interactive)return '<div class="mapPhoto propertyPhotoStatic">'+inside+'</div>'
- return '<button type="button" class="mapPhoto propertyPhoto" data-property-detail="'+b[0]+'" aria-haspopup="dialog" aria-label="'+action+' · '+nameOf(b)+'">'+inside+'</button>'
+ const placeholder=src?'':' propertyPhotoUnavailable'
+ const inside=(src?'<img loading="lazy" src="'+src+'" alt="">':'')+'<span>'+label+'</span>'+(interactive?'<b>'+action+' →</b>':'')
+ if(!interactive)return '<div class="mapPhoto propertyPhotoStatic'+placeholder+'">'+inside+'</div>'
+ return '<button type="button" class="mapPhoto propertyPhoto'+placeholder+'" data-property-detail="'+b[0]+'" aria-haspopup="dialog" aria-label="'+action+' · '+nameOf(b)+(src?'':' · '+label)+'">'+inside+'</button>'
 }
 function openPropertyDetails(b,trigger){
  if(dialog.open&&dialog.classList.contains('stay-results')&&box.querySelector('.propertyDetailsButton')&&Number(box.querySelector('.bookingChannels')?.dataset.hotel)===b[0]){
@@ -203,6 +209,7 @@ function openPropertyDetails(b,trigger){
 function branchHint(b){
  const id=b[0]
  if(id===3)return t('Địa chỉ: Nguyễn Hữu Cảnh, Long Thành. Ghim và lối vào chưa xác minh; hãy hỏi lễ tân.','Address: Nguyễn Hữu Cảnh, Long Thành. Map pin and entrance are unverified; ask reception.','地址：Nguyễn Hữu Cảnh, Long Thành。定位点及入口尚未核实，请向前台确认。')
+ if(id===16)return hotel16NoStoreNote()+' '+t('Hỏi lễ tân về hạng phòng và tiện nghi được xác nhận.','Ask reception to confirm room types and amenities.','请向前台确认房型和设施。')
  if(id===6||id===8)return t('Hotel 6 và 8 chung ghim. Xác nhận số căn trước khi đến.','Shared pin for Hotels 6 and 8. Confirm the unit first.','6 与 8 号店共用定位点，请确认楼号。')
  const listings=roomListings.filter(r=>r.site===id)
  if(listings.length)return t('Trong danh mục · ','Listed rooms · ','目录房型 · ')+listings.map(r=>products[r.slug].name.split(' (')[0].replace(' STC 10','')).join(' · ')
