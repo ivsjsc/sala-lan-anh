@@ -50,6 +50,46 @@ const reviewedBranchGallery=Object.freeze({
    ],
    "cover": false,
    "room": false
+  },
+  {
+   "src": "media/gallery-hotel-03-bathroom-grey.webp",
+   "caption": [
+    "Phòng tắm – tông xám",
+    "Grey bathroom",
+    "灰色浴室"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-03-bed-detail.webp",
+   "caption": [
+    "Góc giường nghỉ",
+    "Bed detail",
+    "床铺细节"
+   ],
+   "room": true,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-03-wardrobe.webp",
+   "caption": [
+    "Tủ và khu lưu trữ",
+    "Wardrobe and storage",
+    "衣柜与储物区"
+   ],
+   "room": true,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-03-room-window.webp",
+   "caption": [
+    "Phòng nghỉ – gần cửa sổ",
+    "Guest room near window",
+    "窗边客房"
+   ],
+   "room": true,
+   "cover": false
   }
  ],
  "10": [
@@ -112,6 +152,66 @@ const reviewedBranchGallery=Object.freeze({
    ],
    "cover": false,
    "room": false
+  },
+  {
+   "src": "media/gallery-hotel-10-bedroom-warm.webp",
+   "caption": [
+    "Phòng nghỉ – ánh sáng ấm",
+    "Warm-lit guest room",
+    "暖光客房"
+   ],
+   "room": true,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-10-window-table.webp",
+   "caption": [
+    "Góc bàn cạnh cửa kính",
+    "Table by the window",
+    "窗边桌椅"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-10-reception-counter.webp",
+   "caption": [
+    "Quầy lễ tân",
+    "Reception counter",
+    "前台"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-10-frontage.webp",
+   "caption": [
+    "Mặt tiền Hotel 10",
+    "Hotel 10 frontage",
+    "10号酒店外观"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-10-lobby-overview.webp",
+   "caption": [
+    "Toàn cảnh sảnh",
+    "Lobby overview",
+    "大堂全景"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-10-room-storage.webp",
+   "caption": [
+    "Góc tủ và bàn trong phòng",
+    "In-room storage and desk",
+    "客房衣柜与桌子"
+   ],
+   "room": true,
+   "cover": false
   }
  ],
  "12": [
@@ -184,6 +284,88 @@ const reviewedBranchGallery=Object.freeze({
    ],
    "cover": false,
    "room": false
+  },
+  {
+   "src": "media/gallery-hotel-12-room-white.webp",
+   "caption": [
+    "Phòng nghỉ – giường trắng",
+    "Guest room with white bed",
+    "白色床铺客房"
+   ],
+   "room": true,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-12-seating-detail.webp",
+   "caption": [
+    "Góc sofa tại sảnh",
+    "Lobby sofa",
+    "大堂沙发"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-12-desk-detail.webp",
+   "caption": [
+    "Góc quầy lễ tân",
+    "Reception counter detail",
+    "前台细节"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-12-lounge-decoration.webp",
+   "caption": [
+    "Trang trí tại sảnh",
+    "Lobby decoration",
+    "大堂装饰"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-12-facade-detail.webp",
+   "caption": [
+    "Chi tiết kiến trúc mặt tiền",
+    "Façade detail",
+    "外立面细节"
+   ],
+   "room": false,
+   "cover": false
+  }
+ ],
+ "16": [
+  {
+   "src": "media/gallery-hotel-16-frontage.webp",
+   "caption": [
+    "Mặt tiền có biển Hotel 16",
+    "Exterior with Hotel 16 signage",
+    "带16号酒店标识的外观"
+   ],
+   "room": false,
+   "cover": true
+  },
+  {
+   "src": "media/gallery-hotel-16-lobby-overview.webp",
+   "caption": [
+    "Sảnh và khu ghế ngồi",
+    "Lobby and seating",
+    "大堂休息区"
+   ],
+   "room": false,
+   "cover": false
+  },
+  {
+   "src": "media/gallery-hotel-16-reception.webp",
+   "caption": [
+    "Quầy lễ tân",
+    "Reception counter",
+    "前台"
+   ],
+   "room": false,
+   "cover": false
   }
  ]
 })
@@ -257,8 +439,8 @@ function validatePublishedPropertyCatalog(raw){
   if(photos.filter(x=>x.cover).length>1)return null
   const cover=photos.find(x=>x.cover)??photos[0]
   if(p.photo!==undefined&&p.photo!==''&&p.photo!==(cover?'https://salalananh.com/'+cover.src:''))return null
-  // H16 remains a reference-only property until a separately reviewed source.
-  if(p.id==='16'&&(photos.length||p.facts['Cửa hàng tiện lợi']==='yes'||p.photo))return null
+  // H16: only its three reviewed property photos; no room types or store claim.
+  if(p.id==='16'&&(p.facts['Cửa hàng tiện lợi']==='yes'||p.roomTypes.length))return null
   out.set(p.id,{photos,detail:p.id==='16'?{}:p.detail,facts:p.id==='16'?{}:p.facts})
  }
  return out
@@ -289,15 +471,14 @@ function localizedBranchPhoto(photo){
 }
 function reviewedBranchCover(id){
  const remote=publishedProperty(id)?.photos
- const cover=remote?.length?(remote.find(photo=>photo.cover)??remote[0]):reviewedBranchGallery[String(id)]?.find(photo=>photo.cover)
+ const cover=remote!==undefined?(remote.find(photo=>photo.cover)??remote[0]):reviewedBranchGallery[String(id)]?.find(photo=>photo.cover)
  return cover?localizedBranchPhoto(cover):null
 }
 /* The catalogue links photos to listings, not to live PMS rate plans.
    Album sequence numbers and shared images cannot identify a property. */
 function branchPhotos(id){
- if(Number(id)===16)return []
  const remote=publishedProperty(id)?.photos
- if(remote?.length)return remote.map(localizedBranchPhoto)
+ if(remote!==undefined)return remote.map(localizedBranchPhoto)
  const reviewed=reviewedBranchGallery[String(id)]
  if(reviewed){
   // Show a guest room first in the booking details; the directory has a separate cover.

@@ -12,12 +12,13 @@ function showProperties(){
   const [id,,address,map]=b
   const rooms=roomListings.filter(r=>r.site===id)
   const labels=rooms.map(({slug})=>t(products[slug].name,...productNames[slug]))
-  const image=id!==16&&rooms.length?'media/'+rooms[0].slug+'.jpg':null
+  const reviewed=id===16?reviewedBranchCover(id):null
+  const image=reviewed?.src||(id!==16&&rooms.length?'media/'+rooms[0].slug+'.jpg':null)
   const busy=isRenovating(id)
   return `<article class="${busy?'propertyRenovating':''}" data-property-id="${id}">
-   ${image?`<img width="555" height="300" loading="lazy" src="${image}" alt="${labels[0]}">`:id===16?'<div class="propertyPhotoUnavailable corporatePhotoUnavailable">'+noVerifiedPropertyPhoto()+'</div>':''}
+   ${image?`<img width="555" height="300" loading="lazy" src="${image}" alt="${reviewed?.alt||labels[0]}">`:id===16?'<div class="propertyPhotoUnavailable corporatePhotoUnavailable">'+noVerifiedPropertyPhoto()+'</div>':''}
    <div><h3>${nameOf(b)}</h3>${branchStatusBadge(id)}<p>${address}, ${regions[b[1]]}, Đồng Nai</p>
-   <small>${busy?renovationNote():labels.join(' · ')||t('Liên hệ xác nhận hạng phòng và ảnh.','Contact reception for room types and photos.','请联系前台确认房型及照片。')}</small>
+   <small>${busy?renovationNote():labels.join(' · ')||(reviewed?t('Liên hệ xác nhận hạng phòng.','Contact reception to confirm room types.','请联系前台确认房型。'):t('Liên hệ xác nhận hạng phòng và ảnh.','Contact reception for room types and photos.','请联系前台确认房型及照片。'))}</small>
    ${id===16?'<small>'+hotel16NoStoreNote()+'</small>':''}
    ${[6,8].includes(id)?'<small>'+t('Hotel 6 và 8 chung ghim. Hãy xác nhận số căn.','Hotels 6 and 8 share a pin. Confirm the unit number.','6 号和 8 号酒店共用定位点，请确认楼号。')+'</small>':''}
    <div class="routes">${map?outgoing(branchMap(b),icon(0)+' Google Maps ↗'):t('Hỏi đường tại lễ tân','Ask reception for directions','请向前台咨询路线')}
@@ -40,4 +41,5 @@ function bindFinder(zone){
  $('#area').value=zone
  $('#area').onchange=showProperties
  showProperties()
+ if(typeof loadPublishedPropertyCatalog==='function')loadPublishedPropertyCatalog().then(changed=>{if(changed&&document.getElementById('properties'))showProperties()})
 }

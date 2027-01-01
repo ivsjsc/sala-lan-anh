@@ -31,7 +31,7 @@ test('franchise aspiration, official classification reference, airport project, 
 });
 test('exact temporary renovation statuses in homepage fallback and shared guarded booking',()=>{const shared=read('public-site/components/shared.js'),home=read('public-site/index.html'),app=read('public-site/app.js'),booking=read('public-site/components/booking.js'),contact=read('public-site/components/contact.js'),finder=read('public-site/finder.js'),catalogue=read('public-site/components/products.js');assert(shared.includes('Object.freeze([1,5,6,8,11,18])'));assert(home.includes('<strong>Sửa chữa nâng cấp:</strong> Hotel 1, 5, 6, 8, 11, 18'));assert(shared.includes('bookingLink=id=>isRenovating(id)?null'));assert(app.includes('if(isRenovating(branch()[0])){openFinder(branch());return}'));assert(booking.includes('if(!property||isRenovating(id))return'));assert(contact.includes('if(isRenovating(b[0]))return'));assert(finder.includes('const busy=isRenovating(id)'));assert(catalogue.includes('branchInfo&&!busy'));assert(read('public-site/components/room-detail.js').includes('if(isRenovating(b[0])&&!profileOnly){openFinder(b);return}'));});
 
-// The approved gallery contains only the 18 exact sanitized assets, never raw source links.
+// The approved gallery contains only the 36 exact sanitized assets, never raw source links.
 const galleryHashes={
  "media/catalog-hotel-03-room-overview.webp": "53dae8c4de622ad9eb992f6ce56e49f914589fee136795e709828c166fae2d75",
  "media/catalog-hotel-03-room-blue.webp": "878639e863f4006ae2062f0442b2b52c3517d1ac9e6a6004f5621308ced283f4",
@@ -50,19 +50,37 @@ const galleryHashes={
  "media/catalog-hotel-12-common-lounge.webp": "ac781fc868a8a7ebb1b56ae27aab98c5d4d3d7d478173eb6e790510e74df2ab3",
  "media/catalog-hotel-12-room-overview.webp": "91384b82ff13e391a4707124f5a9051276e93aff70ab3f4547c38662b6e30d66",
  "media/catalog-hotel-12-bathroom-bathtub.webp": "c695990f546f764e6da281caf039cb1058bb18b34da7297866a343baf8be7480",
- "media/catalog-hotel-12-bathroom-shower.webp": "ce711e18d44cd849aba1456b26c7238a4bca31211bc469992a2ed376a80e1b35"
+ "media/catalog-hotel-12-bathroom-shower.webp": "ce711e18d44cd849aba1456b26c7238a4bca31211bc469992a2ed376a80e1b35",
+ "media/gallery-hotel-03-bathroom-grey.webp": "6cb70ade3d64d741078565e13ceee6dfd70b8b2cf18b996edcfa747348fa012d",
+ "media/gallery-hotel-03-bed-detail.webp": "6b80c7fd4e34bc25445d38b7c46e688317c5aabb29a20853b7ddafd9d5b63c5e",
+ "media/gallery-hotel-03-room-window.webp": "e56b232333c3d5d2f9c20fb45b0347556e176b2ef74d66802a1ba204996eef5a",
+ "media/gallery-hotel-03-wardrobe.webp": "16f5b762e499b53f3ac1f9106dbe7f96c6f06ef09531cd0adbd34c40ac591692",
+ "media/gallery-hotel-10-bedroom-warm.webp": "4af8f2abbc2af02b63f706ae949cbbc6b27f7d66bca5b38e5a9ba4b6dea2def2",
+ "media/gallery-hotel-10-frontage.webp": "9cd014757a97f4b384a87fdf2e3f3e644185873c7b43ccb71b75d62934c5b630",
+ "media/gallery-hotel-10-lobby-overview.webp": "c8dcf0d116ab8a542524a60566b1e85e0a2c05a4d6b48aa953f1d4c318d82413",
+ "media/gallery-hotel-10-reception-counter.webp": "e9956844234cbda12209f0a8f583fabe6bf07678873f470c5e9fbbd47a0bf606",
+ "media/gallery-hotel-10-room-storage.webp": "60172aaefb1c1beec5a0998abca7930c60e89327ee631e7e0ea9f1b5bf9ff2c2",
+ "media/gallery-hotel-10-window-table.webp": "e0dfae4d2cec0321fafde2451ffb8b109f33de202a8fce488fcbb2c0d81362b6",
+ "media/gallery-hotel-12-desk-detail.webp": "479fe50e4ef9f96ed6bb063820b73df20fa8c2ae488f94935300a8427f5917d3",
+ "media/gallery-hotel-12-facade-detail.webp": "961fde34a345f0b4148d69e2d508f2a1b2da8934a929fa7c54b0cd357ec0b84a",
+ "media/gallery-hotel-12-lounge-decoration.webp": "72cae11ac7000b3bfb8fd3ca18ea47c3aed375b7b9ac4bca723d25f032cc5e8f",
+ "media/gallery-hotel-12-room-white.webp": "c8ff614ec453dd7b33a359f8fc60b65215c85c9a289721409f94bfef298bed06",
+ "media/gallery-hotel-12-seating-detail.webp": "64fbb5408ab224e7995516f1d5ce2c035d83dd02cb4e07ae7ccb8d3ce0050851",
+ "media/gallery-hotel-16-frontage.webp": "cb697dc638d0ca803e1ff91cfa481bc36446c0b5fcc8f0b78eb4744d69bac10f",
+ "media/gallery-hotel-16-lobby-overview.webp": "29c59c7f107f7f0e0c12081d4265d76e71116c555ad9be26b00e9d2059419e04",
+ "media/gallery-hotel-16-reception.webp": "6b2c7ac5a067a5928013fdec0be79271f7803ac32afb3b0d72041260fda2e38b"
 };
 test('approved branch photos: exact hashes, restricted scope, multilingual captions and public build',()=>{
  const vm=require('node:vm'),crypto=require('node:crypto'),ctx=vm.createContext({t:(...s)=>s[0],roomListings:[],products:{}}),code=read('public-site/components/room-detail.js');
  vm.runInContext(code+';globalThis.gallery=reviewedBranchGallery',ctx);
- assert.deepEqual(Object.keys(ctx.gallery),['3','10','12']);
- assert.deepEqual(Object.values(ctx.gallery).map(p=>p.length),[5,6,7]);
+ assert.deepEqual(Object.keys(ctx.gallery),['3','10','12','16']);
+ assert.deepEqual(Object.values(ctx.gallery).map(p=>p.length),[9,12,12,3]);
  const paths=Object.values(ctx.gallery).flat().map(p=>p.src).sort();
  assert.deepEqual(paths,Object.keys(galleryHashes).sort());
  for(const [id,photos] of Object.entries(ctx.gallery)){
   assert.equal(photos.filter(p=>p.cover).length,1);
-  assert(photos.some(p=>p.room));
-  for(const photo of photos){assert(photo.src.startsWith('media/catalog-hotel-'+id.padStart(2,'0')+'-'));assert.equal(photo.caption.length,3);assert(photo.caption.every(c=>typeof c==='string'&&c.trim().length>0));}
+  assert.equal(photos.some(p=>p.room),id!=='16');
+  for(const photo of photos){assert(new RegExp('^media/(?:catalog|gallery)-hotel-'+id.padStart(2,'0')+'-').test(photo.src));assert.equal(photo.caption.length,3);assert(photo.caption.every(c=>typeof c==='string'&&c.trim().length>0));}
  }
  for(const [asset,hash] of Object.entries(galleryHashes)){
   const b=bin('public-site/'+asset);assert(b.equals(bin(asset)));
@@ -87,7 +105,7 @@ test('Hotel 16 no convenience store and no unverified photo or catalogue room as
  const markup=['long-thanh-airport.html','nhuong-quyen.html','mua-sam.html'];
  for(const file of [...js,...markup])assert(!read('public-site/'+file).includes('sala3.jpg'),file);
  assert(!fs.existsSync(path.join(root,'public-site/sala3.jpg')));
- const vm=require('node:vm'),ctx=vm.createContext({t:(...s)=>s[0],roomListings:[],products:{}});vm.runInContext(read('public-site/components/room-detail.js')+';globalThis.h16Photos=branchPhotos(16)',ctx);assert.equal(ctx.h16Photos.length,0);
+ const vm=require('node:vm'),ctx=vm.createContext({t:(...s)=>s[0],roomListings:[],products:{}});vm.runInContext(read('public-site/components/room-detail.js')+';globalThis.h16Photos=branchPhotos(16)',ctx);assert.equal(ctx.h16Photos.length,3);assert(ctx.h16Photos.every(p=>p.src.startsWith('media/gallery-hotel-16-')));
  assert(!/"site": 16/.test(read('public-site/catalog.js')));
  assert(read('public-site/app.js').includes('if(id===16)return [null,t('));
  const shared=read('public-site/components/shared.js'),mart=read('public-site/mua-sam.html');assert(shared.includes('Hotel 16 không có cửa hàng tiện lợi trong khuôn viên.')&&shared.includes('Hotel 16 has no on-site convenience store.')&&shared.includes('16 号酒店内没有便利店。'));assert(!mart.includes('open around the clock')&&!mart.includes('24GO MART · 24/7'));
