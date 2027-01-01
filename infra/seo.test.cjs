@@ -78,3 +78,16 @@ test('property image opens safe property details; Maps is a separate booking act
  assert(contact.includes('function bookingMapLink(b)')&&contact.includes('receptionCall')&&contact.includes('bookingMapLink(b)'));
  assert(detail.includes('if(stay&&!busy)')&&detail.includes('if(isRenovating(b[0])&&!profileOnly)'));
 });
+
+test('Hotel 16 no convenience store and no unverified photo or catalogue room assignment',()=>{
+ const js=['app.js','catalog.js','components/shared.js','components/room-detail.js','components/contact.js','finder.js','franchise.js','corporate.js'];
+ const markup=['long-thanh-airport.html','nhuong-quyen.html','mua-sam.html'];
+ for(const file of [...js,...markup])assert(!read('public-site/'+file).includes('sala3.jpg'),file);
+ assert(!fs.existsSync(path.join(root,'public-site/sala3.jpg')));
+ const vm=require('node:vm'),ctx=vm.createContext({t:(...s)=>s[0],roomListings:[],products:{}});vm.runInContext(read('public-site/components/room-detail.js')+';globalThis.h16Photos=branchPhotos(16)',ctx);assert.equal(ctx.h16Photos.length,0);
+ assert(!/"site": 16/.test(read('public-site/catalog.js')));
+ assert(read('public-site/app.js').includes('if(id===16)return [null,t('));
+ const shared=read('public-site/components/shared.js'),mart=read('public-site/mua-sam.html');assert(shared.includes('Hotel 16 không có cửa hàng tiện lợi trong khuôn viên.')&&shared.includes('Hotel 16 has no on-site convenience store.')&&shared.includes('16 号酒店内没有便利店。'));assert(!mart.includes('open around the clock')&&!mart.includes('24GO MART · 24/7'));
+ assert(mart.includes('Hotel 16 không có cửa hàng tiện lợi trong khuôn viên.')&&mart.includes('hotel16NoStoreNote()'));
+ assert(read('public-site/components/contact.js').includes('https://www.booking.com/hotel/vn/sala-lan-anh-16-stc-long-thanh.vi.html'));
+});

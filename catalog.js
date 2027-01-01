@@ -265,10 +265,6 @@ const roomListings=[
   "slug": "sala-lan-anh-luxury-hotel-so-11"
  },
  {
-  "site": 16,
-  "slug": "priority-room-phong-thuong-gia-stc"
- },
- {
   "site": 12,
   "slug": "priority-room-phong-thuong-gia-stc"
  },

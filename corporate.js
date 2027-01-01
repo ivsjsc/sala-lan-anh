@@ -15,7 +15,7 @@ function stayOptions(){
   [t('Dài hạn','Long stays','长期派驻'),t('Chỗ ở cho cả kỳ công tác','A base for the whole assignment','为整个派驻期安排住宿'),
    t('Ghi ngày bắt đầu, ngày dự kiến kết thúc và những cuối tuần bạn cần giữ phòng. Nếu cần bàn làm việc, giặt là hoặc gia hạn từng tháng, hãy đề nghị cơ sở xác nhận dịch vụ và chi phí riêng.','List your start date, expected end date and weekends when you need to keep the room. Ask the property to confirm a desk, laundry or monthly extensions and any additional costs.','注明开始和预计结束日期，以及周末是否留房。如需书桌、洗衣或按月续住，请向分店确认服务及额外费用。'),'room1.jpg'],
   [t('Theo đoàn','Group stays','团队入住'),t('Nhiều nhóm đến khác ngày','Staggered arrivals','分批抵达'),
-   t('Chia lịch theo từng đợt với số người, số phòng và loại giường. Chỉ định người được phép đổi lịch và thống nhất khoản nào công ty thanh toán trước khi xác nhận phòng.','Break down guests, rooms and bed preferences by arrival date. Identify who can change dates and agree which costs the company will cover before confirming.','按抵达日期列出人数、房间数和床型需求。订房前请指定有权改期的联系人，并商定公司承担的费用。'),'sala3.jpg']
+   t('Chia lịch theo từng đợt với số người, số phòng và loại giường. Chỉ định người được phép đổi lịch và thống nhất khoản nào công ty thanh toán trước khi xác nhận phòng.','Break down guests, rooms and bed preferences by arrival date. Identify who can change dates and agree which costs the company will cover before confirming.','按抵达日期列出人数、房间数和床型需求。订房前请指定有权改期的联系人，并商定公司承担的费用。'),'media/catalog-hotel-12-exterior.webp']
  ]
 }
 

@@ -35,6 +35,10 @@ const renovationNote=()=>t('Cơ sở đang sửa chữa nâng cấp. Tạm ngưn
 const branchStatusBadge=id=>isRenovating(id)?'<span class="branchStatus">'+renovationLabel()+'</span>':''
 const branchStatusClass=id=>isRenovating(id)?' propertyRenovating':''
 const nameOf=b=>'Hotel '+b[0]+' · '+regions[b[1]]
+// Hotel 16 staff confirmed the property has no convenience store. Other services are not implied.
+const hotel16NoStoreNote=()=>t('Hotel 16 không có cửa hàng tiện lợi trong khuôn viên.','Hotel 16 has no on-site convenience store.','16 号酒店内没有便利店。')
+const noVerifiedPropertyPhoto=()=>t('Chưa có ảnh được xác minh riêng cho chi nhánh này.','No verified photos for this property yet.','暂无该分店的已核实照片。')
+
 const outgoing=(url,text,cls='')=>'<a class="'+cls+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+'</a>'
 const sections=['sala-coffee','khach-san','massage','lan-anh-club-pickleball','mua-sam','corporate-stays']
 const aboutTitle=()=>t('Về chúng tôi','About us','关于我们')
