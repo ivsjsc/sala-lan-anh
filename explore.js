@@ -7,8 +7,33 @@ function album(key,count,title,labels=[]){
  }).join('')+'</div></section>'
 }
 function film(id,title){
- return '<div class="film"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/'+id+'" title="'+title+'" allowfullscreen></iframe>'+outgoing('https://www.youtube.com/watch?v='+id,title+' ↗','link')+'</div>'
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id))return ''
+ const load=t('Phát video YouTube','Load YouTube video','加载 YouTube 视频')
+ const note=t('Khi tải video, trình duyệt kết nối với YouTube; dịch vụ bên ngoài có thể lưu dữ liệu theo chính sách của họ.','Loading connects your browser to YouTube, which may store data under its own policies.','加载后浏览器会连接 YouTube，第三方服务可能根据其政策保存数据。')
+ return '<div class="film"><div class="filmGate"><strong>'+title+'</strong><p>'+note+'</p><button type="button" class="cta" data-video-load="'+id+'">'+load+'</button></div>'+outgoing('https://www.youtube.com/watch?v='+id,title+' ↗','link')+'</div>'
 }
+document.addEventListener('click',e=>{
+ const load=e.target.closest('[data-video-load]'),stop=e.target.closest('[data-video-stop]')
+ if(load){
+  const id=load.dataset.videoLoad
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id))return
+  const gate=load.closest('.filmGate'),film=gate.closest('.film')
+  const frame=document.createElement('iframe')
+  frame.src='https://www.youtube-nocookie.com/embed/'+id
+  frame.title=gate.querySelector('strong').textContent
+  frame.allowFullscreen=true
+  frame.referrerPolicy='strict-origin-when-cross-origin'
+  const button=document.createElement('button')
+  button.type='button';button.className='link filmStop';button.dataset.videoStop=''
+  button.textContent=t('Đóng video bên ngoài','Close external video','关闭外部视频')
+  gate.hidden=true;film.insertBefore(frame,gate.nextSibling);frame.after(button);button.focus()
+ }
+ if(stop){
+  const film=stop.closest('.film'),gate=film.querySelector('.filmGate')
+  film.querySelector('iframe')?.remove();stop.remove();gate.hidden=false;gate.querySelector('button').focus()
+ }
+})
+
  const call=(phone,label)=>'<a class="cta" href="tel:+84'+phone.replaceAll(' ','').slice(1)+'">'+label+' · '+phone+'</a>'
  const map=place=>outgoing('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place+' Long Thành Đồng Nai'),'Google Maps','link')
 
