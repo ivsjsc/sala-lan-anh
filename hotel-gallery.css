@@ -1,0 +1,42 @@
+.hotel-directory{margin:42px 0 36px;scroll-margin-top:110px}
+.hotel-directory-heading{display:flex;gap:24px;align-items:end;justify-content:space-between;border-bottom:1px solid #ddd5c5;padding-bottom:22px;margin-bottom:22px}
+.hotel-directory-heading h2{font-size:clamp(27px,3.6vw,43px);margin:8px 0;line-height:1.12;letter-spacing:-.025em}
+.hotel-directory-heading p{max-width:660px;margin:0;color:#54666b;font:400 15px/1.6 var(--ui)}
+.hotel-directory-actions,.hotel-card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hotel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.hotel-card{padding:0;background:#fff;border:1px solid #e1d9cb;border-radius:17px;overflow:hidden;box-shadow:0 5px 22px #09263b09;min-width:0}
+.hotel-preview{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;height:clamp(185px,22vw,315px);background:#f2ede5}
+.hotel-preview .hotel-shot:first-child{grid-row:span 2}
+.hotel-preview.short{grid-template-columns:1fr}.hotel-preview.short .hotel-shot:first-child{grid-row:1/-1}.hotel-preview.short:has(.hotel-shot:nth-child(2)){grid-template-columns:2fr 1fr}.hotel-preview.short .hotel-shot:nth-child(2){grid-row:1/-1}
+.hotel-shot{min-width:0;min-height:0;position:relative;display:block;border:0;padding:0;background:#eee8dd;overflow:hidden;width:100%;height:100%;text-align:left;cursor:zoom-in}
+.hotel-shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.hotel-shot:hover img{transform:scale(1.025)}
+.hotel-shot span{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#091d2abf);padding:20px 9px 8px;color:white;font:500 11px/1.3 var(--ui)}
+.hotel-preview .hotel-shot:not(:first-child) span{display:none}
+.hotel-card-body{padding:clamp(16px,2vw,24px)}
+.hotel-eyebrow{color:#875a26;font:600 12px/1.4 var(--ui);letter-spacing:1.1px;text-transform:uppercase}
+#feature .hotel-card h3{margin:7px 0 6px;text-align:left;font-size:clamp(22px,2.3vw,30px);line-height:1.2;color:#09263b}
+.hotel-card h3 button{padding:0;background:none;border:0;text-align:left;color:inherit;font:inherit}
+.hotel-card h3 button span{font-size:14px;color:#a87945;vertical-align:middle}
+.hotel-address,.hotel-status{font:400 14px/1.55 var(--ui);color:#53666b;margin:0 0 12px}
+.hotel-status{color:#805729;font-size:13px}
+.hotel-card-actions{padding-top:5px}
+.hotel-book,.hotel-secondary{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:24px;padding:8px 15px;font:600 13px/1.3 var(--ui);text-decoration:none;white-space:normal}
+.hotel-book{background:#09263b;border:1px solid #09263b;color:white}
+.hotel-secondary{border:1px solid #d5cbbc;background:#fffdf8;color:#654b2f}
+.hotel-secondary:hover,.hotel-secondary[aria-expanded=true]{background:#f0e4cf}
+.hotel-book:hover{background:#17405a}
+.hotel-card :focus-visible,.hotel-directory-actions :focus-visible{outline:3px solid #b57a2b;outline-offset:3px}
+.hotel-extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 15px 15px}
+.hotel-extra[hidden]{display:none}
+.hotel-extra .hotel-shot{aspect-ratio:4/3;border-radius:8px}
+.hotel-no-photo{display:grid;place-content:center;text-align:center;min-height:154px;background:#f1ece1;padding:20px;color:#766a56}
+.hotel-no-photo span{font:600 34px var(--display);color:#8e723c;letter-spacing:.12em}
+.hotel-no-photo p{font-size:13px;margin:6px 0}
+#feature .hotel-renovation,#feature .hotel-legacy{margin-top:28px}
+#feature .hotel-renovation summary,#feature .hotel-legacy summary{border-radius:8px;padding:14px 16px;background:#f5f1e8;border:1px solid #e3daca}
+.hotel-renovation .hotel-grid{margin-top:16px}
+body[data-page=khach-san] dialog.stay-results{width:min(95vw,850px)}
+@media(max-width:850px){.hotel-grid{grid-template-columns:1fr}.hotel-preview{height:clamp(200px,44vw,330px)}.hotel-directory-heading{align-items:start;flex-direction:column;gap:14px}}
+@media(max-width:450px){.hotel-directory{margin-top:26px}.hotel-preview{height:190px}.hotel-extra{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px 10px}.hotel-book,.hotel-secondary{padding:9px 12px}.hotel-card-body{padding:14px}.hotel-directory-heading p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.hotel-shot img{transition:none}}

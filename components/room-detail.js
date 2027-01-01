@@ -358,7 +358,7 @@ function roomGallery(photos,property){
  area.append(el('small',property+' · '+(photos.some(photo=>photo.reviewed)?t('Ảnh cơ sở do SaLa cung cấp. Chưa gắn với hạng phòng cụ thể hoặc xác nhận dịch vụ hiện có.','Property photos supplied by SaLa. Specific room types and current service availability are not confirmed.','SaLa 提供的分店照片。尚未确认具体房型或当前服务供应情况。'):t('Ảnh từ danh mục SaLa. Chưa xác minh ảnh đúng hạng đang chọn.','SaLa catalogue photos. Selected room type not verified.','SaLa 目录照片，尚未核实所选房型。'))))
  return area
 }
-function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false){
+function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePhotos=null){
  if(isRenovating(b[0])&&!profileOnly){openFinder(b);return}
  const busy=isRenovating(b[0]),wasOpen=dialog.open,oldMode=dialog.className,oldLabel=dialog.getAttribute('aria-labelledby')
  if(!wasOpen)openBox('','stay-results')
@@ -396,6 +396,12 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false){
  heading.id='propertyDetailsTitle'
  dialog.setAttribute('aria-labelledby',heading.id)
  view.append(heading)
+ // The directory supplies separately reviewed property photos. Keep booking controls fail-closed.
+ if(profilePhotos!==null&&!busy){
+  const action=el('a',t('Đặt ngay','Book now','立即预订'),'cta')
+  action.href=bookingLink(b[0]);view.append(action)
+  if([10,12,16].includes(b[0]))view.append(el('p',t('Wi-Fi miễn phí · Máy lạnh · Lễ tân 24/7 · Bãi xe miễn phí · Bữa sáng nhẹ tự phục vụ (bánh, cà phê).','Free Wi-Fi · Air conditioning · 24-hour reception · Free parking · Light self-service breakfast (bread, coffee).','免费 Wi-Fi · 空调 · 24小时前台 · 免费停车 · 自助简餐（面包、咖啡）。'),'stay-summary'))
+ }
  if(busy)view.insertAdjacentHTML('beforeend',branchStatusBadge(b[0])+'<p class="stay-alert">'+renovationNote()+'</p>')
  if(stay){
   const nights=(Date.parse(stay.checkout)-Date.parse(stay.checkin))/86400000
@@ -414,7 +420,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false){
   parent.append(g)
   return g
  }
- const photos=branchPhotos(b[0])
+ const photos=profilePhotos??branchPhotos(b[0])
  const categories=roomListings.filter(r=>r.site===b[0]&&b[0]!==16).map(r=>products[r.slug]?.name).filter(Boolean)
  if(categories.length){
   view.append(el('p',t('Danh mục SaLa tại ','SaLa listings at ','SaLa 目录 · ')+b[2]+' · '+categories.join(' · ')+

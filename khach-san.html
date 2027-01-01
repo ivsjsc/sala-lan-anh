@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="explore.css">
+<link rel="stylesheet" href="components/stay.css">
+<link rel="stylesheet" href="hotel-gallery.css">
 <script id="pageIntentData" type="application/json">{"title":["Khách sạn khu vực sân bay Long Thành, Nhơn Trạch | Sala Lan Anh","Hotels around Long Thanh & Nhon Trach | Sala Lan Anh","隆城机场区域及仁泽酒店 | Sala Lan Anh"],"description":["Tra cứu cơ sở Sala Lan Anh ở Long Thành và Nhơn Trạch, khu vực sân bay và các KCN. Xem địa chỉ, danh mục phòng và kênh hỏi phòng đã đối chiếu.","Explore Sala Lan Anh locations around Long Thanh, the airport project and Nhon Trach industrial areas. Check property details and verified enquiry channels.","查看 Sala Lan Anh 隆城、机场项目及仁泽工业区周边分店、客房资料和已核对的咨询渠道。"],"heading":["Chọn khách sạn theo khu vực Long Thành hoặc Nhơn Trạch","Choose a hotel in Long Thanh or Nhon Trach","按隆城或仁泽区域选择酒店"],"paragraphs":[["Khách đi công tác dự án sân bay, khu công nghiệp Long Thành hoặc Nhơn Trạch có thể tham khảo danh mục cơ sở theo khu vực. Với đoàn gia đình, chuyên gia dài hạn hoặc nhiều phòng, gửi nhu cầu cụ thể để lễ tân kiểm tra.","Guests working on the airport project or in Long Thanh and Nhon Trach industrial areas can explore properties by district. Families, long-stay experts and multi-room groups can send specific requirements for reception to check.","机场项目或隆城、仁泽工业园区的出差客人可按区域查看酒店。家庭、长期派驻专家及多房间团队可向前台提供具体需求。"],["Địa chỉ và liên kết Maps là thông tin tra cứu, không phải cam kết khoảng cách hoặc thời gian di chuyển. Chỉ các liên kết OTA đã đối chiếu đúng cơ sở được hiển thị; gọi lễ tân để xác nhận giá, dịch vụ và phòng trống.","Addresses and map links are for location checks, not guarantees of travel time or distance. Only matched OTA listing links are shown; call reception to confirm rates, services and availability.","地址及地图链接用于地点核对，并非距离或车程保证。仅展示已核对分店的 OTA 房源链接；价格、服务与空房请向前台确认。"]],"links":[{"key":"corporate-stays","label":["Lưu trú doanh nghiệp và chuyên gia","Corporate & expert stays","企业与专家住宿"]},{"key":"long-thanh-airport","label":["Dự án sân bay Long Thành","Long Thanh airport projects","隆城机场项目"]},{"key":"mua-sam","label":["Danh mục Lan Anh Mart","Lan Anh Mart catalogue","Lan Anh Mart 商品目录"]}],"sources":[]}</script>
 </head>
 <body id="top" data-page="khach-san">
@@ -32,14 +34,18 @@
 <script src="catalog.js"></script>
 <script src="components/products.js"></script>
 <script src="explore.js"></script>
+<script src="components/room-detail.js"></script>
+<script src="components/booking.js"></script>
+<script src="hotel-gallery.js"></script>
 <script>
 function render(){
- const intro=['Long Thành & Nhơn Trạch',t('Tìm chỗ ở cho chuyến đi đến khu vực sân bay quốc tế Long Thành hoặc các khu công nghiệp Đồng Nai. Chọn chi nhánh theo điểm đến và kiểm tra đường đi.','Planning a trip to the Long Thanh International Airport area or Dong Nai industrial parks? Choose a property by your destination and check the route.','前往隆城国际机场周边或同奈工业园区？请按目的地选择分店并核对路线。'),'<a class="cta" href="'+homeLink('book')+'">'+t('Đặt phòng','Book now','立即预订')+'</a><a class="link" href="'+homeLink('locations')+'">'+t('Xem chi nhánh','View locations','查看分店')+'</a><a class="link" href="'+pageUrl('corporate-stays')+'">'+corporateTitle()+'</a>']
+ const intro=['Long Thành & Nhơn Trạch',t('Tìm chỗ ở cho chuyến đi đến khu vực sân bay quốc tế Long Thành hoặc các khu công nghiệp Đồng Nai. Chọn chi nhánh theo điểm đến và kiểm tra đường đi.','Planning a trip to the Long Thanh International Airport area or Dong Nai industrial parks? Choose a property by your destination and check the route.','前往隆城国际机场周边或同奈工业园区？请按目的地选择分店并核对路线。'),'<a class="cta" href="'+homeLink('book')+'">'+t('Đặt phòng','Book now','立即预订')+'</a><a class="link" href="#hotelDirectory">'+t('Xem chi nhánh','View locations','查看分店')+'</a><a class="link" href="'+pageUrl('corporate-stays')+'">'+corporateTitle()+'</a>']
  const content='<p>'+t('Villa 4 phòng ngủ ở Đường số 3, KĐT ID Junction, Long Thành. Vui lòng gọi lễ tân để xác nhận giá, ưu đãi, địa chỉ Luxury Hotel 11 và các cơ sở chưa có giá như Hotel 3, Lộc An.','The four-bedroom villa is on Street 3, ID Junction, Long Thành. Call to confirm rates, offers, the Luxury Hotel 11 address and unlisted rates including Hotel 3 and Lộc An.','四卧室别墅位于 Long Thành 的 ID Junction 社区 3 号路。请致电前台确认房价、优惠、Luxury Hotel 11 的地址，以及 Hotel 3、Lộc An 等未列价分店的房价。')+'</p>'+
-   catalog(['rooms','extras'])+film('SKLi9Z5a9vQ','Sala Lan Anh Hotel')+album('hotel',18,t('Không gian khách sạn','Hotel gallery','酒店相册'))+album('villa',18,t('Không gian villa','Villa gallery','别墅相册'))+
+   '<details class="hotel-legacy"><summary>'+t('Danh mục phòng và dịch vụ tham khảo','Reference room and service catalogue','客房及服务参考目录')+'</summary>'+catalog(['rooms','extras'])+'</details>'+film('SKLi9Z5a9vQ','Sala Lan Anh Hotel')+
    '<div class="resources">'+oldReference(originSite+'wp-content/uploads/2020/06/4454804556938343896-1.mp4',t('Video villa (nguồn tham khảo cũ)','Villa video (legacy reference)','别墅视频（旧参考来源）'))+outgoing('https://cungphuot.info/khach-san-nha-nghi-tai-nhon-trach-dong-nai-post5903.cp','Cùng Phượt ↗','link')+'</div>'
- renderFeature(intro,upcomingResorts()+content)
+ renderFeature(intro,hotelDirectory()+content+upcomingResorts())
 }
 renderSite()
+void loadPublishedPropertyCatalog()
 </script>
 </body></html>
