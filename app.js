@@ -9,6 +9,10 @@ function fields(){
  end.min=next(start.value||start.min)
  if(end.value<end.min)end.value=end.min
  chosenStay(branch())
+ const busy=isRenovating(branch()[0]),submit=$('#book .cta')
+ submit.disabled=busy
+ submit.innerHTML=busy?renovationLabel():icon(7)+t('Tìm phòng','Search rooms','搜索客房')
+ if($('#services .cta'))updateServicesLink()
  $('#findStay').textContent=t('Địa chỉ & kênh liên hệ','Address & contact options','地址和联系方式')
  $('#findStay').onclick=()=>openFinder(branch())
  const values=[hotel.value,fmt(start.value),fmt(end.value),counts()]
@@ -149,18 +153,24 @@ const groups=[
 ]
 const chosen=new Set()
 function selectedNames(){return [...chosen].map(key=>{let [g,i]=key.split('-');return t(groups[g][2],groups[g][3],groups[g][5]).split('|')[i]}).join(', ')}
+function updateServicesLink(){
+ const link=$('#services .cta'),busy=isRenovating(branch()[0])
+ link.href=busy?'#locations':'#book'
+ link.textContent=busy?t('Chọn chi nhánh khác','Choose another location','选择其他分店'):t('Chọn ngày lưu trú','Select dates','选择入住日期')+(chosen.size?' · '+chosen.size+t(' mục đã chọn',' selected',' 项已选'):'')
+}
 function services(){
  const area=$('#services')
  const expanded=all('#services details').map(d=>d.open)
- area.innerHTML='<div><div class="kicker">Sala Lan Anh</div><h2>'+t('Dịch vụ & tiện ích','Services & amenities','服务与设施')+'</h2><p>'+t('Chọn dịch vụ bạn muốn hỏi cùng phòng nghỉ. Lễ tân sẽ xác nhận tình trạng phục vụ, thời gian và phụ phí tại chi nhánh bạn chọn.','Select services to include in your room enquiry. Ask reception to confirm availability, hours and any fees at your location.','请选择想随客房一同咨询的服务。前台将确认所选分店的服务供应情况、开放时间和附加费用。')+'</p><img loading="lazy" src="sala6.jpg" alt="'+caption(6)+'"></div><div>'+groups.map((g,k)=>'<details '+((expanded[k]??(k===0))?'open':'')+'><summary>'+t(g[0],g[1],g[4])+'</summary><div>'+t(g[2],g[3],g[5]).split('|').map((item,i)=>{const key=k+'-'+i;return '<label><input type="checkbox" value="'+key+'" '+(chosen.has(key)?'checked':'')+'>'+item+'</label>'}).join('')+'</div></details>').join('')+'<a class="cta" href="#book"></a><p class="sources">'+t('Danh mục tham khảo từ ','Reference listings from ','信息来源：')+'<a target="_blank" rel="noopener" href="https://www.agoda.com/en-nz/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html">Agoda</a>, <a target="_blank" rel="noopener" href="https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/">Trip.com</a>, <a target="_blank" rel="noopener" href="https://topbestviet.com/vi/luu-tru/sala-lan-anh-hotel/">TopBestViet</a>.</p></div>'
- const update=()=>$('#services .cta').textContent=t('Chọn ngày lưu trú','Select dates','选择入住日期')+(chosen.size?' · '+chosen.size+t(' mục đã chọn',' selected',' 项已选'):'')
- area.onchange=e=>{if(e.target.checked)chosen.add(e.target.value);else chosen.delete(e.target.value);update()}
- update()
+ area.innerHTML='<div><div class="kicker">Sala Lan Anh</div><h2>'+t('Dịch vụ & tiện ích','Services & amenities','服务与设施')+'</h2><p>'+t('Chọn dịch vụ bạn muốn hỏi cùng phòng nghỉ. Lễ tân sẽ xác nhận tình trạng phục vụ, thời gian và phụ phí tại chi nhánh bạn chọn.','Select services to include in your room enquiry. Ask reception to confirm availability, hours and any fees at your location.','请选择想随客房一同咨询的服务。前台将确认所选分店的服务供应情况、开放时间和附加费用。')+'</p><img loading="lazy" src="sala6.jpg" alt="'+caption(6)+'"></div><div>'+groups.map((g,k)=>'<details '+((expanded[k]??(k===0))?'open':'')+'><summary>'+t(g[0],g[1],g[4])+'</summary><div>'+t(g[2],g[3],g[5]).split('|').map((item,i)=>{const key=k+'-'+i;return '<label><input type="checkbox" value="'+key+'" '+(chosen.has(key)?'checked':'')+'>'+item+'</label>'}).join('')+'</div></details>').join('')+'<a class="cta" href="#book"></a><p class="sources">'+t('Danh mục tham khảo từ ','Reference listings from ','信息来源：')+'<a target="_blank" rel="noopener" href="https://www.agoda.com/en-nz/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html">Agoda</a>, '+(isRenovating(11)?'<span>Trip.com</span>':'<a target="_blank" rel="noopener" href="https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/">Trip.com</a>')+', <a target="_blank" rel="noopener" href="https://topbestviet.com/vi/luu-tru/sala-lan-anh-hotel/">TopBestViet</a>.</p></div>'
+ area.onchange=e=>{if(e.target.checked)chosen.add(e.target.value);else chosen.delete(e.target.value);updateServicesLink()}
+ updateServicesLink()
 }
 
 const branch=()=>branches[hotel.selectedIndex]
 function selectHotel(id){
- hotel.selectedIndex=branches.findIndex(b=>b[0]===id)
+ const index=branches.findIndex(b=>b[0]===id)
+ if(index<0)return
+ hotel.selectedIndex=index
  $('#areaDirectory')?.refresh()
  fields()
 }
@@ -187,7 +197,8 @@ function branchHint(b){
 }
 function chosenStay(b){
  $('#pickHotel').setAttribute('aria-label',t('Chọn khu vực và chi nhánh','Select area and hotel','选择区域和分店')+' · '+nameOf(b))
- $('#chosenStay').innerHTML=mapPhoto(b)+'<div><strong>'+b[2]+'</strong><small>'+branchHint(b)+'</small></div>'
+ $('#chosenStay').classList.toggle('propertyRenovating',isRenovating(b[0]))
+ $('#chosenStay').innerHTML=mapPhoto(b)+'<div><strong>'+b[2]+'</strong>'+branchStatusBadge(b[0])+'<small>'+ (isRenovating(b[0])?renovationNote():branchHint(b))+'</small></div>'
 }
 function branchBrowser(root,picking){
  let area=picking?branch()[1]:-1
@@ -203,9 +214,9 @@ function branchBrowser(root,picking){
   const number=clean(input.value).match(/^(?:hotel\s*)?(\d+)$/)
   const rows=branches.filter(b=>(area<0||area===b[1])&&(number&&branches.some(item=>String(item[0])===number[1])?String(b[0])===number[1]:words.every(word=>/^\d+$/.test(word)?String(b[0])===word||clean(b[2]).split(/\D+/).includes(word):clean(destination(b)).includes(word))))
   cards.innerHTML=rows.map(b=>{
-   const current=b===branch()
-   const label=current?t('Đã chọn','Selected','已选'):t('Chọn chi nhánh','Select hotel','选择分店')
-   return '<article class="areaCard">'+mapPhoto(b)+'<div><small>'+regions[b[1]]+'</small><h3>Hotel '+b[0]+'</h3><p>'+b[2]+'</p><small>'+branchHint(b)+'</small><div class="areaActions"><button type="button" data-pick="'+b[0]+'" aria-label="'+label+' · Hotel '+b[0]+'" aria-pressed="'+current+'">'+(current?'✓ ':'')+label+'</button>'+(picking?'':findButton(b))+'</div></div></article>'
+   const current=b===branch(),busy=isRenovating(b[0])
+   const label=busy?renovationLabel():current?t('Đã chọn','Selected','已选'):t('Chọn chi nhánh','Select hotel','选择分店')
+   return '<article class="areaCard'+branchStatusClass(b[0])+'" data-property-id="'+b[0]+'">'+mapPhoto(b)+'<div><small>'+regions[b[1]]+'</small><h3>Hotel '+b[0]+'</h3><p>'+b[2]+'</p>'+branchStatusBadge(b[0])+'<small>'+branchHint(b)+'</small><div class="areaActions"><button type="button" data-pick="'+b[0]+'" aria-label="'+label+' · Hotel '+b[0]+'" aria-pressed="'+current+'" '+(busy?'disabled':'')+'>'+(!busy&&current?'✓ ':'')+label+'</button>'+(!picking||busy?findButton(b):'')+'</div></div></article>'
   }).join('')||'<p role="status">'+t('Không tìm thấy chi nhánh.','No hotels found.','未找到分店。')+' <button type="button" class="link" data-reset>'+t('Xem tất cả','Show all','查看全部')+'</button></p>'
  }
  input.oninput=()=>{area=-1;update()}
@@ -217,6 +228,7 @@ function branchBrowser(root,picking){
    root.querySelector('[data-region="'+area+'"]').focus({preventScroll:true})
   }
   if(btn.dataset.pick){
+   if(isRenovating(btn.dataset.pick))return
    if(picking)dialog.close()
    selectHotel(Number(btn.dataset.pick))
    $('#pickHotel').focus({preventScroll:true})
@@ -235,12 +247,12 @@ function chooseArea(){
 }
 function directory(){
  const previous=hotel.value
- hotel.innerHTML=regions.map((r,k)=>'<optgroup label="'+r+'">'+branches.filter(b=>b[1]===k).map(b=>'<option value="'+nameOf(b)+'">Hotel '+b[0]+' · '+b[2]+'</option>').join('')+'</optgroup>').join('')
+ hotel.innerHTML=regions.map((r,k)=>'<optgroup label="'+r+'">'+branches.filter(b=>b[1]===k).map(b=>'<option value="'+nameOf(b)+'" '+(isRenovating(b[0])?'disabled':'')+'>Hotel '+b[0]+' · '+b[2]+(isRenovating(b[0])?' · '+renovationLabel():'')+'</option>').join('')+'</optgroup>').join('')
  if(branches.some(b=>nameOf(b)===previous))hotel.value=previous
  $('#locations').innerHTML='<div class="kicker">Sala Lan Anh</div><h2>'+t('Hệ thống khách sạn','Hotel locations','酒店分店')+'</h2><div id="areaDirectory"></div>'
  branchBrowser($('#areaDirectory'),false)
  $('#pickHotel').onclick=chooseArea
- all('[data-hotel]').forEach(a=>{
+ all('#contact .branchRow a[data-hotel]').forEach(a=>{
  a.onclick=()=>selectHotel(+a.dataset.hotel)
  a.nextElementSibling.setAttribute('aria-label','Google Maps · Hotel '+a.dataset.hotel)
  })
@@ -278,7 +290,6 @@ function render(){
  schedule()
  all('.cap').forEach((e,i)=>{let name=t(['Chi nhánh','Nhận phòng','Trả phòng','Khách & phòng'],['Location','Check-in','Check-out','Guests & rooms'],['分店','入住日期','退房日期','人数与房间'])[i];e.innerHTML=icon([0,1,1,2][i])+name;if(i<3)e.parentElement.lastElementChild.setAttribute('aria-label',name)})
  fields()
- $('form .cta').innerHTML=icon(7)+t('Tìm phòng','Search rooms','搜索客房')
  $('#stay div').innerHTML='<div class="kicker">Sala Lan Anh</div><h2>'+t('Kỳ nghỉ tại Đồng Nai','Your stay in Đồng Nai','入住同奈省')+'</h2><p>'+t('Bạn đến công tác ở Nhơn Trạch hay ghé Long Thành cùng gia đình? Chọn điểm dừng gần lịch trình của bạn, sau đó trao đổi với lễ tân về loại giường, giờ đến và những yêu cầu riêng.','Visiting Nhơn Trạch for work or Long Thành with family? Choose the location closest to your plans and discuss beds, arrival time and special requests with reception.','到 Nhơn Trạch 出差，或与家人游览 Long Thành？请选择靠近目的地的分店，并与前台确认床型、到店时间和特别需求。')+'</p><a href="#locations" class="link">'+t('Chọn chi nhánh','Choose a location','选择分店')+'</a>'
  $('#award').innerHTML='<div class="awards"><button><img loading="lazy" src="sala0.jpg" alt="'+caption(7)+'"></button><button><img loading="lazy" src="sala4.jpg" alt="'+caption(8)+'"></button></div><div><div class="kicker">Sala Lan Anh Hotel</div><h2>'+t('Top 10 Thương hiệu xuất sắc Châu Á 2025','Top 10 Asia Excellent Brand 2025','2025 年亚洲十大卓越品牌')+'</h2><button class="link">'+t('Xem chứng nhận','View certificate','查看证书')+'</button></div>'
  all('#award button').forEach((b,i)=>b.onclick=()=>photo(i?8:7,pictures,caption))
@@ -295,6 +306,7 @@ $('.field').onclick=()=>{
 }
 $('#book').onsubmit=e=>{
  e.preventDefault()
+ if(isRenovating(branch()[0])){openFinder(branch());return}
  const summary='Sala Lan Anh · '+hotel.value+' · '+branch()[2]+'\n'+fmt(start.value)+' '+$('#eta').value+' – '+fmt(end.value)+' '+$('#etd').value+' · '+((Date.parse(end.value)-Date.parse(start.value))/86400000)+t(' đêm',' night(s)',' 晚')+'\n'+counts()+(chosen.size?'\n'+t('Vui lòng kiểm tra dịch vụ và phụ phí cho các mục sau. ','Please confirm availability and charges for the following. ','请确认以下服务是否提供及相关费用：')+selectedNames():'')
  const request=t('Xin chào, cho tôi hỏi phòng trống và tổng giá cho kỳ nghỉ sau được không?','Hello, could you confirm availability and the total price for this stay?','您好，请问以下日期有空房吗？住宿总价是多少？')+'\n'+summary
  openBox('<div class="kicker">Sala Lan Anh</div><h2>'+t('Chọn kênh đặt phòng','Choose a booking channel','选择预订渠道')+'</h2><p>'+summary.replaceAll('\n','<br>')+'</p>'+partners()+'<p>'+t('Vui lòng liên hệ lễ tân để kiểm tra phòng trống và giá. Phòng chưa được giữ.','Contact reception for rates and availability. No room has been reserved.','请联系前台确认房价及空房情况。目前尚未为您保留房间。')+'</p><button class="link">'+t('Sao chép yêu cầu đặt phòng','Copy booking enquiry','复制询房信息')+'</button>'+social())
