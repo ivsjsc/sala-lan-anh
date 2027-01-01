@@ -16,11 +16,11 @@ function artwork(i,hero=false){
 
 function projectPanel({name,id},i){
  const text=[
-  t('Bức tranh dành cho Long An Resort lấy màu xanh ngọc làm chủ đạo. Những đường nét mềm và khoảng sáng trên mặt nước gợi cảm giác thong thả của một buổi sớm.','Jade tones set the mood for Long An Resort’s illustration. Soft contours and glimmers on water evoke an unhurried morning.','Long An Resort 的概念画以碧绿色为主。柔和的线条与水面微光，描绘出清晨的悠闲。'),
-  t('Trong tranh ý tưởng của Phú Mỹ Resort, nắng cuối ngày chuyển từ màu đồng sang xanh chàm. Những lớp màu đậm dần gợi khoảnh khắc yên tĩnh trước khi đêm xuống.','The Phú Mỹ Resort illustration moves from burnished copper to deep indigo. Layers of colour capture the stillness just before nightfall.','Phú Mỹ Resort 的概念画从铜金过渡到深靛蓝。层层加深的色彩勾勒出入夜前的宁静。')
+  t('Hình minh họa giới thiệu cảm hứng cảnh quan sông nước và đồng quê của Long An Resort. Dự án đang trong kế hoạch phát triển, chưa có thông tin dịch vụ hoặc phòng nghỉ được xác nhận.','The concept visual evokes a river and countryside setting for Long An Resort. The project is planned; services and rooms have not been confirmed.','Long An Resort 的项目示意图呈现河流与田园氛围。项目仍在规划中，服务及客房尚未确认。'),
+  t('Hình minh họa Phú Mỹ Resort gợi cảnh quan đô thị và đồi núi lúc hoàng hôn. Thời điểm khai trương và tiện ích của dự án sẽ được thông báo sau.','The Phu My Resort concept visual evokes a city and hills at dusk. The opening date and facilities will be announced separately.','Phú Mỹ Resort 项目示意图呈现黄昏下的城市与山丘。开放日期和设施将另行公布。')
  ]
  return `<section id="${id}" class="rProject" aria-labelledby="${id}-title">
-  <figure>${artwork(i+1)}<figcaption>${concept()} · ${captions()[i+1]}</figcaption></figure>
+  <figure><div class="resortMockupFrame">${resortMockupVisual(id)}<small class="resortMockupLabel">${resortMockupLabel()}</small><div class="resortMockupCopy"><h3>${name}</h3><span>${resorts.opening()}</span></div></div><figcaption>${resortMockupLabel()} · ${t('Không phải ảnh cơ sở đang hoạt động','Not a photo of an operating property','非运营中项目实景')}</figcaption></figure>
   <div><span class="rLabel">0${i+1} / 02</span><h2 id="${id}-title">${name}</h2>
   <strong>${resorts.opening()}</strong><p>${text[i]}</p>
   <a class="rTextLink" href="#interest">${t('Hỏi thông tin dự án','Enquire about the project','咨询项目详情')} ↘</a></div>

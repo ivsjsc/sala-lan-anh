@@ -340,3 +340,18 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 .mapPhoto.propertyPhotoUnavailable b{background:#30453e;color:#fff}
 .corporatePhotoUnavailable{min-height:145px;padding:18px}
 #services [hidden]{display:none!important}
+
+/* Scenic area of the provided mockup, clipped in CSS; live text is rendered separately for translations and accessibility. */
+.resortList article{border-radius:14px;overflow:hidden;box-shadow:0 12px 26px #09263b22}
+.resortMockupCard,.resortMockupFrame{position:relative;isolation:isolate;aspect-ratio:4/3;overflow:hidden;background:#071b30;color:#fffaf0}
+.resortList article>a.resortMockupCard{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:18px 14px 8%;text-align:center}
+.resortMockupVisual{position:absolute;inset:0 0 auto;height:73%;overflow:hidden;z-index:-2}
+.resortMockupVisual img{position:absolute;left:-6.5%;top:0;display:block;width:113%!important;max-width:none!important;height:auto!important;aspect-ratio:auto!important;transform:translateY(-25%);object-fit:initial!important}
+.resortMockupCard::after,.resortMockupFrame::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 26%,#071b3055 46%,#071b30 74%)}
+.resortMockupLabel{position:absolute;top:13px;left:13px;border:1px solid #fff5;padding:5px 8px;border-radius:5px;background:#071b309c;color:white;font:500 11px/1.4 var(--ui)}
+.resortMockupCopy{position:relative;text-align:center}
+.resortList article .resortMockupCopy h3,.resortMockupCopy h3{margin:0 0 12px;font:400 clamp(27px,4vw,49px)/1.15 var(--display);color:white}
+.resortMockupCopy span{display:inline-block;color:#ffe1ae;font:600 clamp(13px,1.6vw,18px)/1.5 var(--ui)}
+.resortMockupCopy h3::after{content:"";display:block;width:64px;height:1px;background:#e6c583;margin:14px auto 0}
+.resortMockupFrame{display:flex;justify-content:center;align-items:flex-end;padding:18px 14px 7%;border-radius:14px}
+@media(max-width:540px){.resortList article>a.resortMockupCard{padding-bottom:7%}.resortMockupLabel{top:9px;left:9px;font-size:10px}.resortMockupCopy h3::after{margin-top:9px}}
