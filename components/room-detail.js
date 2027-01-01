@@ -120,8 +120,7 @@ function showRoomDetail(b,stay,offer,select,trigger){
   return a
  }
  if(b[0]===3){
-  locationGroup.append(el('p',t('SaLa xác nhận địa chỉ Hotel 3 là Nguyễn Hữu Cảnh, Long Thành. Địa chỉ trên Booking.com đang chờ cập nhật; không dùng vị trí đó để chỉ đường. Ghim và lối vào chưa xác minh, vui lòng hỏi lễ tân trước khi đến.','SaLa confirms Hotel 3 is on Nguyễn Hữu Cảnh, Long Thành. The Booking.com address is pending correction; do not use it for directions. The map pin and entrance are unverified, so ask reception before travelling.','SaLa 已确认3号店地址为 Nguyễn Hữu Cảnh, Long Thành。Booking.com 地址正在等待更正，请勿用该位置导航。定位点及入口尚未核实，出发前请向前台确认。'),'stay-alert'),
-   link('Booking.com · Hotel 03 ↗','https://www.booking.com/hotel/vn/sala-lan-anh-03-long-thanh.vi.html'))
+  locationGroup.append(el('p',t('SaLa xác nhận địa chỉ Hotel 3 là Nguyễn Hữu Cảnh, Long Thành. Địa chỉ trên Booking.com đang chờ cập nhật; không dùng vị trí đó để chỉ đường. Ghim và lối vào chưa xác minh, vui lòng hỏi lễ tân trước khi đến.','SaLa confirms Hotel 3 is on Nguyễn Hữu Cảnh, Long Thành. The Booking.com address is pending correction; do not use it for directions. The map pin and entrance are unverified, so ask reception before travelling.','SaLa 已确认3号店地址为 Nguyễn Hữu Cảnh, Long Thành。Booking.com 地址正在等待更正，请勿用该位置导航。定位点及入口尚未核实，出发前请向前台确认。'),'stay-alert'))
  }
  const links=el('div','','stay-split')
  links.append(link(t('Mở Google Maps','Open Google Maps','打开地图')+' ↗',branchMap(b)),
@@ -135,6 +134,7 @@ function showRoomDetail(b,stay,offer,select,trigger){
   [t('Đặt cọc & thanh toán','Deposit & payment','押金和付款')],
   [t('Giá & hủy phòng','Rate & cancellation','房价和取消'),offer?.terms]
  ])
+ view.insertAdjacentHTML('beforeend',bookingChannels(b))
  view.append(link(t('Nguồn · Danh mục khách sạn SaLa','Source · SaLa hotel catalogue','来源 · SaLa 酒店目录')+' ↗','khach-san.html'))
  const footer=el('div','','room-total')
  footer.append(el('strong',offer?(demo?'Mô phỏng · ':'')+offer.total.toLocaleString('vi-VN')+' ₫':t('Chưa có báo giá','No quote yet','暂无报价')))

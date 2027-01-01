@@ -195,9 +195,7 @@ function directory(){
  $('#timeIn').textContent=t('Giờ đến dự kiến','Estimated arrival','预计到达时间')
  $('#timeOut').textContent=t('Giờ đi dự kiến','Estimated departure','预计离店时间')
 }
-function partners(){
- return finderLinks(branch())+'<p class="notice">'+t('Kiểm tra lại địa chỉ, ngày, phòng và số khách trên ứng dụng hoặc website đối tác. Tìm kiếm có thể trả về khách sạn khác. Số khách được tính là người lớn. Giờ dự kiến và dịch vụ cần báo riêng cho lễ tân.','Verify the address, dates, rooms and guests on the partner site or app. Search may show other properties. Guests are counted as adults. Confirm times and services separately with reception.','请在合作平台核对地址、日期、房间数和人数。搜索结果可能包含其他酒店。所有住客均按成人计算，请另向前台确认到离店时间及服务。')+'</p>'
-}
+function partners(){return bookingChannels(branch())}
 
 function playIntro(){
  const title=t('Giới thiệu Sala Lan Anh','Introducing Sala Lan Anh','Sala Lan Anh 酒店介绍')
@@ -243,15 +241,14 @@ $('#book').onsubmit=e=>{
  e.preventDefault()
  const summary='Sala Lan Anh · '+hotel.value+' · '+branch()[2]+'\n'+fmt(start.value)+' '+$('#eta').value+' – '+fmt(end.value)+' '+$('#etd').value+' · '+((Date.parse(end.value)-Date.parse(start.value))/86400000)+t(' đêm',' night(s)',' 晚')+'\n'+counts()+(chosen.size?'\n'+t('Vui lòng kiểm tra dịch vụ và phụ phí cho các mục sau. ','Please confirm availability and charges for the following. ','请确认以下服务是否提供及相关费用：')+selectedNames():'')
  const request=t('Xin chào, cho tôi hỏi phòng trống và tổng giá cho kỳ nghỉ sau được không?','Hello, could you confirm availability and the total price for this stay?','您好，请问以下日期有空房吗？住宿总价是多少？')+'\n'+summary
- openBox('<div class="kicker">Sala Lan Anh</div><h2>'+t('Chọn kênh đặt phòng','Choose a booking channel','选择预订渠道')+'</h2><p>'+summary.replaceAll('\n','<br>')+'</p>'+partners()+'<p>'+t('Vui lòng liên hệ lễ tân để kiểm tra phòng trống và giá. Phòng chưa được giữ.','Contact reception for rates and availability. No room has been reserved.','请联系前台确认房价及空房情况。目前尚未为您保留房间。')+'</p><a class="cta" href="tel:+84898682868">'+t('Gọi ','Call ','致电 ')+'0898 682 868</a><button class="link">'+t('Sao chép yêu cầu đặt phòng','Copy booking enquiry','复制询房信息')+'</button>'+social())
+ openBox('<div class="kicker">Sala Lan Anh</div><h2>'+t('Chọn kênh đặt phòng','Choose a booking channel','选择预订渠道')+'</h2><p>'+summary.replaceAll('\n','<br>')+'</p>'+partners()+'<p>'+t('Vui lòng liên hệ lễ tân để kiểm tra phòng trống và giá. Phòng chưa được giữ.','Contact reception for rates and availability. No room has been reserved.','请联系前台确认房价及空房情况。目前尚未为您保留房间。')+'</p><button class="link">'+t('Sao chép yêu cầu đặt phòng','Copy booking enquiry','复制询房信息')+'</button>'+social())
  dialog.className='stay-results'
  box.querySelector('h2').insertAdjacentHTML('afterend',mapPhoto(branch()))
  const direct=document.createElement('div')
- $('.partner').before(direct)
+ $('.bookingChannels').before(direct)
  const inventory=document.createElement('div')
  direct.append(inventory)
  showDirectBooking(inventory,branch()[0],{checkin:start.value,checkout:end.value,adults:guests,rooms})
- addBookingLink(direct,{hotel:branch()[0],start:start.value,end:end.value,arrival:$('#eta').value,departure:$('#etd').value,persons:guests,rooms,note:chosen.size?selectedNames():''},language)
  const email=document.createElement('a')
  email.className='link'
  email.textContent=t('Soạn email hỏi phòng','Draft email enquiry','撰写询房邮件')

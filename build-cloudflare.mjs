@@ -14,11 +14,10 @@ for(const file of files){
  fs.mkdirSync(path.dirname(dest),{recursive:true})
  if(file==='app.js'){
   const locked=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')
-   .replace(/function partners\(\)\{[\s\S]*?\n\}/,
-    `function partners(){return '<div class="partner">'+t('Chưa mở bán trực tuyến.','Online reservations are closed.','暂未开放在线预订。')+'</div>'}`)
-   .replace('Chọn kênh đặt phòng','Hỏi phòng').replace('Choose a booking channel','Room enquiry').replace('选择预订渠道','咨询客房')
-   .replace(/^ addBookingLink\(direct,.*$/m,'')
-  assert(locked.includes('Online reservations are closed.')&&!locked.includes('addBookingLink('))
+  // Listing links are public references, not an active direct reservation channel.
+  assert(locked.includes('function partners(){return bookingChannels(branch())}')&&!locked.includes('addBookingLink('))
+  const contact=fs.readFileSync('components/contact.js','utf8')
+  assert(contact.includes('Online reservations are closed.')&&contact.includes('class="cta pmsClosed" disabled'))
   new Function(locked)
   fs.writeFileSync(dest,locked)
  }else{

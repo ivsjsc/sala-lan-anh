@@ -33,25 +33,29 @@ function updateBackTop(){$('#backTop').hidden=scrollY<300}
 window.addEventListener('scroll',updateBackTop,{passive:true})
 updateBackTop()
 
-// Only add ride links verified in the provider app for the specific branch and entrance.
+// Public OTA listing associations only. This is not live inventory or an API integration.
+const verifiedOtaListings=Object.freeze({
+ 3:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html']], // owner confirmed
+ 5:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/vung-tau-vn.html']], // owner confirmed, 72082272
+ 10:[['Agoda','https://www.agoda.com/vi-vn/cong-ty-tnhh-tm-dv-sala-lan-anh-luxury/hotel/ho-chi-minh-city-vn.html']], // exact catalogue address, 97801945
+ 11:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/all/thai-thien-vn.html'],['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html'],['Trip.com','https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/']] // owner confirmed all three; Agoda 92523856
+})
+function bookingChannels(b){
+ const listings=verifiedOtaListings[b[0]]||[]
+ const closed=t('Chưa mở bán trực tuyến','Online reservations are closed.','暂未开放在线预订')
+ let html='<section class="bookingChannels" data-hotel="'+b[0]+'"><div class="bookingDirect"><button type="button" class="cta pmsClosed" disabled>'+t('Đặt trực tiếp (IVS PMS)','Book direct (IVS PMS)','直接预订（IVS PMS）')+'</button><p class="bookingStatus">'+closed+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a></div><div class="partner otaListings">'
+ html+=listings.map(([name,url])=>outgoing(url,name+' ↗','otaLink')).join('')+'</div>'
+ html+=listings.length?'<p class="notice">'+t('Liên kết đến listing bên ngoài đã đối chiếu với chi nhánh. Hãy kiểm tra địa chỉ, ngày, phòng và số khách trên OTA; giá và tồn phòng chưa đồng bộ với IVS PMS.','External listings matched to this property. Verify address, dates, rooms and guests on the OTA; rates and availability are not synchronized with IVS PMS.','外部平台房源已与该分店核对。请在平台确认地址、日期、房间数及人数；价格及房态尚未与 IVS PMS 同步。')+'</p>':'<p class="notice">'+t('Chưa có listing OTA được xác nhận cho chi nhánh này. Vui lòng gọi lễ tân.','No OTA listing is confirmed for this property. Please call reception.','该分店暂无已确认的外部平台房源，请致电前台。')+'</p>'
+ return html+'</section>'
+}
 function finderLinks(b){
  const id=b[0]
- const stay=!page&&$('#arrival').value&&$('#departure').value>$('#arrival').value
- const dates=stay?{checkin:start.value,checkout:end.value,group_adults:guests,no_rooms:rooms,group_children:0}:{}
- const url=(base,args)=>base+'?'+new URLSearchParams(args)
- const booking=url(id===11?'https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html':'https://www.booking.com/searchresults.html',{...(id===11?{}:{ss:destination(b)}),...dates})
- const agoda=url('https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html',stay?{checkIn:start.value,checkOut:end.value,los:(Date.parse(end.value)-Date.parse(start.value))/86400000,adults:guests,rooms,children:0}:{})
- const trip=url('https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/',stay?{checkIn:start.value,checkOut:end.value,adult:guests,room:rooms}:{})
  const shared=[6,8].includes(id)
  return '<section class="finder">'+(typeof mapPhoto==='function'?mapPhoto(b):'')+'<strong>'+findTitle(b)+'</strong><p class="destination">'+destination(b)+'</p>'+
  outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst')+
  (shared?'<p>'+t('Hotel 6 và 8 chung ghim. Hãy xác nhận số căn với lễ tân trước khi đặt xe.','Hotels 6 and 8 share a pin. Confirm the unit before booking a ride.','6 号与 8 号酒店共用定位点，叫车前请向前台确认楼号。')+'</p>':'')+
  '<button type="button" data-copy-place aria-live="polite">'+t('Sao chép địa chỉ','Copy address','复制地址')+'</button>'+
- '<h3>'+t('Đặt phòng','Book a stay','预订客房')+'</h3><div class="partner">'+
- (id===3?outgoing(agoda,'Agoda ↗'):'')+outgoing(booking,id===11?'Booking.com ↗':t('Tìm trên Booking.com','Search Booking.com','在 Booking.com 搜索')+' ↗')+
- (id===11?outgoing(trip,'Trip.com ↗'):'')+'</div>'+
- (id===11?'':'<p>'+t('Kiểm tra địa chỉ trong kết quả tìm kiếm.','Check the address in search results.','请核对搜索结果中的地址。')+'</p>')+
- '</section>'
+ '<h3>'+t('Đặt phòng','Book a stay','预订客房')+'</h3>'+bookingChannels(b)+'</section>'
 }
 let lastLocation
 function finderPicker(b=(!page&&$('#place').options.length?branch():lastLocation||branches[0])){

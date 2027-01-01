@@ -214,3 +214,6 @@ footer .social a{--badge:#112c36}
 
 /* Public hotel email contacts; keep the original first for enquiry drafts. */
 .hotelEmails{display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow-wrap:anywhere}.hotelEmails a{max-width:100%}.contactBox .hotelEmails{margin-top:14px}.contactBox .hotelEmails .link{margin-top:0}
+
+/* One property-scoped booking channel group, with direct sales safely disabled. */
+.bookingChannels{display:grid;gap:12px;padding:14px;border:1px solid #d9cbb7;border-radius:12px;margin:12px 0;min-width:0}.bookingChannels .bookingDirect{display:grid;gap:8px;min-width:0}.bookingChannels .cta{margin:0;min-height:46px;text-align:center;text-transform:none;white-space:normal;overflow-wrap:anywhere}.bookingChannels .pmsClosed{background:#e8e5de;color:#59554c;cursor:not-allowed;border:1px solid #c5beb1}.bookingChannels .bookingStatus{margin:0;font-size:14px;color:#805729;text-align:center}.bookingChannels .partner{display:flex;flex-wrap:wrap;gap:8px}.bookingChannels .otaListings:empty{display:none}.bookingChannels .otaLink{padding:10px 12px;border:1px solid #c2b299;border-radius:8px;color:#102f45;font-weight:600}.bookingChannels .notice{margin:0;line-height:1.5}
