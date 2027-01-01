@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const page=document.body.dataset.page
 const initialSeo={title:document.title,description:$('meta[name=description]')?.content}
+const intentData=$('#pageIntentData')?JSON.parse($('#pageIntentData').textContent):null
 const params=new URLSearchParams(location.search)
 const languages=['vi','zh','en']
 const languageKey='sala.language'
@@ -65,7 +66,23 @@ function renderSite(){
  renderFooter()
  renderContact()
  render()
+ renderPageIntent()
  updateMetadata()
+}
+
+// The static Vietnamese topic is visible as a no-JS fallback. The same content is rendered here in the chosen UI language.
+function renderPageIntent(){
+ if(!intentData)return
+ $('#pageIntentContext')?.remove()
+ const section=document.createElement('section')
+ section.id='pageIntentContext';section.className='seoIntent';section.setAttribute('aria-labelledby','pageIntentHeading')
+ const heading=document.createElement('h2');heading.id='pageIntentHeading';heading.textContent=t(...intentData.heading);section.append(heading)
+ for(const paragraph of intentData.paragraphs){const p=document.createElement('p');p.textContent=t(...paragraph);section.append(p)}
+ const related=document.createElement('div');related.className='seoIntentLinks';related.setAttribute('aria-label',t('Xem thêm','Explore more','查看更多'))
+ for(const item of intentData.links){const link=document.createElement('a');link.href=pageUrl(item.key);link.textContent=t(...item.label);related.append(link)}
+ section.append(related)
+ if(intentData.sources.length){const p=document.createElement('p');p.className='seoIntentSource';for(const item of intentData.sources){const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t(...item.label)+' ↗';p.append(link)}section.append(p)}
+ $('main').append(section)
 }
 
 function updateMetadata(){
@@ -75,6 +92,7 @@ function updateMetadata(){
   meta.content=t(initialSeo.description,'Official Sala Lan Anh Hotel & Villas website. Browse hotels, villas and services in Long Thành and Nhơn Trạch, Đồng Nai. Call reception at 0898 682 868.','Sala Lan Anh Hotel & Villas 官方网站。查看同奈省隆城和仁泽的酒店、别墅及服务。前台电话 0898 682 868。')
  }
  // The static Vietnamese HTML is the one indexable canonical. Client translations are view preferences.
+ if(intentData){document.title=t(...intentData.title);meta.content=t(...intentData.description)}
  if(language==='vi'){document.title=initialSeo.title;meta.content=initialSeo.description}
  const canonical=$('link[rel="canonical"]')
  $('meta[property="og:url"]').content=canonical.href

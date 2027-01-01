@@ -3,7 +3,7 @@ const base=process.env.BRAND_URL||'http://127.0.0.1:4286'
 assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base),'local test only')
 ;(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']})
  try{
-  for(const [width,height,lang,credit] of [[375,844,'vi','Thiết kế & phát triển bởi IVS JSC'],[1440,900,'en','Designed & developed by IVS JSC'],[360,780,'zh','由 IVS JSC 设计与开发'],[768,900,'vi','Thiết kế & phát triển bởi IVS JSC']]){
+  for(const [width,height,lang,credit] of [[375,844,'vi','Thiết kế & phát triển bởi IVS'],[1440,900,'en','Designed & developed by IVS'],[360,780,'zh','由 IVS 设计与开发'],[768,900,'vi','Thiết kế & phát triển bởi IVS']]){
    const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',hasTouch:true}),errors=[],outside=[]
    p.on('pageerror',e=>errors.push(e.message))
    await p.route('**/*',r=>{if(!r.request().url().startsWith(base+'/')){outside.push(r.request().url());return r.abort()}return r.continue()})
@@ -15,7 +15,7 @@ assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base),'local test only')
    assert.equal(await l('.hero picture img').getAttribute('fetchpriority'),'high')
    assert.equal(await l('.heroContact').getAttribute('href'),'tel:+84898682868')
    assert.equal(await l('.heroPrimary').getAttribute('href'),'#book')
-   assert.equal(await l('.footerCredit').innerText(),credit)
+   assert.equal(await l('.footerCredit').innerText(),credit);assert.equal(await l('.footerCredit a').getAttribute('href'),'https://ivstech.store/');assert.equal(await l('.footerCredit a').innerText(),'IVS');assert.equal(await l('.footerCredit a').getAttribute('rel'),'nofollow noopener noreferrer');assert.equal(await l('.footerCredit a').getAttribute('target'),'_blank')
    assert.equal(await l('#contact .branchRow').count(),10)
    assert(await l('body').evaluate(b=>b.scrollWidth<=innerWidth+1))
    const geom=await p.evaluate(()=>{let hero=document.querySelector('.hero').getBoundingClientRect(),book=document.querySelector('#book').getBoundingClientRect(),header=document.querySelector('header').getBoundingClientRect(),intro=document.querySelector('.hero .intro').getBoundingClientRect(),media=document.querySelector('.heroMedia').getBoundingClientRect();return {heroTop:hero.top,headerBottom:header.bottom,bookTop:book.top,heroBottom:hero.bottom,introLeft:intro.left,introRight:intro.right,mediaLeft:media.left,mediaRight:media.right,introTop:intro.top,mediaBottom:media.bottom}})
