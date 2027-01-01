@@ -187,17 +187,117 @@ const reviewedBranchGallery=Object.freeze({
   }
  ]
 })
+// Stage-only public reader. This is never an Admin, PMS, booking or raw KV request.
+// Current approved static catalogue remains the source of fallback and closure truth.
+let publishedPropertyCatalog=null
+const publicPropertyGroups=['Nhận diện / thông tin chỗ nghỉ','Tiện nghi cơ sở','Dịch vụ / đỗ xe','Ăn uống / bữa sáng','Vị trí / khoảng cách','Giờ lưu trú / chính sách']
+const publicAmenityLabels={
+ 'Wi-Fi khu chung':['Wi-Fi khu chung','Wi-Fi in common areas','公共区域 Wi-Fi'],
+ 'Bãi ô tô':['Bãi ô tô','Car parking','汽车停车位'],
+ 'Bãi xe máy':['Bãi xe máy','Motorbike parking','摩托车停车位'],
+ 'Thang máy':['Thang máy','Lift','电梯'],
+ 'Tiếp cận người hạn chế vận động':['Tiếp cận người hạn chế vận động','Accessibility','无障碍设施'],
+ 'Lễ tân 24/7':['Lễ tân 24/7','24-hour reception','24 小时前台'],
+ 'Dọn phòng':['Dọn phòng','Housekeeping','客房清洁'],
+ 'Giặt là':['Giặt là','Laundry','洗衣服务'],
+ 'Đưa đón':['Đưa đón','Transfer service','接送服务'],
+ 'Nhà hàng':['Nhà hàng','Restaurant','餐厅'],
+ 'Bữa sáng':['Bữa sáng','Breakfast','早餐'],
+ 'Hồ bơi':['Hồ bơi','Pool','泳池'],
+ 'Gym':['Gym','Gym','健身房'],
+ 'Spa':['Spa','Spa','水疗'],
+ 'Bếp chung':['Bếp chung','Shared kitchen','共用厨房'],
+ 'Khu ngồi chung':['Khu ngồi chung','Common seating','公共休息区'],
+ 'Cửa hàng tiện lợi':['Cửa hàng tiện lợi','Convenience store','便利店']
+}
+const publicRoomGroups=['Hạng phòng / giường / sức chứa','Phòng tắm','Thiết bị / Internet']
+const publicRoomFacts=['Wi-Fi trong phòng','Điều hòa','TV','Tủ lạnh / minibar','Ấm đun nước','Bàn làm việc','Tủ quần áo','Phòng tắm riêng','Bồn tắm','Tắm đứng','Nước nóng','Máy sấy tóc','Đồ vệ sinh','Két sắt','Phòng không hút thuốc','Giường phụ']
+const publicObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
+const publicKeys=(v,keys)=>publicObject(v)&&Object.keys(v).every(k=>keys.includes(k))
+const publicText=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)
+const publicTranslations=(v,max)=>publicKeys(v,['vi','en','zh'])&&['vi','en','zh'].every(k=>publicText(v[k]??'',max))
+const publicLocale=v=>v?.[language]||''
+function validPublicPhoto(x,registered){
+ return publicKeys(x,['assetId','role','caption','alt','verified','url'])&&x.verified===true&&['cover','gallery'].includes(x.role)&&
+ typeof x.assetId==='string'&&/^[-\w.]{1,140}$/.test(x.assetId)&&publicTranslations(x.caption,180)&&publicTranslations(x.alt,180)&&
+ ['vi','en','zh'].every(k=>x.caption[k]&&x.alt[k])&&typeof x.url==='string'&&registered.some(a=>x.url==='https://salalananh.com/'+a.src)
+}
+function validatePublishedPropertyCatalog(raw){
+ if(!publicKeys(raw,['schemaVersion','version','publishedAt','properties'])||raw.schemaVersion!==1||!Number.isSafeInteger(raw.version)||raw.version<1||
+ typeof raw.publishedAt!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(raw.publishedAt)||!Number.isFinite(Date.parse(raw.publishedAt))||
+ !Array.isArray(raw.properties)||raw.properties.length!==branches.length)return null
+ const allowed=new Set(branches.map(b=>String(b[0]))),out=new Map()
+ for(const p of raw.properties){
+  if(!publicKeys(p,['id','operationStatus','detail','facts','photos','photo','roomTypes'])||typeof p.id!=='string'||!allowed.has(p.id)||out.has(p.id)||
+   !['unspecified','operating','renovation'].includes(p.operationStatus))return null
+  // Prevent divergence across legacy pages or unauthorized reopening.
+  if((p.operationStatus==='renovation')!==renovatingBranchIds.includes(Number(p.id)))return null
+  if(!publicKeys(p.detail,publicPropertyGroups)||!Object.values(p.detail).every(v=>publicTranslations(v,2000))||
+   !publicKeys(p.facts,Object.keys(publicAmenityLabels))||!Object.values(p.facts).every(v=>['yes','no','not-applicable'].includes(v)))return null
+  if(!Array.isArray(p.photos)||p.photos.length>16||!Array.isArray(p.roomTypes)||p.roomTypes.length>70)return null
+  // A room-level record is not a property-wide guarantee. Validate only its safe
+  // envelope; this first slice never consumes unverified room type details.
+  const roomIds=new Set(),registered=reviewedBranchGallery[p.id]??[]
+  for(const r of p.roomTypes){
+   if(!publicKeys(r,['id','detail','facts','photos'])||typeof r.id!=='string'||!/^[-\w.]{1,140}$/.test(r.id)||roomIds.has(r.id)||
+    !publicKeys(r.detail,publicRoomGroups)||!Object.values(r.detail).every(v=>publicTranslations(v,2000))||
+    !publicKeys(r.facts,publicRoomFacts)||!Object.values(r.facts).every(v=>['yes','no','not-applicable'].includes(v))||
+    !Array.isArray(r.photos)||r.photos.length>16)return null
+   if(r.photos.some(x=>!validPublicPhoto(x,registered))||r.photos.filter(x=>x.role==='cover').length>1||new Set(r.photos.map(x=>x.url)).size!==r.photos.length)return null
+   roomIds.add(r.id)
+  }
+  const photos=[],seen=new Set()
+  for(const x of p.photos){
+   if(!validPublicPhoto(x,registered))return null
+   // Exact asset ownership allowlist from currently approved PR26 website source.
+   const own=registered.find(a=>x.url==='https://salalananh.com/'+a.src)
+   if(!own||seen.has(own.src))return null
+   seen.add(own.src);photos.push({src:own.src,caption:[x.caption.vi,x.caption.en,x.caption.zh],alt:[x.alt.vi,x.alt.en,x.alt.zh],cover:x.role==='cover',room:own.room})
+  }
+  if(photos.filter(x=>x.cover).length>1)return null
+  const cover=photos.find(x=>x.cover)??photos[0]
+  if(p.photo!==undefined&&p.photo!==''&&p.photo!==(cover?'https://salalananh.com/'+cover.src:''))return null
+  // H16 remains a reference-only property until a separately reviewed source.
+  if(p.id==='16'&&(photos.length||p.facts['Cửa hàng tiện lợi']==='yes'||p.photo))return null
+  out.set(p.id,{photos,detail:p.id==='16'?{}:p.detail,facts:p.id==='16'?{}:p.facts})
+ }
+ return out
+}
+async function loadPublishedPropertyCatalog(){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1200)
+ try{
+  const r=await fetch('/api/public/catalog',{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal})
+  if(!r.ok||!/^application\/json(?:;|$)/i.test(r.headers.get('content-type')??''))return false
+  const reader=r.body?.getReader();if(!reader)return false
+  const chunks=[];let length=0
+  while(true){const {value,done}=await reader.read();if(done)break;length+=value.length;if(length>900000){controller.abort();return false}chunks.push(value)}
+  const joined=new Uint8Array(length);let off=0;for(const chunk of chunks){joined.set(chunk,off);off+=chunk.length}
+  const validated=validatePublishedPropertyCatalog(JSON.parse(new TextDecoder().decode(joined)))
+  if(!validated)return false
+  publishedPropertyCatalog=validated
+  return true
+ }catch{return false}finally{clearTimeout(timer)}
+}
+function publishedProperty(id){return publishedPropertyCatalog?.get(String(id))}
+function publishedPropertyText(id,key){return publicLocale(publishedProperty(id)?.detail[key])}
+function publishedPropertyFacts(id){
+ const facts=publishedProperty(id)?.facts??{}
+ return Object.entries(facts).map(([key,value])=>[t(...publicAmenityLabels[key]),value==='yes'?t('Có','Yes','有'):value==='no'?t('Không','No','无'):t('Không áp dụng','Not applicable','不适用')])
+}
 function localizedBranchPhoto(photo){
- return {src:photo.src,caption:t(...photo.caption),reviewed:true}
+ return {src:photo.src,caption:t(...photo.caption),alt:photo.alt?t(...photo.alt):t(...photo.caption),reviewed:true}
 }
 function reviewedBranchCover(id){
- const cover=reviewedBranchGallery[String(id)]?.find(photo=>photo.cover)
+ const remote=publishedProperty(id)?.photos
+ const cover=remote?.length?(remote.find(photo=>photo.cover)??remote[0]):reviewedBranchGallery[String(id)]?.find(photo=>photo.cover)
  return cover?localizedBranchPhoto(cover):null
 }
 /* The catalogue links photos to listings, not to live PMS rate plans.
    Album sequence numbers and shared images cannot identify a property. */
 function branchPhotos(id){
  if(Number(id)===16)return []
+ const remote=publishedProperty(id)?.photos
+ if(remote?.length)return remote.map(localizedBranchPhoto)
  const reviewed=reviewedBranchGallery[String(id)]
  if(reviewed){
   // Show a guest room first in the booking details; the directory has a separate cover.
@@ -232,7 +332,7 @@ function roomGallery(photos,property){
  function show(i){
   const photo=photos[i]
   const img=new Image()
-  img.alt=photo.caption
+  img.alt=photo.alt||photo.caption
   img.decoding='async'
   img.onerror=()=>img.replaceWith(el('span',t('Không tải được ảnh','Photo unavailable','图片加载失败')))
   img.src=photo.src
@@ -244,7 +344,7 @@ function roomGallery(photos,property){
  photos.forEach((photo,i)=>{
   const b=detailButton('',()=>show(i),'room-thumb')
   const img=new Image()
-  img.alt=photo.caption
+  img.alt=photo.alt||photo.caption
   img.loading='lazy'
   img.decoding='async'
   img.src=photo.src
@@ -331,12 +431,21 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false){
  ])
  group(info,t('Tiện ích chỗ nghỉ','Property facilities','住宿设施'),[
   ...(b[0]===16?[[t('Cửa hàng tiện lợi','Convenience store','便利店'),hotel16NoStoreNote()]]:[]),
-  [t('Dịch vụ & đỗ xe','Services & parking','服务和停车')],
-  [t('Ăn uống & bữa sáng','Dining & breakfast','餐饮和早餐')]
+  [t('Dịch vụ & đỗ xe','Services & parking','服务和停车'),publishedPropertyText(b[0],'Dịch vụ / đỗ xe')],
+  [t('Ăn uống & bữa sáng','Dining & breakfast','餐饮和早餐'),publishedPropertyText(b[0],'Ăn uống / bữa sáng')],
+  ...publishedPropertyFacts(b[0])
+ ])
+ const description=publishedPropertyText(b[0],'Nhận diện / thông tin chỗ nghỉ')
+ const facilities=publishedPropertyText(b[0],'Tiện nghi cơ sở')
+ const policy=publishedPropertyText(b[0],'Giờ lưu trú / chính sách')
+ if(description||facilities||policy)group(view,t('Thông tin đã duyệt','Reviewed property information','已审核住宿信息'),[
+  ...(description?[[t('Giới thiệu','Overview','简介'),description]]:[]),
+  ...(facilities?[[t('Tiện nghi cơ sở','Facilities','设施'),facilities]]:[]),
+  ...(policy?[[t('Giờ lưu trú & chính sách','Stay & policies','入住及政策'),policy]]:[])
  ])
  const locationGroup=group(view,t('Vị trí & xung quanh','Location & surroundings','位置及周边'),[
   [t('Địa chỉ theo SaLa','SaLa directory address','SaLa 目录地址'),destination(b)],
-  [t('Địa điểm & khoảng cách','Places & distances','周边及距离')]
+  [t('Địa điểm & khoảng cách','Places & distances','周边及距离'),publishedPropertyText(b[0],'Vị trí / khoảng cách')]
  ])
  function link(label,url){
   const a=el('a',label,'stay-action')

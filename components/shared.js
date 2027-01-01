@@ -99,6 +99,8 @@ function renderPageIntent(){
 }
 
 function updateMetadata(){
+ // News shares are fixed server-rendered canonical metadata; UI translations are view preferences.
+ if(page==='tin-tuc')return
  const meta=$('meta[name="description"]')
  if(!page){
   document.title=t(initialSeo.title,'Sala Lan Anh Hotel & Villas | Hotels in Đồng Nai','Sala Lan Anh Hotel & Villas | 同奈省酒店')
