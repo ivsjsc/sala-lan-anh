@@ -8,7 +8,7 @@ const target='public-site'
 const files=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0')
 fs.mkdirSync(target) // fail closed on stale output
 for(const file of files){
- if(!/^(?:(?:components|fonts|media)\/)?[\w.-]+\.(?:html|js|css|jpe?g|webp|png|mp4|woff2|pdf|xml|txt)$/.test(file))continue
+ if(!/^(?:(?:components|fonts|media)\/)?[\w.-]+\.(?:html|js|css|jpe?g|webp|png|ico|mp4|woff2|pdf|xml|txt)$/.test(file))continue
  const dest=path.join(target,file)
  assert(fs.lstatSync(file).isFile() && fs.realpathSync(file).startsWith(fs.realpathSync('.')+path.sep))
  fs.mkdirSync(path.dirname(dest),{recursive:true})
@@ -25,7 +25,10 @@ for(const file of files){
   fs.copyFileSync(file,dest)
  }
 }
-for(const file of ['index.html','app.js','components/booking.js','components/room-detail.js','components/offer-browser.js','components/stay.css'])assert(fs.existsSync(path.join(target,file)),file)
+for(const file of ['index.html','app.js','components/booking.js','components/room-detail.js','components/offer-browser.js','components/stay.css','robots.txt','sitemap.xml','favicon.ico','favicon.png','apple-touch-icon.png'])assert(fs.existsSync(path.join(target,file)),file)
 fs.writeFileSync(target+'/404.html','<!doctype html><meta charset="utf-8"><title>SaLa · 404</title><a href="/">Về trang chủ · SaLa Lan Anh</a>')
 fs.writeFileSync(target+'/_redirects','/coffee /sala-coffee 200\n/pickleball /lan-anh-club-pickleball 200\n/lien-he / 200\n')
 fs.writeFileSync(target+'/_headers','https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n')
+
+// Every production build fails closed if its canonical metadata, sitemap, robots or site icons regress.
+execFileSync(process.execPath,['--test','infra/seo.test.cjs'],{stdio:'inherit'})

@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const page=document.body.dataset.page
+const initialSeo={title:document.title,description:$('meta[name=description]')?.content}
 const params=new URLSearchParams(location.search)
 const languages=['vi','zh','en']
 const languageKey='sala.language'
@@ -37,9 +38,9 @@ const serviceNames=()=>[t('Lan Anh Coffee & Nhà hàng','Lan Anh Coffee & Restau
 
 function pageUrl(key,hotelId){
  const query=new URLSearchParams()
- query.set('lang',language)
+ if(language!=='vi')query.set('lang',language)
  if(hotelId)query.set('hotel',hotelId)
- return key+'.html'+(query.size?'?'+query:'')
+ return (key==='index'?'/':'/'+key)+(query.size?'?'+query:'')
 }
 const homeLink=id=>(page?pageUrl('index'):'')+'#'+id
 const bookingLink=id=>page?pageUrl('index',id)+'#book':'#book'
@@ -70,16 +71,16 @@ function renderSite(){
 function updateMetadata(){
  const meta=$('meta[name="description"]')
  if(!page){
-  document.title=t('Khách sạn và villa','Hotels and villas','酒店与别墅')+' | Sala Lan Anh · Đồng Nai'
-  meta.content=t('Khám phá khách sạn, villa và dịch vụ của Sala Lan Anh tại Long Thành và Nhơn Trạch, Đồng Nai. Tra cứu cơ sở và hỏi phòng.','Find Sala Lan Anh hotels, villas and services in Long Thành and Nhơn Trạch, Đồng Nai. Browse properties and enquire about rooms.','探索同奈省隆城和仁泽的 Sala Lan Anh 酒店、别墅及服务，查看分店并咨询客房。')
+  document.title=t(initialSeo.title,'Sala Lan Anh Hotel & Villas | Hotels in Đồng Nai','Sala Lan Anh Hotel & Villas | 同奈省酒店')
+  meta.content=t(initialSeo.description,'Official Sala Lan Anh Hotel & Villas website. Browse hotels, villas and services in Long Thành and Nhơn Trạch, Đồng Nai. Call reception at 0898 682 868.','Sala Lan Anh Hotel & Villas 官方网站。查看同奈省隆城和仁泽的酒店、别墅及服务。前台电话 0898 682 868。')
  }
+ // The static Vietnamese HTML is the one indexable canonical. Client translations are view preferences.
+ if(language==='vi'){document.title=initialSeo.title;meta.content=initialSeo.description}
  const canonical=$('link[rel="canonical"]')
- const url=new URL(canonical.href)
- url.search=language==='vi'?'':'?lang='+language
- canonical.href=url.href
- $('meta[property="og:url"]').content=url.href
+ $('meta[property="og:url"]').content=canonical.href
  $('meta[property="og:title"]').content=document.title
  $('meta[property="og:description"]').content=meta.content
+ $('meta[property="og:locale"]').content=t('vi_VN','en_US','zh_CN')
 }
 
 const destination=b=>'Sala Lan Anh Hotel '+b[0]+', '+b[2]+', '+regions[b[1]]+', Đồng Nai'

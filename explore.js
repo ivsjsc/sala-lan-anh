@@ -1,4 +1,6 @@
 const originSite='http://salalananh.com.vn/'
+// Historical resources not replicated on this site; external and not managed by Sala's current website.
+const oldReference=(url,label)=>'<a class="link" href="'+url+'" target="_blank" rel="nofollow noopener noreferrer">'+label+' ↗</a>'
 function album(key,count,title,labels=[]){
  const grid=count===5?'mosaic':'tiles'
  return '<section class="album"><h3>'+title+'</h3><div class="'+grid+'">'+Array.from({length:count},(_,i)=>{
@@ -41,7 +43,7 @@ function renderFeature([kicker,description,actions],content){
  const title=serviceNames()[sections.indexOf(page)]
  $('meta[name=description]').content=description
  document.title=title+' | Sala Lan Anh'
- $('#feature').innerHTML='<div class="featureHead"><div><div class="kicker">'+kicker+'</div><h1>'+title+'</h1><p>'+description+'</p></div><div class="featureLinks">'+actions+'</div></div>'+content+'<p class="sources">'+outgoing(originSite+page+'/',t('Xem trang gốc','View original page','查看原网页')+' ↗')+'</p>'
+ $('#feature').innerHTML='<div class="featureHead"><div><div class="kicker">'+kicker+'</div><h1>'+title+'</h1><p>'+description+'</p></div><div class="featureLinks">'+actions+'</div></div>'+content+'<p class="sources">'+'<a href="'+homeLink('top')+'">'+t('Trang chủ Sala Lan Anh','Sala Lan Anh home','Sala Lan Anh 首页')+' →</a>'+'</p>'
  const next={ 'sala-coffee':'mua-sam','mua-sam':'sala-coffee',massage:'khach-san','lan-anh-club-pickleball':'sala-coffee','khach-san':'corporate-stays' }[page]
  const link=document.createElement('a')
  link.className='serviceNext'

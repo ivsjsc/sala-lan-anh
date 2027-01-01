@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lan Anh Coffee &amp; Nhà hàng | Sala Lan Anh</title>
-<meta name="description" content="Bánh ngọt, cà phê, trà, món ăn và sản phẩm 24GO Mart. Vui lòng xác nhận giá và món còn phục vụ trước khi gọi.">
+<meta name="description" content="Khám phá danh mục cà phê, trà, bánh ngọt, món ăn và sản phẩm Lan Anh Coffee &amp; Nhà hàng. Hỏi trực tiếp để xác nhận món và giá hiện tại.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lan Anh Coffee &amp; Nhà hàng | Sala Lan Anh">
-<meta property="og:description" content="Bánh ngọt, cà phê, trà, món ăn và sản phẩm 24GO Mart. Vui lòng xác nhận giá và món còn phục vụ trước khi gọi.">
-<meta property="og:url" content="https://salalananh.com/sala-coffee.html">
+<meta property="og:description" content="Khám phá danh mục cà phê, trà, bánh ngọt, món ăn và sản phẩm Lan Anh Coffee &amp; Nhà hàng. Hỏi trực tiếp để xác nhận món và giá hiện tại.">
+<meta property="og:url" content="https://salalananh.com/sala-coffee">
 <meta property="og:image" content="https://salalananh.com/media/coffee-1.jpg">
-<link rel="canonical" href="https://salalananh.com/sala-coffee.html">
-<link rel="alternate" hreflang="vi" href="https://salalananh.com/sala-coffee.html?lang=vi">
-<link rel="alternate" hreflang="en" href="https://salalananh.com/sala-coffee.html?lang=en">
-<link rel="alternate" hreflang="zh-Hans" href="https://salalananh.com/sala-coffee.html?lang=zh">
+<link rel="canonical" href="https://salalananh.com/sala-coffee">
+<meta property="og:site_name" content="Sala Lan Anh Hotel &amp; Villas">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:image:alt" content="Sala Lan Anh Hotel &amp; Villas">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="explore.css">
+</head>
 <body id="top" data-page="sala-coffee">
 <main class="wrap servicePage">
  <div id="explore"></div>
- <section id="feature"></section>
+ <section id="feature"><div class="block seoFallback"><h1>Lan Anh Coffee &amp; Nhà hàng</h1><p>Khám phá danh mục cà phê, trà, bánh ngọt, món ăn và sản phẩm Lan Anh Coffee &amp; Nhà hàng. Hỏi trực tiếp để xác nhận món và giá hiện tại.</p><div role="navigation" aria-label="Khám phá Sala Lan Anh" class="seoFallbackLinks"><a href="/khach-san">Khách sạn</a> · <a href="/corporate-stays">Lưu trú chuyên gia &amp; doanh nghiệp</a> · <a href="/ve-chung-toi">Về Sala Lan Anh</a></div><p><a href="/">Trang chủ Sala Lan Anh</a> · <a href="tel:+84898682868">Gọi lễ tân 0898 682 868</a></p></div></section>
 </main>
 <script src="components/shared.js"></script>
 <script src="components/header.js"></script>
@@ -32,7 +36,7 @@ function render(){
  const intro=[t('Hiệp Phước · Nhơn Trạch','Hiệp Phước · Nhơn Trạch','Hiệp Phước · Nhơn Trạch'),t('Bánh ngọt, cà phê, trà, món ăn và sản phẩm 24GO Mart. Vui lòng xác nhận giá và món còn phục vụ trước khi gọi.','Pastries, coffee, tea, meals and 24GO Mart products. Confirm prices and availability before ordering.','供应甜点、咖啡、茶、餐点及 24GO Mart 商品。点单前请确认价格及供应情况。'),'<a class="cta" href="tel:1900277268">'+t('Gọi quán','Call café','致电咖啡厅')+' · 1900 277268</a>'+outgoing('https://www.google.com/maps?cid=14303955453533478392','Google Maps','link')]
  const content='<img class="wide" src="media/coffee.png" alt="Sala Coffee & Tea House" loading="lazy">'+
    catalog(['drinks','food',...martGroups])+
-   '<div class="resources">'+outgoing(originSite+'danh-muc-san-pham/san-pham-sala-coffee/',t('Tất cả sản phẩm','All products','全部商品'),'link')+outgoing(originSite+'tin-tuc-coffee/',t('Tin tức','News','新闻'),'link')+outgoing(originSite+'tuyen-dung-sala-coffee/',t('Tuyển dụng','Careers','招聘'),'link')+'<a class="link" href="mailto:salacoffee2019@gmail.com">salacoffee2019@gmail.com</a></div>'+
+   '<div class="resources">'+'<a class="link" href="#feature">'+t('Danh mục trên trang này','Catalogue on this page','本站目录')+'</a>'+oldReference(originSite+'tin-tuc-coffee/',t('Tin tức (trang tham khảo cũ)','News (legacy site)','新闻（旧网站）'))+oldReference(originSite+'tuyen-dung-sala-coffee/',t('Tuyển dụng (trang tham khảo cũ)','Careers (legacy site)','招聘（旧网站）'))+'<a class="link" href="mailto:salacoffee2019@gmail.com">salacoffee2019@gmail.com</a></div>'+
    '<details><summary>'+t('Bộ sưu tập thức uống','Drinks gallery','饮品相册')+' ('+coffeeLabels.length+')</summary>'+album('coffee',coffeeLabels.length,'Sala Coffee' ,t(coffeeLabels,coffeeEnglish,coffeeChinese))+'</details>'+album('team',5,'Sala Coffee & Tea House')
  renderFeature(intro,content)
 }

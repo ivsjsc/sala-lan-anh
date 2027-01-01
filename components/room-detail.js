@@ -135,7 +135,7 @@ function showRoomDetail(b,stay,offer,select,trigger){
   [t('Giá & hủy phòng','Rate & cancellation','房价和取消'),offer?.terms]
  ])
  view.insertAdjacentHTML('beforeend',bookingChannels(b))
- view.append(link(t('Nguồn · Danh mục khách sạn SaLa','Source · SaLa hotel catalogue','来源 · SaLa 酒店目录')+' ↗','khach-san.html'))
+ view.append(link(t('Nguồn · Danh mục khách sạn SaLa','Source · SaLa hotel catalogue','来源 · SaLa 酒店目录')+' ↗',pageUrl('khach-san')))
  const footer=el('div','','room-total')
  footer.append(el('strong',offer?(demo?'Mô phỏng · ':'')+offer.total.toLocaleString('vi-VN')+' ₫':t('Chưa có báo giá','No quote yet','暂无报价')))
  footer.append(detailButton(select?t('Chọn phòng','Select room','选择客房'):t('Hỏi phòng','Enquire','咨询'),()=>{
