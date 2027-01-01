@@ -1,6 +1,207 @@
+// Owner-approved branch gallery; descriptive captions are not room-type or amenity guarantees.
+const reviewedBranchGallery=Object.freeze({
+ "3": [
+  {
+   "src": "media/catalog-hotel-03-room-overview.webp",
+   "caption": [
+    "Phòng nghỉ – góc tổng thể",
+    "Guest room overview",
+    "客房全景"
+   ],
+   "cover": true,
+   "room": true
+  },
+  {
+   "src": "media/catalog-hotel-03-room-blue.webp",
+   "caption": [
+    "Phòng nghỉ – giường và rèm xanh",
+    "Guest room with blue curtains",
+    "蓝色窗帘客房"
+   ],
+   "cover": false,
+   "room": true
+  },
+  {
+   "src": "media/catalog-hotel-03-room-two-beds.webp",
+   "caption": [
+    "Phòng nghỉ – hai giường trong ảnh",
+    "Guest room showing two beds",
+    "展示两张床的客房"
+   ],
+   "cover": false,
+   "room": true
+  },
+  {
+   "src": "media/catalog-hotel-03-room-desk.webp",
+   "caption": [
+    "Góc bàn và thiết bị trong phòng",
+    "In-room desk and fittings",
+    "客房书桌与设备"
+   ],
+   "cover": false,
+   "room": true
+  },
+  {
+   "src": "media/catalog-hotel-03-bathroom.webp",
+   "caption": [
+    "Phòng tắm – bồn tắm trong ảnh",
+    "Bathroom showing a bathtub",
+    "展示浴缸的浴室"
+   ],
+   "cover": false,
+   "room": false
+  }
+ ],
+ "10": [
+  {
+   "src": "media/catalog-hotel-10-exterior.webp",
+   "caption": [
+    "Mặt tiền khu khách sạn",
+    "Hotel frontage",
+    "酒店外观"
+   ],
+   "cover": true,
+   "room": false
+  },
+  {
+   "src": "media/catalog-hotel-10-entrance.webp",
+   "caption": [
+    "Cửa vào khách sạn",
+    "Hotel entrance",
+    "酒店入口"
+   ],
+   "cover": false,
+   "room": false
+  },
+  {
+   "src": "media/catalog-hotel-10-room-two-beds.webp",
+   "caption": [
+    "Phòng nghỉ – hai giường trong ảnh",
+    "Guest room showing two beds",
+    "展示两张床的客房"
+   ],
+   "cover": false,
+   "room": true
+  },
+  {
+   "src": "media/catalog-hotel-10-room-overview.webp",
+   "caption": [
+    "Phòng nghỉ – góc nhìn toàn phòng",
+    "Guest room overview",
+    "客房全景"
+   ],
+   "cover": false,
+   "room": true
+  },
+  {
+   "src": "media/catalog-hotel-10-bathroom.webp",
+   "caption": [
+    "Phòng tắm",
+    "Bathroom",
+    "浴室"
+   ],
+   "cover": false,
+   "room": false
+  },
+  {
+   "src": "media/catalog-hotel-10-common-seating.webp",
+   "caption": [
+    "Góc ngồi khu vực chung",
+    "Common-area seating",
+    "公共区域座位"
+   ],
+   "cover": false,
+   "room": false
+  }
+ ],
+ "12": [
+  {
+   "src": "media/catalog-hotel-12-exterior.webp",
+   "caption": [
+    "Mặt tiền có biển Hotel 12",
+    "Exterior with Hotel 12 signage",
+    "带12号酒店标识的外观"
+   ],
+   "cover": true,
+   "room": false
+  },
+  {
+   "src": "media/catalog-hotel-12-signage.webp",
+   "caption": [
+    "Biển hiệu và góc mặt tiền",
+    "Signage and hotel façade",
+    "酒店标识与外观"
+   ],
+   "cover": false,
+   "room": false
+  },
+  {
+   "src": "media/catalog-hotel-12-reception.webp",
+   "caption": [
+    "Sảnh và quầy lễ tân",
+    "Lobby and reception counter",
+    "大堂与前台"
+   ],
+   "cover": false,
+   "room": false
+  },
+  {
+   "src": "media/catalog-hotel-12-common-lounge.webp",
+   "caption": [
+    "Khu ghế ngồi tại sảnh",
+    "Lobby seating",
+    "大堂休息区"
+   ],
+   "cover": false,
+   "room": false
+  },
+  {
+   "src": "media/catalog-hotel-12-room-overview.webp",
+   "caption": [
+    "Phòng nghỉ – cửa kính và giường",
+    "Guest room with glazed doors and bed",
+    "带玻璃门和床的客房"
+   ],
+   "cover": false,
+   "room": true
+  },
+  {
+   "src": "media/catalog-hotel-12-bathroom-bathtub.webp",
+   "caption": [
+    "Phòng tắm – bồn tắm trong ảnh",
+    "Bathroom showing a bathtub",
+    "展示浴缸的浴室"
+   ],
+   "cover": false,
+   "room": false
+  },
+  {
+   "src": "media/catalog-hotel-12-bathroom-shower.webp",
+   "caption": [
+    "Phòng tắm – khu vực tắm đứng",
+    "Bathroom with shower area",
+    "带淋浴区的浴室"
+   ],
+   "cover": false,
+   "room": false
+  }
+ ]
+})
+function localizedBranchPhoto(photo){
+ return {src:photo.src,caption:t(...photo.caption),reviewed:true}
+}
+function reviewedBranchCover(id){
+ const cover=reviewedBranchGallery[String(id)]?.find(photo=>photo.cover)
+ return cover?localizedBranchPhoto(cover):null
+}
 /* The catalogue links photos to listings, not to live PMS rate plans.
    Album sequence numbers and shared images cannot identify a property. */
 function branchPhotos(id){
+ const reviewed=reviewedBranchGallery[String(id)]
+ if(reviewed){
+  // Show a guest room first in the booking details; the directory has a separate cover.
+  return [...reviewed.filter(p=>p.room),...reviewed.filter(p=>!p.room)].map(localizedBranchPhoto)
+ }
  return roomListings.filter(r=>String(r.site)===String(id)&&
   roomListings.filter(other=>other.slug===r.slug).length===1&&products[r.slug])
   .map(r=>({src:'media/'+r.slug+'.jpg',caption:products[r.slug].name}))
@@ -13,7 +214,7 @@ function detailButton(label,run,style='stay-action'){
 }
 function roomGallery(photos,property){
  const el=roomElement
- const area=el('div','','room-gallery')
+ const area=el('div','','room-gallery'+(photos.some(photo=>photo.reviewed)?' reviewed-gallery':''))
  if(!photos.length){
   area.append(el('p',t('Chưa có ảnh được xác minh riêng cho chi nhánh này.','No verified photos for this property yet.','暂无该分店的已核实照片。'),'stay-alert'))
   return area
@@ -31,6 +232,7 @@ function roomGallery(photos,property){
   const photo=photos[i]
   const img=new Image()
   img.alt=photo.caption
+  img.decoding='async'
   img.onerror=()=>img.replaceWith(el('span',t('Không tải được ảnh','Photo unavailable','图片加载失败')))
   img.src=photo.src
   main.replaceChildren(img)
@@ -42,14 +244,17 @@ function roomGallery(photos,property){
   const b=detailButton('',()=>show(i),'room-thumb')
   const img=new Image()
   img.alt=photo.caption
+  img.loading='lazy'
+  img.decoding='async'
   img.src=photo.src
+  b.setAttribute('aria-label',photo.caption)
   b.append(img)
   strip.append(b)
  })
  show(0)
  area.append(main,caption)
  if(photos.length>1)area.append(strip)
- area.append(el('small',property+' · '+t('Ảnh từ danh mục SaLa. Chưa xác minh ảnh đúng hạng đang chọn.','SaLa catalogue photos. Selected room type not verified.','SaLa 目录照片，尚未核实所选房型。')))
+ area.append(el('small',property+' · '+(photos.some(photo=>photo.reviewed)?t('Ảnh cơ sở do SaLa cung cấp. Chưa gắn với hạng phòng cụ thể hoặc xác nhận dịch vụ hiện có.','Property photos supplied by SaLa. Specific room types and current service availability are not confirmed.','SaLa 提供的分店照片。尚未确认具体房型或当前服务供应情况。'):t('Ảnh từ danh mục SaLa. Chưa xác minh ảnh đúng hạng đang chọn.','SaLa catalogue photos. Selected room type not verified.','SaLa 目录照片，尚未核实所选房型。'))))
  return area
 }
 function showRoomDetail(b,stay,offer,select,trigger){
