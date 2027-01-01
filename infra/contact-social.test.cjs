@@ -14,7 +14,7 @@ function harness(lang){
  const item=key=>{if(!byId.has(key))byId.set(key,{setAttribute(){},outerHTML:'<span class="brand">SaLa</span>'});return byId.get(key)};
  const $=s=>s.startsWith('#feature ')?null:item(s);
  const t=(vi,en,zh)=>lang==='en'?en:lang==='zh'?zh:vi;
- const ctx=vm.createContext({$,t,openBox:(html,c)=>{dialog=html;type=c},finderPicker:()=>'<section id="branch-finder">Maps</section>',aboutLink:()=>'<a>About</a>',franchiseLink:()=>'<a>Franchise</a>',sectionLinks:()=>'<a>Services</a>',columns:()=>'<div>Branches</div>'});
+ const ctx=vm.createContext({$,t,openBox:(html,c)=>{dialog=html;type=c},finderPicker:()=>'<section id="branch-finder">Maps</section>',aboutLink:()=>'<a>About</a>',franchiseLink:()=>'<a>Franchise</a>',sectionLinks:()=>'<a>Services</a>',pageUrl:key=>'/'+key,columns:()=>'<div>Branches</div>'});
  vm.runInContext([outgoing,social,renderContact,renderFooter].join('\n'),ctx);
  return {ctx,item,getDialog:()=>[dialog,type]};
 }

@@ -2,6 +2,7 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import {buildNews} from './news/build.mjs'
 
 // Build from an explicit public asset set. Never publish the checkout itself.
 const target='public-site'
@@ -32,5 +33,7 @@ fs.writeFileSync(target+'/404.html','<!doctype html><meta charset="utf-8"><title
 fs.writeFileSync(target+'/_redirects','/coffee /sala-coffee 200\n/pickleball /lan-anh-club-pickleball 200\n/lien-he / 200\n')
 fs.writeFileSync(target+'/_headers','https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n')
 
+buildNews(target)
+
 // Every production build fails closed if its canonical metadata, sitemap, robots or site icons regress.
-execFileSync(process.execPath,['--test','infra/seo.test.cjs'],{stdio:'inherit'})
+execFileSync(process.execPath,['--test','infra/seo.test.cjs','infra/news.test.mjs'],{stdio:'inherit'})

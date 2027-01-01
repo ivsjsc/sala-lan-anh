@@ -189,13 +189,14 @@ function branchVisual(b){
  if(shared)return ['media/'+shared.slug+'.jpg',t('Ảnh hạng phòng dùng chung','Shared room illustration','共用房型示意图')]
  return [({3:'room0.jpg',11:'room1.jpg',18:'room2.jpg'})[id]||'sala6.jpg',t('Ảnh minh họa SaLa','SaLa illustration','SaLa 示意图')]
 }
+const propertyEscape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 function mapPhoto(b,interactive=true){
  const [src,label]=branchVisual(b)
  const action=t('Xem thông tin chi nhánh','View property details','查看分店详情')
  const placeholder=src?'':' propertyPhotoUnavailable'
- const inside=(src?'<img loading="lazy" src="'+src+'" alt="">':'')+'<span>'+label+'</span>'+(interactive?'<b>'+action+' →</b>':'')
+ const inside=(src?'<img loading="lazy" src="'+src+'" alt="">':'')+'<span>'+propertyEscape(label)+'</span>'+(interactive?'<b>'+action+' →</b>':'')
  if(!interactive)return '<div class="mapPhoto propertyPhotoStatic'+placeholder+'">'+inside+'</div>'
- return '<button type="button" class="mapPhoto propertyPhoto'+placeholder+'" data-property-detail="'+b[0]+'" aria-haspopup="dialog" aria-label="'+action+' · '+nameOf(b)+(src?'':' · '+label)+'">'+inside+'</button>'
+ return '<button type="button" class="mapPhoto propertyPhoto'+placeholder+'" data-property-detail="'+b[0]+'" aria-haspopup="dialog" aria-label="'+action+' · '+nameOf(b)+(src?'':' · '+propertyEscape(label))+'">'+inside+'</button>'
 }
 function openPropertyDetails(b,trigger){
  if(dialog.open&&dialog.classList.contains('stay-results')&&box.querySelector('.propertyDetailsButton')&&Number(box.querySelector('.bookingChannels')?.dataset.hotel)===b[0]){
@@ -354,3 +355,10 @@ followLegacyLink()
 renderSite()
 const requestedHotel=Number(params.get('hotel'))
 if(branches.some(b=>b[0]===requestedHotel))selectHotel(requestedHotel)
+// Static first paint; only refresh data-bearing cards, not the user's open dialog.
+loadPublishedPropertyCatalog().then(ok=>{
+ if(!ok)return
+ const refresh=()=>{$('#areaDirectory')?.refresh();chosenStay(branch())}
+ if(dialog.open)dialog.addEventListener('close',refresh,{once:true})
+ else refresh()
+})

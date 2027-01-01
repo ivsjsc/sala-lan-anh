@@ -1,0 +1,53 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import {validateNewsSnapshot,renderNewsListing,renderNewsArticle,newsUrls,newsRss} from '../news/render.mjs'
+import {buildNews} from '../news/build.mjs'
+import {handleNewsRoute} from './news-runtime.mjs'
+const stamp='2026-12-30T10:00:00Z'
+const locale=(title='TEST – Bài viết giả lập')=>({title,description:'TEST — Nội dung giả lập kiểm thử, không phải tin thực tế.',shareTitle:'TEST — Chia sẻ bài viết',shareDescription:'TEST — Mô tả chia sẻ duy nhất.',blocks:[{type:'paragraph',text:'TEST — Nội dung giả lập.'},{type:'heading',text:'TEST — Tiêu đề phụ'},{type:'list',ordered:false,items:['TEST A','TEST B']},{type:'quote',text:'TEST — trích dẫn minh họa.'}]})
+const article=(slug='test-bai-viet',category='sala')=>({slug,category,authorLabel:'TEST — Tòa soạn giả lập',cover:{assetId:'test-asset',url:'https://salalananh.com/media/catalog-hotel-12-exterior.webp',alt:{vi:'TEST ảnh tham chiếu'}},locales:{vi:locale()},publishedAt:stamp,updatedAt:stamp})
+const fixture=()=>({schemaVersion:1,version:1,publishedAt:stamp,articles:[article(),{...article('test-bai-viet-hai','business'),cover:null}]})
+const empty={schemaVersion:1,version:0,publishedAt:null,articles:[]}
+test('public build matches approved snapshot only; empty snapshot never creates a fabricated article',()=>{
+ const raw=JSON.parse(fs.readFileSync('news/published.json','utf8')),s=validateNewsSnapshot(raw)
+ const listing=fs.readFileSync('public-site/tin-tuc.html','utf8');assert.equal(listing,renderNewsListing(s));assert.equal(fs.readFileSync('public-site/tin-tuc/feed.xml','utf8'),newsRss(s));
+ assert.deepEqual(fs.readdirSync('public-site/tin-tuc').filter(f=>f.endsWith('.html')).sort(),s.articles.map(a=>a.slug+'.html').sort());
+ if(!s.articles.length){assert(listing.includes('Tin tức mới đang được chuẩn bị')&&listing.includes('noindex,follow'));assert(!/<item>/.test(newsRss(s)));assert(!newsUrls(s).length)}
+ else for(const a of s.articles)assert.equal(fs.readFileSync('public-site/tin-tuc/'+a.slug+'.html','utf8'),renderNewsArticle(s,a.slug));
+})
+
+test('approved public snapshot gives server HTML, per article share card, canonical, dates and Article JSON-LD',()=>{
+ const s=validateNewsSnapshot(fixture()),html=renderNewsArticle(s,'test-bai-viet');assert(html.includes('<h1>TEST – Bài viết giả lập</h1>'));assert(html.includes('property="og:title" content="TEST — Chia sẻ bài viết"'));assert(html.includes('property="og:image" content="https://salalananh.com/media/catalog-hotel-12-exterior.webp"'));assert(html.includes('name="twitter:description" content="TEST — Mô tả chia sẻ duy nhất."'));assert(html.includes('href="https://salalananh.com/tin-tuc/test-bai-viet"'));const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);assert.equal(ld['@type'],'Article');assert.equal(ld.datePublished,stamp);assert.equal(ld.headline,'TEST – Bài viết giả lập');assert.equal(ld.publisher.name,'Sala Lan Anh Hotel & Villas');assert(!('author' in ld));assert.equal(ld.image[0],'https://salalananh.com/media/catalog-hotel-12-exterior.webp');assert(!html.includes('noindex,follow'));assert(renderNewsListing(s).includes('/tin-tuc/test-bai-viet-hai'));assert.equal(renderNewsArticle(s,'not-found'),null)
+})
+test('optional missing translations correctly retain Vietnamese, no false hreflang; no-cover share uses brand logo',()=>{
+ const s=validateNewsSnapshot(fixture()),html=renderNewsArticle(s,'test-bai-viet-hai');assert(html.includes('name="twitter:card" content="summary"'));assert(html.includes('property="og:image" content="https://salalananh.com/sala5.jpg"'));assert(!html.includes('hreflang'));assert(!JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]).image)
+})
+test('escape all dynamic HTML and JSON script content, reject hostile URLs and unsupported raw HTML',()=>{
+ const raw=fixture(),x='</script><img src=x onerror=alert(1)>&"';raw.articles[0].locales.vi.title=x;raw.articles[0].locales.vi.blocks[0].text=x;raw.articles[0].locales.vi.shareTitle=x
+ const html=renderNewsArticle(validateNewsSnapshot(raw),'test-bai-viet');assert(!html.includes(x));assert(html.includes('&lt;/script&gt;'));assert(html.includes('\\u003c/script'));const json=JSON.parse(html.match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]);assert.equal(json.article.locales.vi.title,x)
+ for(const url of ['javascript:alert(1)','//evil.test/x.jpg','https://salalananh.com.evil.test/media/a.webp','https://salalananh.com/media/a.webp?token=secret','/media/../x.webp','https://salalananh.com/media/s.svg']){const v=fixture();v.articles[0].cover.url=url;assert.throws(()=>validateNewsSnapshot(v))}
+ const v=fixture();v.articles[0].locales.vi.blocks=[{type:'html',text:x}];assert.throws(()=>validateNewsSnapshot(v))
+})
+test('reject drafts, private fields, duplicate slugs, scheduled future posts and traversal, missing locale/asset',()=>{
+ for(const change of [
+  r=>r.articles[0].status='draft',r=>r.articles[0].editorEmail='private@example.test',r=>r.articles[0].slug='../secret',
+  r=>r.articles[1].slug=r.articles[0].slug,r=>r.articles[0].publishedAt='2099-01-01T00:00:00Z',
+  r=>delete r.articles[0].locales.vi,r=>r.articles[0].cover.alt={},r=>r.articles[0].locales.vi.blocks=[],r=>r.articles[0].category='invalid'
+ ]){const r=fixture();change(r);assert.throws(()=>validateNewsSnapshot(r))}
+ assert.throws(()=>validateNewsSnapshot(fixture(),{allowAsset:()=>false}))
+})
+test('build nonempty snapshot yields direct static HTML, sitemap, RSS; preview-only excludes synthetic SEO',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sala-news-test-'));try{
+  fs.mkdirSync(path.join(dir,'media'));fs.copyFileSync('media/catalog-hotel-12-exterior.webp',path.join(dir,'media/catalog-hotel-12-exterior.webp'));fs.writeFileSync(path.join(dir,'sitemap.xml'),'<urlset></urlset>')
+  const s=buildNews(dir,fixture());assert(fs.existsSync(path.join(dir,'tin-tuc/test-bai-viet.html')));const xml=fs.readFileSync(path.join(dir,'sitemap.xml'),'utf8');for(const u of newsUrls(s))assert(xml.includes(u));assert(fs.readFileSync(path.join(dir,'tin-tuc/feed.xml'),'utf8').includes('<item>'));assert.equal(newsUrls(s).length,3)
+  const preview=renderNewsArticle(s,'test-bai-viet',{previewOnly:true});assert(preview.includes('noindex,follow'))
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+})
+test('reusable server route serves dynamic approved HTML GET/HEAD, RSS, 404, 405, 503 and no external routes',async()=>{
+ const loader=async()=>fixture(),req=(p,method='GET')=>new Request('https://salalananh.com'+p,{method})
+ const r=await handleNewsRoute(req('/tin-tuc/test-bai-viet?lang=en'),loader);assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');assert((await r.text()).includes('property="og:title" content="TEST — Chia sẻ bài viết"'));const h=await handleNewsRoute(req('/tin-tuc/test-bai-viet','HEAD'),loader);assert.equal(h.status,200);assert.equal(await h.text(),'')
+ assert.equal((await handleNewsRoute(req('/tin-tuc/missing'),loader)).status,404);assert.equal((await handleNewsRoute(req('/tin-tuc','POST'),loader)).status,405);assert.equal((await handleNewsRoute(req('/tin-tuc'),async()=>{throw Error('offline')})).status,503);assert.equal((await handleNewsRoute(req('/tin-tuc'),async()=>({draft:1}))).status,503);assert.equal(await handleNewsRoute(req('/admin'),loader),null);assert.equal((await handleNewsRoute(req('/tin-tuc/feed.xml'),loader)).headers.get('content-type'),'application/rss+xml; charset=utf-8')
+})
