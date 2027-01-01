@@ -41,6 +41,7 @@ const verifiedOtaListings=Object.freeze({
  11:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/all/thai-thien-vn.html'],['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html'],['Trip.com','https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/']] // owner confirmed all three; Agoda 92523856
 })
 function bookingChannels(b){
+ if(isRenovating(b[0]))return '<section class="bookingChannels propertyRenovating" data-hotel="'+b[0]+'">'+branchStatusBadge(b[0])+'<p class="bookingStatus">'+renovationNote()+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a></section>'
  const listings=verifiedOtaListings[b[0]]||[]
  const closed=t('Chưa mở bán trực tuyến','Online reservations are closed.','暂未开放在线预订')
  let html='<section class="bookingChannels" data-hotel="'+b[0]+'"><div class="bookingDirect"><button type="button" class="cta pmsClosed" disabled>'+t('Đặt trực tiếp (IVS PMS)','Book direct (IVS PMS)','直接预订（IVS PMS）')+'</button><p class="bookingStatus">'+closed+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a></div><div class="partner otaListings">'
@@ -55,13 +56,14 @@ function finderLinks(b){
  outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst')+
  (shared?'<p>'+t('Hotel 6 và 8 chung ghim. Hãy xác nhận số căn với lễ tân trước khi đặt xe.','Hotels 6 and 8 share a pin. Confirm the unit before booking a ride.','6 号与 8 号酒店共用定位点，叫车前请向前台确认楼号。')+'</p>':'')+
  '<button type="button" data-copy-place aria-live="polite">'+t('Sao chép địa chỉ','Copy address','复制地址')+'</button>'+
- '<h3>'+t('Đặt phòng','Book a stay','预订客房')+'</h3>'+bookingChannels(b)+'</section>'
+ '<h3>'+(isRenovating(id)?t('Thông tin & liên hệ','Information & contact','信息和联系'):t('Đặt phòng','Book a stay','预订客房'))+'</h3>'+bookingChannels(b)+'</section>'
 }
 let lastLocation
 function finderPicker(b=(!page&&$('#place').options.length?branch():lastLocation||branches[0])){
- return '<label class="choosePlace">'+t('Chi nhánh','Location','分店')+'<select data-location>'+branches.map(item=>'<option value="'+item[0]+'" '+(item===b?'selected':'')+'>'+nameOf(item)+' · '+item[2]+'</option>').join('')+'</select></label>'+finderLinks(b)
+ return '<label class="choosePlace">'+t('Chi nhánh','Location','分店')+'<select data-location>'+branches.map(item=>'<option value="'+item[0]+'" '+(item===b?'selected':'')+'>'+nameOf(item)+' · '+item[2]+(isRenovating(item[0])?' · '+renovationLabel():'')+'</option>').join('')+'</select></label>'+finderLinks(b)
 }
 function openFinder(b){
+ dialog.removeAttribute('aria-labelledby')
  lastLocation=b
  if(!page)selectHotel(b[0])
  openBox(finderPicker(b),'locationBox')

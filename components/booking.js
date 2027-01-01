@@ -4,6 +4,7 @@ const bookingSites={}
 async function showDirectBooking(target,id,stay){
  const site=bookingSites[id]
  const property=branches.find(b=>b[0]===id)
+ if(!property||isRenovating(id))return
  const profile=detailButton(t('Xem thông tin chi nhánh','View property details','查看分店详情'),()=>showRoomDetail(property,stay,null,null,profile))
  target.append(profile)
  if(id===3&&stay.rooms===1&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('pilot')==='hotel3'){
@@ -99,6 +100,7 @@ async function showDirectBooking(target,id,stay){
  }
 }
 function addBookingLink(target,stay,lang){
+ if(isRenovating(stay.hotel))return
  const preview=location.hostname==='127.0.0.1'&&document.querySelector('#lab')
  const url=preview?new URL('/sala-web.html',location.href):new URL('https://zalo.salalananh.com/')
  url.hash='stay?'+new URLSearchParams({...stay,lang})

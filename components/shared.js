@@ -27,6 +27,13 @@ const branches=[
  [8,1,'B1–B3, C36–C38 · Thăng Long Home, ĐT25B','AcBk1G74hmM9svwv8'],
  [11,1,'366 Nguyễn Văn Ký, Phước An','dfS9EYP55h6U8D2W8']
 ]
+// Owner-confirmed temporary renovation status. Reopening: update this shared list, the static homepage/franchise copy and the status QA together.
+const renovatingBranchIds=Object.freeze([1,5,6,8,11,18])
+const isRenovating=id=>renovatingBranchIds.includes(Number(id))
+const renovationLabel=()=>t('Sửa chữa nâng cấp','Under renovation','维修升级中')
+const renovationNote=()=>t('Cơ sở đang sửa chữa nâng cấp. Tạm ngưng nhận yêu cầu đặt phòng qua website; vui lòng liên hệ lễ tân để được hỗ trợ.','This property is under renovation. Website booking enquiries are temporarily paused; please contact reception for assistance.','该分店正在维修升级，网站暂缓接受该分店的预订咨询，请联系前台获取协助。')
+const branchStatusBadge=id=>isRenovating(id)?'<span class="branchStatus">'+renovationLabel()+'</span>':''
+const branchStatusClass=id=>isRenovating(id)?' propertyRenovating':''
 const nameOf=b=>'Hotel '+b[0]+' · '+regions[b[1]]
 const outgoing=(url,text,cls='')=>'<a class="'+cls+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+'</a>'
 const sections=['sala-coffee','khach-san','massage','lan-anh-club-pickleball','mua-sam','corporate-stays']
@@ -44,7 +51,7 @@ function pageUrl(key,hotelId){
  return (key==='index'?'/':'/'+key)+(query.size?'?'+query:'')
 }
 const homeLink=id=>(page?pageUrl('index'):'')+'#'+id
-const bookingLink=id=>page?pageUrl('index',id)+'#book':'#book'
+const bookingLink=id=>isRenovating(id)?null:(page?pageUrl('index',id)+'#book':'#book')
 const resorts={
  year:2027,
  projects:[{id:'long-an',name:'Long An Resort'},{id:'phu-my',name:'Phú Mỹ Resort'}],
@@ -57,7 +64,9 @@ const sectionLinks=()=>sections.map((key,i)=>'<a href="'+pageUrl(key)+'">'+servi
 const columns=foot=>regions.map((region,k)=>'<div><h3>'+region+'</h3>'+branches.filter(b=>b[1]===k).map(b=>{
  const [id,,address,short]=b
  const map=branchMap(b)
- return '<div class="branchRow"><a href="'+bookingLink(id)+'" data-hotel="'+id+'"><strong>Hotel '+id+'</strong><span>'+address+'</span></a>'+outgoing(map,'<span aria-label="Google Maps · Hotel '+id+'">'+icon(0)+'</span>'+(foot?'':' Maps'),'pin')+findButton(b)+'</div>'
+ const identity='<strong>Hotel '+id+'</strong><span>'+address+'</span>'+branchStatusBadge(id)
+ const title=isRenovating(id)?'<div class="branchIdentity">'+identity+'</div>':'<a class="branchIdentity" href="'+bookingLink(id)+'" data-hotel="'+id+'">'+identity+'</a>'
+ return '<div class="branchRow'+branchStatusClass(id)+'" data-property-id="'+id+'">'+title+outgoing(map,'<span aria-label="Google Maps · Hotel '+id+'">'+icon(0)+'</span>'+(foot?'':' Maps'),'pin')+findButton(b)+'</div>'
  }).join('')+'</div>').join('')
 
 function renderSite(){

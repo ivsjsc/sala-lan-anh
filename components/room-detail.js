@@ -53,6 +53,7 @@ function roomGallery(photos,property){
  return area
 }
 function showRoomDetail(b,stay,offer,select,trigger){
+ if(isRenovating(b[0])){openFinder(b);return}
  const el=roomElement
  const saved=document.createDocumentFragment()
  const scroll=dialog.scrollTop

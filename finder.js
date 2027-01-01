@@ -13,13 +13,14 @@ function showProperties(){
   const rooms=roomListings.filter(r=>r.site===id)
   const labels=rooms.map(({slug})=>t(products[slug].name,...productNames[slug]))
   const image=rooms.length?'media/'+rooms[0].slug+'.jpg':null
-  return `<article>
+  const busy=isRenovating(id)
+  return `<article class="${busy?'propertyRenovating':''}" data-property-id="${id}">
    ${image?`<img width="555" height="300" loading="lazy" src="${image}" alt="${labels[0]}">`:''}
-   <div><h3>${nameOf(b)}</h3><p>${address}, ${regions[b[1]]}, Đồng Nai</p>
-   <small>${labels.join(' · ')||t('Liên hệ xác nhận hạng phòng và ảnh.','Contact reception for room types and photos.','请联系前台确认房型及照片。')}</small>
+   <div><h3>${nameOf(b)}</h3>${branchStatusBadge(id)}<p>${address}, ${regions[b[1]]}, Đồng Nai</p>
+   <small>${busy?renovationNote():labels.join(' · ')||t('Liên hệ xác nhận hạng phòng và ảnh.','Contact reception for room types and photos.','请联系前台确认房型及照片。')}</small>
    ${[6,8].includes(id)?'<small>'+t('Hotel 6 và 8 chung ghim. Hãy xác nhận số căn.','Hotels 6 and 8 share a pin. Confirm the unit number.','6 号和 8 号酒店共用定位点，请确认楼号。')+'</small>':''}
    <div class="routes">${map?outgoing(branchMap(b),icon(0)+' Google Maps ↗'):t('Hỏi đường tại lễ tân','Ask reception for directions','请向前台咨询路线')}
-   <a href="${bookingLink(id)}">${t('Hỏi phòng','Check rooms','咨询客房')} →</a>${findButton(b)}</div></div>
+   ${busy?'':`<a href="${bookingLink(id)}">${t('Hỏi phòng','Check rooms','咨询客房')} →</a>`}${findButton(b)}</div></div>
   </article>`
  }).join('')||'<p>'+t('Chưa có cơ sở phù hợp. Hãy chọn khu vực khác.','No matches. Choose another area.','暂无匹配分店，请选择其他区域。')+'</p>'
 }
