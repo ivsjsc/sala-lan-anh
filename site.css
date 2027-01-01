@@ -217,3 +217,40 @@ footer .social a{--badge:#112c36}
 
 /* One property-scoped booking channel group, with direct sales safely disabled. */
 .bookingChannels{display:grid;gap:12px;padding:14px;border:1px solid #d9cbb7;border-radius:12px;margin:12px 0;min-width:0}.bookingChannels .bookingDirect{display:grid;gap:8px;min-width:0}.bookingChannels .cta{margin:0;min-height:46px;text-align:center;text-transform:none;white-space:normal;overflow-wrap:anywhere}.bookingChannels .pmsClosed{background:#e8e5de;color:#59554c;cursor:not-allowed;border:1px solid #c5beb1}.bookingChannels .bookingStatus{margin:0;font-size:14px;color:#805729;text-align:center}.bookingChannels .partner{display:flex;flex-wrap:wrap;gap:8px}.bookingChannels .otaListings:empty{display:none}.bookingChannels .otaLink{padding:10px 12px;border:1px solid #c2b299;border-radius:8px;color:#102f45;font-weight:600}.bookingChannels .notice{margin:0;line-height:1.5}
+/* Quiet, responsive footer and non-blocking interaction feedback. */
+#contact{padding:clamp(38px,6vw,84px) 0 105px;text-align:left;background:#102f45}
+.footerInner{width:min(90%,1180px);margin:auto}
+.footerMain{display:grid;grid-template-columns:minmax(245px,.85fr) minmax(0,1.15fr);gap:clamp(28px,6vw,90px);padding-bottom:32px;border-bottom:1px solid #ffffff30}
+.footerBrand .brand{justify-content:flex-start;max-width:fit-content;text-align:left}
+.footerBrand .brand span{color:white}
+.footerBrand .tel{font-size:clamp(25px,3.3vw,34px);margin:5px 0 12px;color:#f1d398;font-weight:500}
+.footerEyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ccdae5;margin:22px 0 0}
+.footerMain h3,.footgrid h3{font:500 19px/1.4 var(--ui);color:#f1d398;margin:0 0 14px}
+.footerBrand h3{margin-top:20px;font-size:14px}
+.footerBrand .hotelEmails{display:grid;gap:6px;overflow-wrap:anywhere;color:#e3e9ed}
+.footerBrand .social{margin:9px 0 0}
+.footerDiscover .footAreas{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;justify-content:start;border:0;padding:0;margin:0;width:100%;color:#e3e9ed;text-align:left}
+.footerDiscover a{display:block;padding:9px 0;border-bottom:1px solid #ffffff19;overflow-wrap:anywhere}
+.footerRegionHead{margin:30px 0 16px}
+.footerRegionHead h2{font:500 clamp(24px,3vw,34px)/1.25 var(--display);margin:0;color:white}
+.footerRegionHead p{font-size:14px;color:#ccdae5;margin:6px 0}
+#contact .footgrid{width:100%;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,65px)}
+#contact .footgrid>div:first-child{grid-column:auto}
+#contact .branchRow a:first-child{min-width:0;overflow-wrap:anywhere}
+#contact .branchRow .pin,#contact .branchRow .findBranch{min-height:42px;flex-shrink:0}
+#contact .footnote{width:100%;margin-top:30px;line-height:1.55}
+.footerPrivacy{font-size:14px;max-width:74ch}.footerPrivacy summary{cursor:pointer;color:#eac88d}.footerPrivacy p{padding-inline-start:12px;border-inline-start:1px solid #eac88d}
+.footerBottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:15px;border-top:1px solid #ffffff26}
+.footerBottom a{margin:0}
+.filmGate{aspect-ratio:16/9;min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:clamp(18px,5vw,40px);background:#102f45;color:#fdfbf7}
+.filmGate[hidden]{display:none}
+.filmGate p{max-width:55ch;margin:0;font-size:14px;color:#dce5ea}
+.filmGate .cta{padding:12px 20px}.filmStop{display:block;margin:10px 0;text-align:left}
+.photo img{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
+button,a,summary{ -webkit-tap-highlight-color: #d8b37435}
+:is(a,button,summary):focus-visible{outline:2px solid #d5b37b;outline-offset:4px}
+@media(hover:hover) and (pointer:fine){#contact a:hover{color:#f1d398}.footerDiscover a:hover{transform:translateX(3px)}.gallery button:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:no-preference){.footerDiscover a,.gallery button,.cta,.findBranch,.quickActions button{transition:transform 180ms ease,color 180ms ease,background-color 180ms ease}.cta:active,.findBranch:active,.quickActions button:active{transform:scale(.98)}}
+@media(max-width:760px){.footerMain{grid-template-columns:1fr;gap:26px}.footerDiscover .footAreas{gap:0 16px}#contact .footgrid{grid-template-columns:1fr}.footerRegionHead{margin-top:24px}.footerBottom{padding-bottom:12px}}
+@media(max-width:390px){.footerDiscover .footAreas{grid-template-columns:1fr}#contact .branchRow{gap:4px}}
+@media(prefers-reduced-motion:reduce){.footerDiscover a:hover,.gallery button:hover,.cta:active,.findBranch:active,.quickActions button:active{transform:none}}
