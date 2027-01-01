@@ -120,7 +120,7 @@ function showRoomDetail(b,stay,offer,select,trigger){
   return a
  }
  if(b[0]===3){
-  locationGroup.append(el('p',t('Booking ghi 158 Trần Văn Ơn, khác danh mục SaLa. Vui lòng xác nhận điểm đến với lễ tân trước khi đi.','Booking lists 158 Trần Văn Ơn, a different address. Confirm with reception before travelling.','Booking 地址为 158 Trần Văn Ơn，与目录不一致，请先联系前台。'),'stay-alert'),
+  locationGroup.append(el('p',t('SaLa xác nhận địa chỉ Hotel 3 là Nguyễn Hữu Cảnh, Long Thành. Địa chỉ trên Booking.com đang chờ cập nhật; không dùng vị trí đó để chỉ đường. Ghim và lối vào chưa xác minh, vui lòng hỏi lễ tân trước khi đến.','SaLa confirms Hotel 3 is on Nguyễn Hữu Cảnh, Long Thành. The Booking.com address is pending correction; do not use it for directions. The map pin and entrance are unverified, so ask reception before travelling.','SaLa 已确认3号店地址为 Nguyễn Hữu Cảnh, Long Thành。Booking.com 地址正在等待更正，请勿用该位置导航。定位点及入口尚未核实，出发前请向前台确认。'),'stay-alert'),
    link('Booking.com · Hotel 03 ↗','https://www.booking.com/hotel/vn/sala-lan-anh-03-long-thanh.vi.html'))
  }
  const links=el('div','','stay-split')

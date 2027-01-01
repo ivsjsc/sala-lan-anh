@@ -127,7 +127,7 @@ function mapPhoto(b){
 }
 function branchHint(b){
  const id=b[0]
- if(id===3)return t('Tìm theo tên trên Maps. Hãy xác nhận địa chỉ với lễ tân.','Map search by name. Confirm the address with reception.','按名称搜索地图，请向前台确认地址。')
+ if(id===3)return t('Địa chỉ: Nguyễn Hữu Cảnh, Long Thành. Ghim và lối vào chưa xác minh; hãy hỏi lễ tân.','Address: Nguyễn Hữu Cảnh, Long Thành. Map pin and entrance are unverified; ask reception.','地址：Nguyễn Hữu Cảnh, Long Thành。定位点及入口尚未核实，请向前台确认。')
  if(id===6||id===8)return t('Hotel 6 và 8 chung ghim. Xác nhận số căn trước khi đến.','Shared pin for Hotels 6 and 8. Confirm the unit first.','6 与 8 号店共用定位点，请确认楼号。')
  const listings=roomListings.filter(r=>r.site===id)
  if(listings.length)return t('Trong danh mục · ','Listed rooms · ','目录房型 · ')+listings.map(r=>products[r.slug].name.split(' (')[0].replace(' STC 10','')).join(' · ')

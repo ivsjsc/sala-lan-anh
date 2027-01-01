@@ -18,7 +18,7 @@ function franchiseProfile(){
  <h2>${t('Hồ sơ năng lực và hợp tác','Brand and partnership profile','品牌实力与合作方案')}</h2>
  <p>${t('Sala Lan Anh tìm khách doanh nghiệp, đào tạo lễ tân và chuyển giao quy trình. Chủ khách sạn trực tiếp điều hành, quyết định giá bán và thu tiền.','Sala Lan Anh develops corporate accounts, trains front desk staff and shares operating procedures. Owners manage the hotel, set rates and collect payments.','品牌方拓展企业客户、培训前台并移交运营流程。业主直接经营、自主定价及收款。')}</p>
  ${entries.map(([label,...body])=>`<details name="brand-profile"><summary>${label}</summary>${body.map(line=>'<p>'+line+'</p>').join('')}</details>`).join('')}
- <div class="routes"><a class="cta" href="tel:+84898682868">${t('Hẹn khảo sát','Arrange a visit','预约考察')} · 0898 682 868</a><a href="mailto:salalananhhotel@gmail.com">salalananhhotel@gmail.com</a></div>
+ <div class="routes"><a class="cta" href="tel:+84898682868">${t('Hẹn khảo sát','Arrange a visit','预约考察')} · 0898 682 868</a>${hotelEmails()}</div>
  </section>`
 }
 

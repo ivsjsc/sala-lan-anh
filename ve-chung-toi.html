@@ -48,7 +48,7 @@ function render(){
    ${outgoing('ho-so-nhuong-quyen.html',t('Xem hồ sơ nhượng quyền','View franchise brochure','查看加盟资料')+' ↗')}
    <a download href="ho-so-nhuong-quyen.pdf">${t("Tải PDF","Download PDF","下载 PDF")} ↓</a>
    <a download="Sala-Lan-Anh-Ho-so-nhuong-quyen.html" href="ho-so-nhuong-quyen.html">${t('Tải hồ sơ','Download brochure','下载资料')} (HTML) ↓</a>
-   ${$('#contact a[href^="mailto:"]').outerHTML}
+   ${hotelEmails()}
   </div>
  </section>`
 }
