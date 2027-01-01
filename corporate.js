@@ -54,7 +54,7 @@ function render(){
   <img width="800" height="533" src="room0.jpg" fetchpriority="high" alt="${t('Phòng nghỉ tại Long Thành','Guest room in Long Thành','隆城客房')}">
   <div><span class="kicker">Long Thành · Nhơn Trạch</span>
   <h1>${corporateTitle()}</h1>
-  <p>${t('Giải pháp lưu trú dành cho chuyên gia và doanh nghiệp tại Đồng Nai.','Accommodation for visiting experts and business teams in Đồng Nai.','为同奈省的专家及企业团队提供住宿方案。')}</p>
+  <p>${t('Lưu trú cho chuyên gia, đoàn công tác và khách dài hạn tại khu vực các khu công nghiệp Long Thành – Nhơn Trạch, Đồng Nai.','Accommodation for visiting experts, business teams and long stays in Dong Nai’s Long Thanh and Nhon Trach industrial park areas.','为同奈省隆城、仁泽工业园区的专家、企业团队及长住宾客提供住宿咨询。')}</p>
   <a class="cta" href="#quote">${quote} ↗</a><div class="hubLinks"><a href="#solutions">${t('Chọn nhóm lưu trú','Explore solutions','选择住宿方案')} ↓</a><a href="#finder">${find} ↓</a></div></div>
  </section>
  <section class="band" id="solutions"><div class="block">
