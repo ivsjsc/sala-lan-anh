@@ -121,17 +121,21 @@ const branchMap=b=>b[3].startsWith('https:')?b[3]:b[3]?'https://maps.app.goo.gl/
 const findTitle=b=>t('Tìm ','Find ','查找 ')+nameOf(b)+t(' trên…',' on…','…')
 const findButton=b=>'<button type="button" class="findBranch" data-find="'+b[0]+'" aria-haspopup="dialog" aria-label="'+findTitle(b)+'">'+t('Tìm trên…','Find on…','查找…')+'</button>'
 
+// Owner-supplied design mockups, not photographs of operating resorts.
+function resortMockupVisual(id){
+ if(!['long-an','phu-my'].includes(id))return ''
+ return `<div class="resortMockupVisual" aria-hidden="true"><img src="media/resort-${id}-mockup.webp" alt="" width="1344" height="1792" loading="lazy" decoding="async"></div>`
+}
+const resortMockupLabel=()=>t('Hình minh họa dự án','Project illustration','项目示意图')
 function upcomingResorts(){
  return `<section class="resortShowcase" id="resorts" aria-labelledby="resortTitle">
   <div class="kicker">Sala Lan Anh · ${resorts.year}</div>
   <h2 id="resortTitle">${resorts.goal()}</h2>
-  <div class="resortList">${resorts.projects.map(({name,id},i)=>`<article><a href="${pageUrl('resort')}#${id}">
-   <svg aria-hidden="true" viewBox="0 0 360 108" preserveAspectRatio="xMidYMax slice">
-    <circle cx="${i?235:112}" cy="45" r="25" fill="currentColor" stroke="none"/>
-    <path d="M0 78Q45 41 102 66T227 64T360 58M0 60Q66 43 135 74T270 74T360 68M0 84H360M65 92H155M200 92H294M128 100H216"/>
-   </svg>
-   <h3 lang="vi">${name}</h3><span>${resorts.opening()} →</span></a>
-  </article>`).join('')}</div>
+  <div class="resortList">${resorts.projects.map(({name,id})=>`<article><a class="resortMockupCard" href="${pageUrl('resort')}#${id}">
+   ${resortMockupVisual(id)}
+   <small class="resortMockupLabel">${resortMockupLabel()}</small>
+   <div class="resortMockupCopy"><h3 lang="vi">${name}</h3><span>${resorts.opening()} →</span></div>
+  </a></article>`).join('')}</div>
   <a class="resortMore" href="${pageUrl('resort')}">${t('Khám phá hai dự án','Explore both projects','探索两个项目')} →</a>
  </section>`
 }
