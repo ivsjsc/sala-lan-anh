@@ -176,7 +176,8 @@ function selectHotel(id){
 }
 // A catalogue photograph is not proof of a room type or a property's exact entrance.
 function branchVisual(b){
- const id=b[0], own=branchPhotos(id)[0]
+ const id=b[0], cover=reviewedBranchCover(id), own=branchPhotos(id)[0]
+ if(cover)return [cover.src,cover.caption]
  if(id===10||id===16)return [id===10?'sala2.jpg':'sala3.jpg','Hotel '+id]
  if(own)return [own.src,t('Ảnh danh mục','Catalogue photo','目录图片')+' · Hotel '+id]
  const shared=roomListings.find(r=>r.site===id)

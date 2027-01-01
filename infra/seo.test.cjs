@@ -27,3 +27,45 @@ test('franchise aspiration, official classification reference, airport project, 
  const franchise=read('public-site/nhuong-quyen.html'),franchiseJs=read('public-site/franchise.js'),airport=read('public-site/long-thanh-airport.html');assert(franchise.includes('hướng tới 4 sao')&&franchise.includes('không phải chứng nhận hạng sao'));assert(franchiseJs.includes('không phải công nhận hạng sao')&&franchiseJs.includes('tieuchuan.vsqi.gov.vn')&&!franchiseJs.includes('kientructrangkim.com'));assert(airport.includes('không cam kết sân bay đã khai thác thương mại'));const footer=read('public-site/components/footer.js');assert(footer.includes('<a href="https://ivstech.store/" target="_blank" rel="nofollow noopener noreferrer">IVS</a>'));assert(!footer.includes('IVS JSC'));assert(read('public-site/components/shared.js').includes('renderPageIntent()'));
 });
 test('exact temporary renovation statuses in homepage fallback and shared guarded booking',()=>{const shared=read('public-site/components/shared.js'),home=read('public-site/index.html'),app=read('public-site/app.js'),booking=read('public-site/components/booking.js'),contact=read('public-site/components/contact.js'),finder=read('public-site/finder.js'),catalogue=read('public-site/components/products.js');assert(shared.includes('Object.freeze([1,5,6,8,11,18])'));assert(home.includes('<strong>Sửa chữa nâng cấp:</strong> Hotel 1, 5, 6, 8, 11, 18'));assert(shared.includes('bookingLink=id=>isRenovating(id)?null'));assert(app.includes('if(isRenovating(branch()[0])){openFinder(branch());return}'));assert(booking.includes('if(!property||isRenovating(id))return'));assert(contact.includes('if(isRenovating(b[0]))return'));assert(finder.includes('const busy=isRenovating(id)'));assert(catalogue.includes('branchInfo&&!busy'));assert(read('public-site/components/room-detail.js').includes('if(isRenovating(b[0])){openFinder(b);return}'));});
+
+// The approved gallery contains only the 18 exact sanitized assets, never raw source links.
+const galleryHashes={
+ "media/catalog-hotel-03-room-overview.webp": "53dae8c4de622ad9eb992f6ce56e49f914589fee136795e709828c166fae2d75",
+ "media/catalog-hotel-03-room-blue.webp": "878639e863f4006ae2062f0442b2b52c3517d1ac9e6a6004f5621308ced283f4",
+ "media/catalog-hotel-03-room-two-beds.webp": "26e53528988b5f6c812a944e4cf8afecc530a899372966a743ef90d7e326574c",
+ "media/catalog-hotel-03-room-desk.webp": "5188dcbc63b4d13680b47300336b79f2b9287e22b650ab7045fc15203ab2f6d4",
+ "media/catalog-hotel-03-bathroom.webp": "d7eef4bd7faf169c4c017134179fe9ebddf40530815610e950752cab11a6e93b",
+ "media/catalog-hotel-10-exterior.webp": "55d4298235d80b2722e2ba87ffe3927003807c330ebadbe0181ffb95e432ed29",
+ "media/catalog-hotel-10-entrance.webp": "42c781df25c4ef7e4963aa5ed977650dd6325222b3133fc10fdbe00887cf0748",
+ "media/catalog-hotel-10-room-two-beds.webp": "eaaa3b739aae509f8a3226d8b2ee4cb158b9366cc3e9cb8a26bca82f3f859cd0",
+ "media/catalog-hotel-10-room-overview.webp": "ecff6d13476877a63cbc15f342aabfa872fca0a5b49d4b7797b8f8e6d7f8d5c6",
+ "media/catalog-hotel-10-bathroom.webp": "79b541e7bc08b3f6463f166834709b8702c6df5af7ed4ea2a0e219656014cace",
+ "media/catalog-hotel-10-common-seating.webp": "4b1a3174a6c1da4fe5da19e469a644dfe66b624364470b5aca2cce1e84209235",
+ "media/catalog-hotel-12-exterior.webp": "b18b04484def57da083e1e65364066067b1229b9fc0dfb07edb846d11b6b870a",
+ "media/catalog-hotel-12-signage.webp": "09ddc6203abf1827c6f8ceaa0d6fa5c7058569404871db275e7ed6beb5235997",
+ "media/catalog-hotel-12-reception.webp": "a08b8c3f22f360d48ddfadd82f766b00d8fdc2f089530e4486e0f678602fb471",
+ "media/catalog-hotel-12-common-lounge.webp": "ac781fc868a8a7ebb1b56ae27aab98c5d4d3d7d478173eb6e790510e74df2ab3",
+ "media/catalog-hotel-12-room-overview.webp": "91384b82ff13e391a4707124f5a9051276e93aff70ab3f4547c38662b6e30d66",
+ "media/catalog-hotel-12-bathroom-bathtub.webp": "c695990f546f764e6da281caf039cb1058bb18b34da7297866a343baf8be7480",
+ "media/catalog-hotel-12-bathroom-shower.webp": "ce711e18d44cd849aba1456b26c7238a4bca31211bc469992a2ed376a80e1b35"
+};
+test('approved branch photos: exact hashes, restricted scope, multilingual captions and public build',()=>{
+ const vm=require('node:vm'),crypto=require('node:crypto'),ctx=vm.createContext({t:(...s)=>s[0],roomListings:[],products:{}}),code=read('public-site/components/room-detail.js');
+ vm.runInContext(code+';globalThis.gallery=reviewedBranchGallery',ctx);
+ assert.deepEqual(Object.keys(ctx.gallery),['3','10','12']);
+ assert.deepEqual(Object.values(ctx.gallery).map(p=>p.length),[5,6,7]);
+ const paths=Object.values(ctx.gallery).flat().map(p=>p.src).sort();
+ assert.deepEqual(paths,Object.keys(galleryHashes).sort());
+ for(const [id,photos] of Object.entries(ctx.gallery)){
+  assert.equal(photos.filter(p=>p.cover).length,1);
+  assert(photos.some(p=>p.room));
+  for(const photo of photos){assert(photo.src.startsWith('media/catalog-hotel-'+id.padStart(2,'0')+'-'));assert.equal(photo.caption.length,3);assert(photo.caption.every(c=>typeof c==='string'&&c.trim().length>0));}
+ }
+ for(const [asset,hash] of Object.entries(galleryHashes)){
+  const b=bin('public-site/'+asset);assert(b.equals(bin(asset)));
+  assert.equal(crypto.createHash('sha256').update(b).digest('hex'),hash);
+  assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
+  assert(!b.includes(Buffer.from('EXIF'))&&!b.includes(Buffer.from('XMP ')));
+ }
+ assert(!/drive.google.com|HOLD_BQL/.test(code));assert(read('public-site/app.js').includes('if(cover)return [cover.src,cover.caption]'));
+});
