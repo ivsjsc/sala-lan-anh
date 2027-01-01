@@ -42,16 +42,96 @@ const verifiedOtaListings=Object.freeze({
  11:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/all/thai-thien-vn.html'],['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html'],['Trip.com','https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/']], // owner confirmed all three; Agoda 92523856
  16:[['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-16-stc-long-thanh.vi.html']] // owner supplied exact property link; no live inventory connection
 })
+// The reviewed, published projection is authoritative only when complete and valid.
+ // Keep the inherited owner-approved listing map as the explicit initial-version fallback only.
+let reviewedOtaListings=null,otaLookupPending=false,otaInitialVersion=false
+function otaListingIdentity(platform,url){
+ if(typeof url!=='string'||url.length>512||!/^https:\/\/[a-z.]+\/[a-z0-9./-]+$/.test(url))return null
+ let parsed;try{parsed=new URL(url)}catch{return null}
+ if(parsed.href!==url||parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port||parsed.search||parsed.hash)return null
+ const path=parsed.pathname
+ let m
+ if(platform==='Agoda'&&parsed.host==='www.agoda.com'){
+  m=path.match(/^\/(?:(?:[a-z]{2}(?:-[a-z]{2})?)\/)?([a-z0-9]+(?:-[a-z0-9]+)*)\/hotel\/(?:all\/)?([a-z0-9]+(?:-[a-z0-9]+)*)\.html$/)
+  return m?'Agoda:'+m[1]+':'+m[2]:null
+ }
+ if(platform==='Booking.com'&&parsed.host==='www.booking.com'){
+  m=path.match(/^\/hotel\/([a-z]{2})\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.[a-z]{2}(?:-[a-z]{2})?)?\.html$/)
+  return m?'Booking.com:'+m[1]+':'+m[2]:null
+ }
+ if(platform==='Trip.com'&&['vn.trip.com','www.trip.com'].includes(parsed.host)){
+  m=path.match(/^\/hotels\/[a-z0-9]+(?:-[a-z0-9]+)*-hotel-detail-([1-9][0-9]*)\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/)
+  return m?'Trip.com:'+m[1]:null
+ }
+ return null
+}
+function validatePublishedOta(raw){
+ const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
+ if(!exact(raw,['schemaVersion','version','publishedAt','properties'])||raw.schemaVersion!==1||!Number.isSafeInteger(raw.version)||raw.version<1||
+ typeof raw.publishedAt!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(raw.publishedAt)||!Number.isFinite(Date.parse(raw.publishedAt))||
+ !Array.isArray(raw.properties)||raw.properties.length!==branches.length)return null
+ const allowed=new Set(branches.map(b=>String(b[0]))),out=new Map(),seen=new Set(),known=new Map()
+ for(const [id,links] of Object.entries(verifiedOtaListings))for(const [name,url] of links)known.set(otaListingIdentity(name,url),id)
+ for(const p of raw.properties){
+  if(!exact(p,['id','operationStatus','channels'])||typeof p.id!=='string'||!allowed.has(p.id)||out.has(p.id)||
+   !['unspecified','renovation'].includes(p.operationStatus)||((p.operationStatus==='renovation')!==isRenovating(p.id))||
+   !Array.isArray(p.channels)||p.channels.length>3||(isRenovating(p.id)&&p.channels.length))return null
+  const links=[],platforms=new Set()
+  for(const c of p.channels){
+   if(!exact(c,['platform','url','verified'])||c.verified!==true||platforms.has(c.platform))return null
+   const identity=otaListingIdentity(c.platform,c.url)
+   if(!identity||seen.has(identity)||(known.has(identity)&&known.get(identity)!==p.id)||identity==='Booking.com:vn:sala-lan-anh-03-long-thanh'||(p.id==='3'&&c.platform==='Booking.com'))return null
+   seen.add(identity);platforms.add(c.platform);links.push([c.platform,c.url])
+  }
+  out.set(p.id,links)
+ }
+ return out
+}
+function isInitialOtaSnapshot(raw){
+ return raw!==null&&typeof raw==='object'&&!Array.isArray(raw)&&Object.keys(raw).length===4&&raw.schemaVersion===1&&raw.version===0&&raw.publishedAt===null&&Array.isArray(raw.properties)&&raw.properties.length===0
+}
+function otaListingsFor(id){
+ if(isRenovating(id)||otaLookupPending)return []
+ return reviewedOtaListings===null?(otaInitialVersion?(verifiedOtaListings[id]||[]):[]):(reviewedOtaListings.get(String(id))||[])
+}
+function otaListingMarkup(id){
+ const listings=otaListingsFor(id)
+ let html='<div class="partner otaListings">'+listings.map(([name,url])=>outgoing(url,name+' ↗','otaLink')).join('')+'</div>'
+ html+='<p class="notice otaListingNotice" role="status">'+(otaLookupPending?t('Đang tải các kênh OTA đã xác nhận…','Loading reviewed OTA channels…','正在加载已确认的外部预订渠道…'):!otaInitialVersion&&reviewedOtaListings===null?t('Chưa thể tải kênh OTA. Vui lòng gọi lễ tân.','OTA channels are temporarily unavailable. Please call reception.','暂时无法加载外部预订渠道，请致电前台。'):listings.length?t('Liên kết đến listing bên ngoài đã đối chiếu với chi nhánh. Hãy kiểm tra địa chỉ, ngày, phòng và số khách trên OTA; giá và tồn phòng chưa đồng bộ với IVS PMS.','External listings matched to this property. Verify address, dates, rooms and guests on the OTA; rates and availability are not synchronized with IVS PMS.','外部平台房源已与该分店核对。请在平台确认地址、日期、房间数及人数；价格及房态尚未与 IVS PMS 同步。'):t('Chưa có listing OTA được xác nhận cho chi nhánh này. Vui lòng gọi lễ tân.','No OTA listing is confirmed for this property. Please call reception.','该分店暂无已确认的外部平台房源，请致电前台。'))+'</p>'
+ return html
+}
+async function loadPublishedOta(){
+ otaLookupPending=true;otaInitialVersion=false;reviewedOtaListings=null
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1200)
+ try{
+  const r=await fetch('/api/public/ota',{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal})
+  if(!r.ok||!/^application\/json(?:;|$)/i.test(r.headers.get('content-type')??''))return false
+  const reader=r.body?.getReader();if(!reader)return false
+  const chunks=[];let length=0
+  while(true){const {value,done}=await reader.read();if(done)break;length+=value.length;if(length>50000){controller.abort();return false}chunks.push(value)}
+  const joined=new Uint8Array(length);let off=0;for(const chunk of chunks){joined.set(chunk,off);off+=chunk.length}
+  const raw=JSON.parse(new TextDecoder().decode(joined))
+  if(isInitialOtaSnapshot(raw)){otaInitialVersion=true;return true}
+  const result=validatePublishedOta(raw)
+  if(!result)return false
+  reviewedOtaListings=result;return true
+ }catch{return false}finally{
+  clearTimeout(timer);otaLookupPending=false
+  // Preserve user's dialog, date/guest state, focus and scroll; replace only OTA list/status.
+  document.querySelectorAll('.bookingChannels:not(.propertyRenovating)').forEach(group=>{
+   const list=group.querySelector('.otaListings'),notice=group.querySelector('.otaListingNotice')
+   if(!list||!notice)return
+   list.insertAdjacentHTML('beforebegin',otaListingMarkup(group.dataset.hotel));list.remove();notice.remove()
+  })
+ }
+}
 function bookingMapLink(b){
  return outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst branchMapAction')
 }
 function bookingChannels(b){
  if(isRenovating(b[0]))return '<section class="bookingChannels propertyRenovating" data-hotel="'+b[0]+'">'+branchStatusBadge(b[0])+'<p class="bookingStatus">'+renovationNote()+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</section>'
- const listings=verifiedOtaListings[b[0]]||[]
  const closed=t('Chưa mở bán trực tuyến','Online reservations are closed.','暂未开放在线预订')
- let html='<section class="bookingChannels" data-hotel="'+b[0]+'"><div class="bookingDirect"><button type="button" class="cta pmsClosed" disabled>'+t('Đặt trực tiếp (IVS PMS)','Book direct (IVS PMS)','直接预订（IVS PMS）')+'</button><p class="bookingStatus">'+closed+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</div><div class="partner otaListings">'
- html+=listings.map(([name,url])=>outgoing(url,name+' ↗','otaLink')).join('')+'</div>'
- html+=listings.length?'<p class="notice">'+t('Liên kết đến listing bên ngoài đã đối chiếu với chi nhánh. Hãy kiểm tra địa chỉ, ngày, phòng và số khách trên OTA; giá và tồn phòng chưa đồng bộ với IVS PMS.','External listings matched to this property. Verify address, dates, rooms and guests on the OTA; rates and availability are not synchronized with IVS PMS.','外部平台房源已与该分店核对。请在平台确认地址、日期、房间数及人数；价格及房态尚未与 IVS PMS 同步。')+'</p>':'<p class="notice">'+t('Chưa có listing OTA được xác nhận cho chi nhánh này. Vui lòng gọi lễ tân.','No OTA listing is confirmed for this property. Please call reception.','该分店暂无已确认的外部平台房源，请致电前台。')+'</p>'
+ let html='<section class="bookingChannels" data-hotel="'+b[0]+'"><div class="bookingDirect"><button type="button" class="cta pmsClosed" disabled>'+t('Đặt trực tiếp (IVS PMS)','Book direct (IVS PMS)','直接预订（IVS PMS）')+'</button><p class="bookingStatus">'+closed+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</div>'+otaListingMarkup(b[0])
  return html+'</section>'
 }
 function finderLinks(b){
@@ -102,3 +182,6 @@ document.addEventListener('change',e=>{
  if(!page)selectHotel(lastLocation[0])
  box.querySelector('.finder').outerHTML=finderLinks(lastLocation)
 })
+
+// Read-only same-origin projection. No booking or private Admin request.
+void loadPublishedOta()
