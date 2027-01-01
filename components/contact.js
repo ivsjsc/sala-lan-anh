@@ -40,11 +40,14 @@ const verifiedOtaListings=Object.freeze({
  10:[['Agoda','https://www.agoda.com/vi-vn/cong-ty-tnhh-tm-dv-sala-lan-anh-luxury/hotel/ho-chi-minh-city-vn.html']], // exact catalogue address, 97801945
  11:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/all/thai-thien-vn.html'],['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-dong-nai.html'],['Trip.com','https://vn.trip.com/hotels/dong-nai-hotel-detail-135524443/sala-lan-anh-hotel/']] // owner confirmed all three; Agoda 92523856
 })
+function bookingMapLink(b){
+ return outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst branchMapAction')
+}
 function bookingChannels(b){
- if(isRenovating(b[0]))return '<section class="bookingChannels propertyRenovating" data-hotel="'+b[0]+'">'+branchStatusBadge(b[0])+'<p class="bookingStatus">'+renovationNote()+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a></section>'
+ if(isRenovating(b[0]))return '<section class="bookingChannels propertyRenovating" data-hotel="'+b[0]+'">'+branchStatusBadge(b[0])+'<p class="bookingStatus">'+renovationNote()+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</section>'
  const listings=verifiedOtaListings[b[0]]||[]
  const closed=t('Chưa mở bán trực tuyến','Online reservations are closed.','暂未开放在线预订')
- let html='<section class="bookingChannels" data-hotel="'+b[0]+'"><div class="bookingDirect"><button type="button" class="cta pmsClosed" disabled>'+t('Đặt trực tiếp (IVS PMS)','Book direct (IVS PMS)','直接预订（IVS PMS）')+'</button><p class="bookingStatus">'+closed+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a></div><div class="partner otaListings">'
+ let html='<section class="bookingChannels" data-hotel="'+b[0]+'"><div class="bookingDirect"><button type="button" class="cta pmsClosed" disabled>'+t('Đặt trực tiếp (IVS PMS)','Book direct (IVS PMS)','直接预订（IVS PMS）')+'</button><p class="bookingStatus">'+closed+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</div><div class="partner otaListings">'
  html+=listings.map(([name,url])=>outgoing(url,name+' ↗','otaLink')).join('')+'</div>'
  html+=listings.length?'<p class="notice">'+t('Liên kết đến listing bên ngoài đã đối chiếu với chi nhánh. Hãy kiểm tra địa chỉ, ngày, phòng và số khách trên OTA; giá và tồn phòng chưa đồng bộ với IVS PMS.','External listings matched to this property. Verify address, dates, rooms and guests on the OTA; rates and availability are not synchronized with IVS PMS.','外部平台房源已与该分店核对。请在平台确认地址、日期、房间数及人数；价格及房态尚未与 IVS PMS 同步。')+'</p>':'<p class="notice">'+t('Chưa có listing OTA được xác nhận cho chi nhánh này. Vui lòng gọi lễ tân.','No OTA listing is confirmed for this property. Please call reception.','该分店暂无已确认的外部平台房源，请致电前台。')+'</p>'
  return html+'</section>'
@@ -53,7 +56,6 @@ function finderLinks(b){
  const id=b[0]
  const shared=[6,8].includes(id)
  return '<section class="finder">'+(typeof mapPhoto==='function'?mapPhoto(b):'')+'<strong>'+findTitle(b)+'</strong><p class="destination">'+destination(b)+'</p>'+
- outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst')+
  (shared?'<p>'+t('Hotel 6 và 8 chung ghim. Hãy xác nhận số căn với lễ tân trước khi đặt xe.','Hotels 6 and 8 share a pin. Confirm the unit before booking a ride.','6 号与 8 号酒店共用定位点，叫车前请向前台确认楼号。')+'</p>':'')+
  '<button type="button" data-copy-place aria-live="polite">'+t('Sao chép địa chỉ','Copy address','复制地址')+'</button>'+
  '<h3>'+(isRenovating(id)?t('Thông tin & liên hệ','Information & contact','信息和联系'):t('Đặt phòng','Book a stay','预订客房'))+'</h3>'+bookingChannels(b)+'</section>'
@@ -69,6 +71,12 @@ function openFinder(b){
  openBox(finderPicker(b),'locationBox')
 }
 document.addEventListener('click',async e=>{
+ const photo=e.target.closest('[data-property-detail]')
+ if(photo&&typeof openPropertyDetails==='function'){
+  const property=branches.find(b=>b[0]===Number(photo.dataset.propertyDetail))
+  if(property)openPropertyDetails(property,photo)
+  return
+ }
  const find=e.target.closest('[data-find]')
  if(find)openFinder(branches.find(b=>b[0]===Number(find.dataset.find)))
  const button=e.target.closest('[data-copy-place]')

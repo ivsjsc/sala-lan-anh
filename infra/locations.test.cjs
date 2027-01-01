@@ -22,7 +22,16 @@ assert.equal(await l(".areaPicker article").count(),1)
 await l('.areaPicker input').fill('not-a-location')
 await l('.areaPicker [data-reset]').click()
 await l(".areaPicker img").evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading="eager";return i.decode()})))
-const hrefs=await l(".areaPicker a.mapPhoto").evaluateAll(links=>links.map(a=>a.href))
+const hrefs=[]
+const cards=await l('.areaPicker button[data-property-detail]').evaluateAll(buttons=>buttons.map(b=>b.dataset.propertyDetail))
+assert.equal(cards.length,10)
+for(const id of cards){
+ await l('.areaPicker button[data-property-detail="'+id+'"]').click()
+ assert.equal(await l('dialog .room-detail').getAttribute('data-property-id'),id)
+ hrefs.push(await l('dialog .branchMapAction').getAttribute('href'))
+ await l('dialog .room-detail > button').first().click()
+}
+
 assert(hrefs.every(x=>/^https:\/\/(maps.app.goo.gl\/|www.google.com\/maps\/|g.page\/)/.test(x)))
 assert.equal(new Set(hrefs).size,9)
 await l('.areaPicker [data-region="1"]').click()

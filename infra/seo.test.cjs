@@ -26,7 +26,7 @@ for(const file of intentFiles)test('localized search intent, actual fallback and
 test('franchise aspiration, official classification reference, airport project, and scoped IVS credit',()=>{
  const franchise=read('public-site/nhuong-quyen.html'),franchiseJs=read('public-site/franchise.js'),airport=read('public-site/long-thanh-airport.html');assert(franchise.includes('hướng tới 4 sao')&&franchise.includes('không phải chứng nhận hạng sao'));assert(franchiseJs.includes('không phải công nhận hạng sao')&&franchiseJs.includes('tieuchuan.vsqi.gov.vn')&&!franchiseJs.includes('kientructrangkim.com'));assert(airport.includes('không cam kết sân bay đã khai thác thương mại'));const footer=read('public-site/components/footer.js');assert(footer.includes('<a href="https://ivstech.store/" target="_blank" rel="nofollow noopener noreferrer">IVS</a>'));assert(!footer.includes('IVS JSC'));assert(read('public-site/components/shared.js').includes('renderPageIntent()'));
 });
-test('exact temporary renovation statuses in homepage fallback and shared guarded booking',()=>{const shared=read('public-site/components/shared.js'),home=read('public-site/index.html'),app=read('public-site/app.js'),booking=read('public-site/components/booking.js'),contact=read('public-site/components/contact.js'),finder=read('public-site/finder.js'),catalogue=read('public-site/components/products.js');assert(shared.includes('Object.freeze([1,5,6,8,11,18])'));assert(home.includes('<strong>Sửa chữa nâng cấp:</strong> Hotel 1, 5, 6, 8, 11, 18'));assert(shared.includes('bookingLink=id=>isRenovating(id)?null'));assert(app.includes('if(isRenovating(branch()[0])){openFinder(branch());return}'));assert(booking.includes('if(!property||isRenovating(id))return'));assert(contact.includes('if(isRenovating(b[0]))return'));assert(finder.includes('const busy=isRenovating(id)'));assert(catalogue.includes('branchInfo&&!busy'));assert(read('public-site/components/room-detail.js').includes('if(isRenovating(b[0])){openFinder(b);return}'));});
+test('exact temporary renovation statuses in homepage fallback and shared guarded booking',()=>{const shared=read('public-site/components/shared.js'),home=read('public-site/index.html'),app=read('public-site/app.js'),booking=read('public-site/components/booking.js'),contact=read('public-site/components/contact.js'),finder=read('public-site/finder.js'),catalogue=read('public-site/components/products.js');assert(shared.includes('Object.freeze([1,5,6,8,11,18])'));assert(home.includes('<strong>Sửa chữa nâng cấp:</strong> Hotel 1, 5, 6, 8, 11, 18'));assert(shared.includes('bookingLink=id=>isRenovating(id)?null'));assert(app.includes('if(isRenovating(branch()[0])){openFinder(branch());return}'));assert(booking.includes('if(!property||isRenovating(id))return'));assert(contact.includes('if(isRenovating(b[0]))return'));assert(finder.includes('const busy=isRenovating(id)'));assert(catalogue.includes('branchInfo&&!busy'));assert(read('public-site/components/room-detail.js').includes('if(isRenovating(b[0])&&!profileOnly){openFinder(b);return}'));});
 
 // The approved gallery contains only the 18 exact sanitized assets, never raw source links.
 const galleryHashes={
@@ -68,4 +68,13 @@ test('approved branch photos: exact hashes, restricted scope, multilingual capti
   assert(!b.includes(Buffer.from('EXIF'))&&!b.includes(Buffer.from('XMP ')));
  }
  assert(!/drive.google.com|HOLD_BQL/.test(code));assert(read('public-site/app.js').includes('if(cover)return [cover.src,cover.caption]'));
+});
+
+test('property image opens safe property details; Maps is a separate booking action',()=>{
+ const app=read('public-site/app.js'),contact=read('public-site/components/contact.js'),detail=read('public-site/components/room-detail.js');
+ assert(app.includes('data-property-detail')&&app.includes('function openPropertyDetails(b,trigger)'));
+ assert(app.includes('showRoomDetail(b,{checkin:start.value,checkout:end.value,adults:guests,rooms},null,null,trigger)'));
+ assert(!app.includes("return outgoing(branchMap(b),'<img"));
+ assert(contact.includes('function bookingMapLink(b)')&&contact.includes('receptionCall')&&contact.includes('bookingMapLink(b)'));
+ assert(detail.includes('if(stay&&!busy)')&&detail.includes('if(isRenovating(b[0])&&!profileOnly)'));
 });
