@@ -54,5 +54,5 @@ test('Hotel03 verified street and area, no guessed pin and no OTA room/inventory
  const detail=read('components/room-detail.js');assert(!detail.includes('158 Trần Văn Ơn'));assert(detail.includes('Booking.com address is pending correction'));assert(detail.includes('入口尚未核实'));
  assert(app.includes('Nguyễn Hữu Cảnh, Long Thành. Ghim và lối vào chưa xác minh'));assert(app.includes('Map pin and entrance are unverified'));
  assert.match(read('components/booking.js'),/^const bookingSites=\{\}\s*$/m);
- const source=fs.readFileSync(path.join(base,'public-site','app.js'),'utf8');assert(source.includes('Online reservations are closed.'));
+ const source=fs.readFileSync(path.join(base,'public-site','app.js'),'utf8');assert(source.includes('bookingChannels(branch())')&&contact.includes('Online reservations are closed.'));
 });
