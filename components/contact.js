@@ -1,12 +1,13 @@
+function hotelEmails(cls=''){
+ const emails=['salalananhhotel@gmail.com','info@salalananh.com']
+ return '<span class="hotelEmails">'+emails.map(email=>'<a class="'+cls+'" href="mailto:'+email+'">'+email+'</a>').join('')+'</span>'
+}
 function social(){
  const zalo='<path fill="currentColor" d="M4 4h16v13H10l-6 4z"/><path stroke="var(--badge)" stroke-width="2" d="M9 8h6l-6 6h6"/>'
  const links=[
   ['https://www.facebook.com/salalananh/','Facebook','<path fill="currentColor" d="M14 22v-9h3l.5-4H14V7q0-2 2-2h2V2h-3q-5 0-5 5v2H7v4h3v9z"/>'],
-  ['https://m.me/salalananh','Messenger','<path fill="currentColor" d="M12 2a10 9.5 0 0 0-7 16v4l4-2A10 9 0 1 0 12 2"/><path fill="var(--badge)" d="m5 15 6-7 3 3 5-3-6 7-3-3z"/>'],
-  ['https://www.youtube.com/@salalananh3150','YouTube','<rect fill="currentColor" x="1" y="5" width="22" height="14" rx="4"/><path fill="var(--badge)" d="M10 8v8l6-4z"/>'],
   ['https://linkedin.com/company/salalananh','LinkedIn','<path fill="currentColor" d="M3 8h4v13H3zm6 0h4v2q1-2.4 4-2.4 5 0 5 6V21h-4v-7q0-3-2.4-3T13 14v7H9z"/><circle cx="5" cy="4.5" r="2.2" fill="currentColor"/>'],
-  ['https://zalo.me/1886389659070157583','Zalo OA',zalo],
-  ['https://zalo.me/0898682868','Zalo · 089 868 2868',zalo]
+  ['https://zalo.me/1886389659070157583','Zalo OA',zalo]
  ]
  return '<div class="social">'+links.map(([url,label,mark])=>outgoing(url,'<svg viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'+label)).join('')+'</div>'
 }
@@ -25,7 +26,7 @@ function renderContact(){
   const local=localPhone&&localPhone.getAttribute('href')!=='tel:+84898682868'?localPhone.outerHTML:''
   openBox('<div class="kicker">Sala Lan Anh</div><h2>'+label+'</h2>'+local+
    '<a class="cta" href="tel:+84898682868">'+t('Lễ tân','Reception','前台')+' · 0898 682 868</a>'+
-   '<a class="link" href="mailto:salalananhhotel@gmail.com">salalananhhotel@gmail.com</a>'+social()+finderPicker(),'contactBox')
+   hotelEmails('link')+social()+finderPicker(),'contactBox')
  }
 }
 function updateBackTop(){$('#backTop').hidden=scrollY<300}

@@ -68,7 +68,7 @@ function render(){
  <section class="rInterest" id="interest">
   <span class="rLabel">Sala Lan Anh</span><h2>${enquiry}</h2>
   <p>${t('Khi liên hệ, hãy cho chúng tôi biết bạn quan tâm đến dự án nào và muốn tìm hiểu về kỳ nghỉ hay cơ hội hợp tác.','Tell us which project interests you and whether you are planning a future stay or exploring a partnership.','联系时请注明您感兴趣的项目，以及您想了解未来住宿还是合作机会。')}</p>
-  <div class="rJump">${$('#contact a[href^="mailto:"]').outerHTML}${$('#contact .tel').outerHTML}${$('#contact a[href*="zalo.me"]').outerHTML}</div>
+  <div class="rJump">${hotelEmails()}${$('#contact .tel').outerHTML}${$('#contact a[href*="zalo.me"]').outerHTML}</div>
  </section>
  <div class="rReturn"><a class="rTextLink" href="${pageUrl('khach-san')}">← ${t('Khám phá hệ thống','Explore our','探索')} Sala Lan Anh Hotel & Villas</a></div>`
  all('.rGallery button').forEach((button,i)=>button.onclick=()=>openGallery(i))
