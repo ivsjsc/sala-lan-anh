@@ -1,7 +1,7 @@
 // Read-only QA: block all external requests and writes. Exercise the real property selector and details modal.
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),base=process.env.BRAND_URL||'http://127.0.0.1:4271';assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base));
 const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:5,10:6,12:7};
-(async()=>{const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'});try{
+(async()=>{const browser=await chromium.launch(process.env.PLAYWRIGHT_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:process.env.BROWSER_CHANNEL||'msedge'});try{
  for(const [width,lang,roomLabel,note] of [[375,'vi','Phòng nghỉ','Chưa gắn với hạng phòng cụ thể'],[1440,'en','Guest room','Specific room types'],[360,'zh','客房','尚未确认具体房型'],[768,'vi','Phòng nghỉ','Chưa gắn với hạng phòng cụ thể']]){
   const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[],bad=[],mutations=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))bad.push(r.url())});p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))mutations.push(r.url())});await p.route('**/*',r=>r.request().url().startsWith(base+'/')&&['GET','HEAD'].includes(r.request().method())?r.continue():r.abort());
   const l=s=>p.locator(s);
@@ -9,7 +9,7 @@ const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:5,
    const prefix='media/catalog-hotel-'+String(id).padStart(2,'0')+'-',source=prefix+cover[id]+'.webp';
    await p.goto(base+'/?lang='+lang+'&hotel='+id+'#book',{waitUntil:'domcontentloaded'});
    for(const q of ['#chosenStay .mapPhoto img','#areaDirectory [data-property-id="'+id+'"] .mapPhoto img'])assert.equal(await l(q).getAttribute('src'),source);
-   assert.equal(await l('#areaDirectory [data-property-id]:not([data-property-id="3"]):not([data-property-id="10"]):not([data-property-id="12"]) img[src*="catalog-hotel-"]').count(),0);
+   assert.equal(await l('#areaDirectory [data-property-id]:not([data-property-id="3"]):not([data-property-id="10"]):not([data-property-id="12"]):not([data-property-id="16"]) img[src*="catalog-hotel-"]').count(),0);
    await l('#pickHotel').click();await l('.areaPicker [data-region="-1"]').click();
    assert.equal(await l('.areaPicker [data-property-id="'+id+'"] .mapPhoto img').getAttribute('src'),source);await l('#close').click();
    await l('#book .cta').click();await l('dialog button.stay-action').first().click();await l('dialog .reviewed-gallery').waitFor();
@@ -27,6 +27,6 @@ const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:5,
    assert.equal(await l('dialog .bookingChannels [data-hotel]').count(),0);assert(await l('dialog .pmsClosed').isDisabled());await l('#close').click();
    assert(await l('body').evaluate(e=>e.scrollWidth<=innerWidth+1));
   }
-  assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);assert.deepEqual(mutations,[]);await p.close();console.log('PASS 18 exact property gallery images, keyboard selection, zoom, 3 covers, other 7 unaffected',width,lang);
+  assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);assert.deepEqual(mutations,[]);await p.close();console.log('PASS 18 existing property gallery images, keyboard selection, zoom; H16 separate tests',width,lang);
  }
 }finally{await browser.close()}})().catch(e=>{console.error(e.stack);process.exitCode=1});

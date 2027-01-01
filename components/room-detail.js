@@ -185,7 +185,39 @@ const reviewedBranchGallery=Object.freeze({
    "cover": false,
    "room": false
   }
- ]
+ ],
+ "16": [
+  {
+    "src": "media/catalog-hotel-16-exterior.webp",
+    "caption": [
+      "Mặt tiền có biển Hotel 16",
+      "Exterior with Hotel 16 signage",
+      "带16号酒店标识的外观"
+    ],
+    "cover": true,
+    "room": false
+  },
+  {
+    "src": "media/catalog-hotel-16-lobby.webp",
+    "caption": [
+      "Sảnh và khu ghế ngồi",
+      "Lobby and seating area",
+      "大堂与休息区"
+    ],
+    "cover": false,
+    "room": false
+  },
+  {
+    "src": "media/catalog-hotel-16-reception.webp",
+    "caption": [
+      "Quầy lễ tân",
+      "Reception counter",
+      "前台接待处"
+    ],
+    "cover": false,
+    "room": false
+  }
+]
 })
 // Stage-only public reader. This is never an Admin, PMS, booking or raw KV request.
 // Current approved static catalogue remains the source of fallback and closure truth.
@@ -257,8 +289,8 @@ function validatePublishedPropertyCatalog(raw){
   if(photos.filter(x=>x.cover).length>1)return null
   const cover=photos.find(x=>x.cover)??photos[0]
   if(p.photo!==undefined&&p.photo!==''&&p.photo!==(cover?'https://salalananh.com/'+cover.src:''))return null
-  // H16 remains a reference-only property until a separately reviewed source.
-  if(p.id==='16'&&(photos.length||p.facts['Cửa hàng tiện lợi']==='yes'||p.photo))return null
+  // H16 owner-reviewed exterior/lobby/reception only; no room or amenity proof.
+  if(p.id==='16'&&(p.facts['Cửa hàng tiện lợi']==='yes'||p.roomTypes.length))return null
   out.set(p.id,{photos,detail:p.id==='16'?{}:p.detail,facts:p.id==='16'?{}:p.facts})
  }
  return out
@@ -289,14 +321,14 @@ function localizedBranchPhoto(photo){
 }
 function reviewedBranchCover(id){
  const remote=publishedProperty(id)?.photos
- const cover=remote?.length?(remote.find(photo=>photo.cover)??remote[0]):reviewedBranchGallery[String(id)]?.find(photo=>photo.cover)
+ const cover=(String(id)==='16'&&remote!==undefined||remote?.length)?(remote.find(photo=>photo.cover)??remote[0]):reviewedBranchGallery[String(id)]?.find(photo=>photo.cover)
  return cover?localizedBranchPhoto(cover):null
 }
 /* The catalogue links photos to listings, not to live PMS rate plans.
    Album sequence numbers and shared images cannot identify a property. */
 function branchPhotos(id){
- if(Number(id)===16)return []
  const remote=publishedProperty(id)?.photos
+ if(Number(id)===16)return (remote??reviewedBranchGallery[String(id)]??[]).map(localizedBranchPhoto)
  if(remote?.length)return remote.map(localizedBranchPhoto)
  const reviewed=reviewedBranchGallery[String(id)]
  if(reviewed){
