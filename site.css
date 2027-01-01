@@ -309,3 +309,7 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 .footerCopyright{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
 #contact .footerCredit{font-size:12px;color:#c5d1db}
 @media(max-width:600px){.footerCopyright{display:grid;gap:4px}}
+
+/* Page-specific practical information and related links; the same copy is visible without JavaScript. */
+.seoIntent{max-width:1100px;margin:32px auto 0;padding:clamp(20px,4vw,42px);border:1px solid #e1d7c7;border-radius:12px;background:#fffdf9;overflow-wrap:anywhere}.seoIntent h2,.seoIntentFallback h2{font-size:clamp(24px,3vw,36px);line-height:1.25;margin:0 0 14px}.seoIntent p,.seoIntentFallback p{max-width:80ch;margin:12px 0}.seoIntentLinks{display:flex;gap:10px 20px;flex-wrap:wrap;margin:18px 0}.seoIntentLinks a,.seoIntentSource a{text-decoration:underline;text-underline-offset:3px;color:#805729}.seoIntentSource{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.seoIntentFallback{margin-top:24px}.seoIntentFallback .seoIntentLinks{max-width:100%}
+#contact .footerCredit a{display:inline;margin:0;color:inherit;text-decoration:underline;text-underline-offset:2px}

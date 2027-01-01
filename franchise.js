@@ -46,10 +46,10 @@ function hotelStandards(){
  return `<section id="standards" class="block">
  <div><span class="kicker">TCVN 4391:2015 · <span aria-hidden="true">★★★★</span></span>
  <h2>${t('Tiêu chuẩn khách sạn 4 sao','Four-star hotel standards','四星级酒店标准')}</h2>
- <p>${t('Tóm tắt cho khách sạn thông thường. Khu nghỉ dưỡng áp dụng bộ tiêu chí riêng theo loại hình.','Summary for standard hotels. Resort hotels follow separate criteria.','本摘要适用于普通酒店。度假酒店另有相应标准。')}</p>
+ <p>${t('Tham chiếu chỉ tiêu xếp hạng khách sạn thông thường theo TCVN 4391:2015. Khách sạn nghỉ dưỡng có tiêu chí tương ứng loại hình. Định hướng vận hành 4 sao không phải công nhận hạng sao cho cơ sở.','Reference criteria for standard hotels under TCVN 4391:2015. Resort hotels have criteria for their category. A four-star operating goal is not official recognition for a property.','参照 TCVN 4391:2015 普通酒店评级要求。度假酒店适用相应类型标准。以四星为运营目标不代表任何酒店已获官方星级认定。')}</p>
  <div class="minimums">${[80,'21 m²','25 m²'].map((v,i)=>'<div><strong>'+v+'</strong>'+t(['Phòng tối thiểu','Phòng đơn','Phòng đôi'],['Min. rooms','Single','Double'],['最少客房数','单人房','双人房'])[i]+'</div>').join('')}</div>
- <p>${t('Khách sạn dưới 80 phòng vẫn có thể áp dụng chuẩn dịch vụ nội bộ của Sala Lan Anh hướng tới 4 sao, nhưng chưa đủ quy mô để được công nhận hạng này.','Hotels with fewer than 80 rooms may adopt Sala Lan Anh’s internal service standards but fall short of the four-star room count.','不足80间客房的普通酒店可采用品牌内部服务标准，但尚未达到四星级规模要求。')}</p>
- <a href="https://kientructrangkim.com/wp-content/uploads/2019/09/tieu-chuan-khach-san-4391-2015.pdf#page=36" target="_blank" rel="noopener">${t('Đọc toàn văn','Read the standard in Vietnamese','查看越南语原文')} (PDF) ↗</a></div>
+ <p>${t('Đối với khách sạn thông thường, cơ sở dưới 80 phòng có thể hướng tới chuẩn dịch vụ nội bộ nhưng chưa đủ chỉ tiêu quy mô phòng theo nội dung tham chiếu này.','A standard hotel with fewer than 80 rooms may pursue internal service standards but falls short of the referenced room-count criterion.','不足80间客房的普通酒店可追求品牌内部服务标准，但未达到此参考标准的客房数量要求。')}</p>
+ <a href="https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4391%3A2015" target="_blank" rel="noopener noreferrer">${t('Tra cứu tiêu chuẩn quốc gia','View national standard reference','查看国家标准查询')} ↗</a></div>
  <div>${groups.map(([name,...items],i)=>`<details name="hotel-standards" ${i===0?'open':''}><summary><span>0${i+1}</span> ${name}</summary><ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul></details>`).join('')}</div></section>`
 }
 
@@ -75,7 +75,7 @@ function franchiseQuestions(){
 
 function render(){
  const options=projectOptions()
- const title=t('Nhượng quyền khách sạn','Hotel franchising','酒店品牌加盟')
+ const title=t('Nhượng quyền khách sạn & resort','Hotel & resort franchising','酒店与度假村加盟')
  const intro=t('Cùng Sala Lan Anh đánh giá tiềm năng của khách sạn hoặc khu nghỉ dưỡng, từ nhu cầu lưu trú tại địa phương đến chi phí cải tạo và cách vận hành.','Explore a partnership with Sala Lan Anh for your hotel or resort, from local demand to renovation costs and day-to-day operations.','与 Sala Lan Anh 一起评估酒店或度假村的合作潜力，从当地住宿需求到改造成本与日常运营。')
  const steps=t(['Trao đổi về dự án','Rà soát dữ liệu','Thống nhất phạm vi khảo sát','Lập phương án chi phí','Đàm phán điều khoản'],['Discuss the project','Review the data','Agree on a survey scope','Estimate costs','Negotiate terms'],['沟通项目','审核资料','商定考察范围','估算费用','协商条款'])
  const email=$('#contact a[href^="mailto:"]')
@@ -84,7 +84,7 @@ function render(){
  $('#partnership').innerHTML=`
  <section class="cover">
   <img src="sala3.jpg" alt="Sala Lan Anh Hotel 16" fetchpriority="high">
-  <div><span class="kicker">${t('Định hướng phát triển · Toàn quốc','Development vision · Vietnam','发展方向 · 越南全国')}</span><h1>${t('Thương hiệu Sala Lan Anh đẩy mạnh nhượng quyền chuỗi khách sạn & resort 4 sao cả nước','Sala Lan Anh expands hotel & resort franchising across Vietnam with a four-star goal','Sala Lan Anh 在越南全国推进以四星级为目标的酒店及度假村加盟计划')} <span aria-hidden="true">💙</span></h1><p>${intro}</p>
+  <div><span class="kicker">${t('Định hướng phát triển · Toàn quốc','Development vision · Vietnam','发展方向 · 越南全国')}</span><h1>${t('Nhượng quyền khách sạn & resort Sala Lan Anh hướng tới chuẩn vận hành 4 sao','Sala Lan Anh expands hotel & resort franchising across Vietnam with a four-star goal','Sala Lan Anh 在越南全国推进以四星级为目标的酒店及度假村加盟计划')} <span aria-hidden="true">💙</span></h1><p>${intro}</p>
   <a class="cta" href="#profile">${t('Hồ sơ & liên hệ','Brochure & contact','加盟资料与联系')} ↓</a>
   <a href="#standards">${t("Xem tiêu chuẩn 4 sao","Four-star criteria","四星级标准")} ↓</a>
   <a href="#guide">${t('Đánh giá dự án của bạn','Assess your project','评估您的项目')} ↓</a></div>
