@@ -9,7 +9,7 @@ function fields(){
  end.min=next(start.value||start.min)
  if(end.value<end.min)end.value=end.min
  chosenStay(branch())
- $('#findStay').textContent=findTitle(branch())
+ $('#findStay').textContent=t('Địa chỉ & kênh liên hệ','Address & contact options','地址和联系方式')
  $('#findStay').onclick=()=>openFinder(branch())
  const values=[hotel.value,fmt(start.value),fmt(end.value),counts()]
  all('.val').forEach((e,i)=>e.innerHTML=values[i]+icon(3))
@@ -131,7 +131,7 @@ function branchHint(b){
  if(id===6||id===8)return t('Hotel 6 và 8 chung ghim. Xác nhận số căn trước khi đến.','Shared pin for Hotels 6 and 8. Confirm the unit first.','6 与 8 号店共用定位点，请确认楼号。')
  const listings=roomListings.filter(r=>r.site===id)
  if(listings.length)return t('Trong danh mục · ','Listed rooms · ','目录房型 · ')+listings.map(r=>products[r.slug].name.split(' (')[0].replace(' STC 10','')).join(' · ')
- return id===18?t('Khu STC · Đối chiếu số căn 8.5.','STC · Look for unit 8.5.','STC · 请核对 8.5 号。'):t('Đường Nguyễn Văn Ký · Số nhà 366','Nguyễn Văn Ký Street · No. 366','Nguyễn Văn Ký 路 366 号')
+ return id===18?t('Khu STC · Đối chiếu số căn 8.5.','STC · Look for unit 8.5.','STC · 请核对 8.5 号。'):t('Tiến Lộc Nhơn Trạch · Đối chiếu số 366 khi đặt xe.','Tiến Lộc Nhơn Trạch · Use No. 366 for pickup.','Tiến Lộc Nhơn Trạch · 约车时请确认 366 号。')
 }
 function chosenStay(b){
  $('#pickHotel').setAttribute('aria-label',t('Chọn khu vực và chi nhánh','Select area and hotel','选择区域和分店')+' · '+nameOf(b))
@@ -148,7 +148,8 @@ function branchBrowser(root,picking){
  function update(){
   root.querySelectorAll('[data-region]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.region)===area))
   const words=clean(input.value).split(/\s+/)
-  const rows=branches.filter(b=>(area<0||area===b[1])&&words.every(word=>/^\d+$/.test(word)?String(b[0])===word||clean(b[2]).split(/\D+/).includes(word):clean(destination(b)).includes(word)))
+  const number=clean(input.value).match(/^(?:hotel\s*)?(\d+)$/)
+  const rows=branches.filter(b=>(area<0||area===b[1])&&(number&&branches.some(item=>String(item[0])===number[1])?String(b[0])===number[1]:words.every(word=>/^\d+$/.test(word)?String(b[0])===word||clean(b[2]).split(/\D+/).includes(word):clean(destination(b)).includes(word))))
   cards.innerHTML=rows.map(b=>{
    const current=b===branch()
    const label=current?t('Đã chọn','Selected','已选'):t('Chọn chi nhánh','Select hotel','选择分店')

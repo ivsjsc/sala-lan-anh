@@ -61,18 +61,18 @@ dialog.stay-results{width:min(95vw,850px);padding:clamp(20px,4vw,42px);border-ra
 #chosenStay small,.areaCard small{display:block;color:#52675e;line-height:1.5;font-size:13px}
 #chosenStay strong{display:block;font-size:15px;margin-bottom:3px}
 #findStay{flex:none;padding:8px 10px}
-.areaDialog{width:min(96vw,1010px);padding:clamp(18px,3vw,36px);border-radius:18px;overscroll-behavior:contain;text-align:left}
+dialog.areaDialog{width:min(96vw,1010px);padding:clamp(18px,3vw,36px);border-radius:18px;overscroll-behavior:contain;text-align:left}
 .areaDialog #close{z-index:3;background:#fffdf9}
 .areaDialog h2{padding-right:38px;margin:6px 0 14px;font-size:clamp(26px,4vw,38px)}
 .areaBar{justify-content:space-between;flex-wrap:wrap;margin:18px 0}
 .areaBar>div{gap:5px;flex-wrap:wrap}
 .areaBar button,.areaActions [data-pick]{font:600 14px/1.35 var(--ui);padding:11px 16px;border-radius:24px;min-height:44px;border:1px solid #ccc8b9;color:#254239;background:#fffdf9}
-.areaBar button[aria-pressed=true],.areaActions [data-pick]{background:#113d34;color:white;border-color:#113d34}
+.areaBar button[aria-pressed=true],.areaActions [data-pick]{background:#0c3148;color:white;border-color:#0c3148}
 .areaBar button small{opacity:.8;margin-left:3px}
 .areaBar input{position:static;opacity:1;width:min(100%,304px);padding:11px 16px;border-radius:24px;border:1px solid #cfcabf;color:#193932;background:#fff;height:46px;font:400 16px var(--ui);cursor:text}
 .areaCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left}
-.areaCard{display:grid;grid-template-columns:38% minmax(0,1fr);background:white;border:1px solid #dedacf;border-radius:15px;overflow:hidden;min-height:210px}
-.areaCard:has([aria-pressed=true]){border-color:#2e6958;box-shadow:0 0 0 1px #2e6958}
+.areaCard{padding:0;display:grid;grid-template-columns:38% minmax(0,1fr);background:white;border:1px solid #dedacf;border-radius:15px;overflow:hidden;min-height:210px}
+.areaCard:has([aria-pressed=true]){border-color:#99703c;box-shadow:0 0 0 1px #99703c}
 .areaCard>div{padding:18px;display:flex;flex-direction:column;align-items:start}
 .areaCard>div>small:first-child{font-weight:600;color:#8b5c24;letter-spacing:1.3px;text-transform:uppercase}
 .areaCard h3{font:600 25px/1.2 var(--display);margin:5px 0;color:#163a30}
@@ -95,7 +95,7 @@ a.mapPhoto{display:block;position:relative;isolation:isolate;overflow:hidden;min
 .finder .mapPhoto,.room-group .mapPhoto,.stay-results #content>.mapPhoto{height:170px;margin:12px 0;border-radius:12px}
 @media(max-width:960px){.areaCards{grid-template-columns:minmax(0,1fr)}.areaBar input{width:100%}.whereStay{flex-wrap:wrap}#findStay{padding:0 4px}.whereStay{margin-top:0}}
 @media(max-width:540px){
- .areaDialog{padding:18px 12px}
+ dialog.areaDialog{padding:18px 12px}
  .areaBar>div{gap:4px;width:100%}
  .areaBar button{font-size:13px;padding-inline:6px;flex:auto}
  .areaBar button small{display:none}
@@ -111,3 +111,8 @@ a.mapPhoto{display:block;position:relative;isolation:isolate;overflow:hidden;min
  .whereStay{padding:9px;gap:8px}
  .areaActions [data-pick]{padding-inline:10px}
 }
+
+.areaDialog .areaBar{position:sticky;top:-1px;z-index:2;background:#fffdf9;padding:8px 0}
+.areaDialog #close{position:sticky;float:right;top:0;right:0;width:38px;height:38px}
+.areaDialog .areaBar{clear:both}
+@media(max-width:540px){.areaDialog .areaBar{position:static}.areaDialog .areaBar input{width:calc(100% - 4px)}}
