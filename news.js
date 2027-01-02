@@ -29,7 +29,7 @@ function newsListing(){
   section.append(empty);$('#newsContent').replaceChildren(mast,section);return
  }
  const toolbar=nEl('div',undefined,'newsToolbar'),categories=nEl('div',undefined,'newsCategories');categories.setAttribute('role','group');categories.setAttribute('aria-label',t('Chuyên mục','Categories','类别'))
- const keys=['all',...Object.keys(news.labels)]
+ const keys=['all',...Object.keys(news.labels).filter(k=>news.articles.some(a=>a.category===k))];if(!keys.includes(newsFilter))newsFilter='all'
  const input=nEl('input');input.type='search';input.className='newsSearch';input.placeholder=newsText('search');input.setAttribute('aria-label',newsText('search'));input.value=newsQuery
  for(const key of keys){const btn=nEl('button',key==='all'?newsText('all'):t(...news.labels[key]));btn.type='button';btn.dataset.category=key;btn.setAttribute('aria-pressed',String(key===newsFilter));btn.onclick=()=>{newsFilter=key;update()};categories.append(btn)}
  toolbar.append(categories,input)
@@ -38,10 +38,11 @@ function newsListing(){
  const update=()=>{for(const b of categories.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.category===newsFilter));const q=normalize(newsQuery.trim());const rows=news.articles.filter(a=>(newsFilter==='all'||a.category===newsFilter)&&normalize(newsLocal(a).title+' '+newsLocal(a).description).includes(q));status.textContent=rows.length?rows.length+' '+t('bài viết','articles','篇文章'):newsText('noMatches');result.replaceChildren(newsCards(rows))}
  input.oninput=()=>{newsQuery=input.value;update()};section.append(toolbar,status,result);$('#newsContent').replaceChildren(mast,section);update()
 }
+function newsSource(value){const m=value.match(/^(.+?) \u2014 (https:\/\/[^\s]+)$/u);if(!m)return document.createTextNode(value);try{const u=new URL(m[2]);if(u.protocol!=='https:'||u.username||u.password)return document.createTextNode(value);const a=nLink(m[2],m[1]+' ↗','newsSource');a.target='_blank';a.rel='noopener noreferrer';return a}catch{return document.createTextNode(value)}}
 function appendBlocks(parent,blocks){
  for(const b of blocks){
   if(['heading','paragraph','quote'].includes(b.type))parent.append(nEl(({heading:'h2',paragraph:'p',quote:'blockquote'})[b.type],b.text))
-  else if(b.type==='list'){const list=nEl(b.ordered?'ol':'ul');for(const item of b.items)list.append(nEl('li',item));parent.append(list)}
+  else if(b.type==='list'){const list=nEl(b.ordered?'ol':'ul');for(const item of b.items){const li=nEl('li');li.append(newsSource(item));list.append(li)}parent.append(list)}
   else if(b.type==='image'){const f=nEl('figure'),im=nEl('img');im.src=b.url;im.alt=b.alt;im.loading='lazy';im.decoding='async';f.append(im);if(b.caption)f.append(nEl('figcaption',b.caption));parent.append(f)}
  }
 }
@@ -53,10 +54,10 @@ function newsArticle(){
  head.append(meta,nEl('h1',data.title),nEl('p',data.description,'newsDek'),by)
  if(missing){const note=nEl('p',newsText('missing'),'newsLanguageNote');note.lang=t('vi','en','zh-Hans');head.append(note)}
  const share=nEl('div',undefined,'newsShare'),shareButton=nEl('button',newsText('copy'));shareButton.type='button';const status=nEl('span',undefined,'newsCopyStatus');status.setAttribute('role','status')
- const canonical=$('link[rel=canonical]').href
- shareButton.onclick=async()=>{try{await navigator.clipboard.writeText(canonical);status.textContent=newsText('copied')}catch{let inp=nEl('input');inp.readOnly=true;inp.value=canonical;inp.setAttribute('aria-label',newsText('copy'));share.append(inp);inp.focus();inp.select()}}
+ const canonical=new URL('/tin-tuc/'+a.slug,location.origin);if(a.locales[language])canonical.searchParams.set('lang',language)
+ shareButton.onclick=async()=>{try{await navigator.clipboard.writeText(canonical.href);status.textContent=newsText('copied')}catch{let inp=nEl('input');inp.readOnly=true;inp.value=canonical.href;inp.setAttribute('aria-label',newsText('copy'));share.append(inp);inp.focus();inp.select()}}
  share.append(shareButton,status);head.append(share);article.append(crumb,head)
- if(a.cover){const cover=nEl('div',undefined,'newsArticleCover');cover.append(newsMedia(a.cover,'eager'));article.append(cover)}
+ if(a.cover){const cover=nEl('figure',undefined,'newsArticleCover');cover.append(newsMedia(a.cover,'eager'));if(a.cover.assetId?.startsWith('magazine-ai-'))cover.append(nEl('figcaption',newsText('illustration')));else if(a.cover.assetId?.startsWith('magazine-photo-'))cover.append(nEl('figcaption',a.cover.alt[language]||a.cover.alt.vi));article.append(cover)}
  const prose=nEl('div',undefined,'newsProse');appendBlocks(prose,data.blocks);article.append(prose)
  $('#newsContent').replaceChildren(article)
  if(news.related.length){const other=nEl('section',undefined,'newsListing');other.append(nEl('h2',newsText('related')),newsCards(news.related));$('#newsContent').append(other)}
