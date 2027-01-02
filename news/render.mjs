@@ -21,6 +21,9 @@ function editorialOrder(articles,settings=null){
  return rows
 }
 const translations={
+ listingShareTitle:['SaLa Journal – Tin tức & Cẩm nang Đồng Nai','SaLa Journal – Dong Nai news & travel guides','SaLa Journal – 同奈新闻与旅行指南'],
+ listingShareDescription:['Khám phá Đồng Nai, sân bay Long Thành, điểm đến, văn hóa địa phương và kinh nghiệm công tác, lưu trú cùng SaLa Journal.','Explore Dong Nai, Long Thanh Airport, local destinations and culture, plus practical business and accommodation guides from SaLa Journal.','通过 SaLa Journal 探索同奈、隆城机场、地方景点与文化，并获取商务出行和住宿实用指南。'],
+ listingImageAlt:['Không gian lưu trú thực tế tại SaLa Lan Anh Hotel 10, STC Long Thành.','Actual guest room at SaLa Lan Anh Hotel 10, STC Long Thanh.','SaLa Lan Anh Hotel 10（STC龙城）实景客房。'],
  listingTitle:['Đồng Nai & những hành trình','Đồng Nai & the journeys beyond','同奈与旅途'],
  listingDescription:['Cẩm nang hữu ích về du lịch, cuộc sống, sân bay Long Thành, công tác và lưu trú: những thông tin thiết thực để mỗi chuyến đi tốt hơn.','An editorial guide to travel, local life, Long Thanh Airport, business and stays, with practical information for a better journey.','聚焦旅游、当地生活、隆城机场、商务出行与住宿的实用指南，让每一段旅程更加从容。'],
  eyebrow:['TẠP CHÍ SALA LAN ANH','THE SALA LAN ANH JOURNAL','SALA LAN ANH 品牌杂志'],
@@ -129,11 +132,11 @@ function bodyBlocks(blocks){return blocks.map(b=>{
  if(b.type==='list'){let tag=b.ordered?'ol':'ul';return '<'+tag+'>'+b.items.map(x=>'<li>'+sourceText(x)+'</li>').join('')+'</'+tag+'>'}
  return '<figure><img loading="lazy" decoding="async" src="'+esc(b.url)+'" alt="'+esc(b.alt)+'">'+(b.caption?'<figcaption>'+esc(b.caption)+'</figcaption>':'')+'</figure>'
 }).join('')}
-function head({title,description,canonical,shareTitle=title,shareDescription=description,image='/sala5.jpg',imageAlt='Sala Lan Anh',article,empty=false,previewOnly=false,lang='vi',alternates=[]}){
+function head({title,description,canonical,shareTitle=title,shareDescription=description,image='/sala5.jpg',imageAlt='Sala Lan Anh',imageDimensions=null,imageMime=null,article,empty=false,previewOnly=false,lang='vi',alternates=[]}){
  const absolute=origin+image
  return '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+
  '<meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'">'+(empty||previewOnly?'<meta name="robots" content="noindex,follow">':'')+
- alternates.map(([l,url])=>'<link rel="alternate" hreflang="'+esc(localeMeta[l].html)+'" href="'+esc(url)+'">').join('')+'<meta property="og:type" content="'+(article?'article':'website')+'"><meta property="og:title" content="'+esc(shareTitle)+'"><meta property="og:description" content="'+esc(shareDescription)+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:site_name" content="'+esc(brand)+'"><meta property="og:locale" content="'+esc(localeMeta[lang].og)+'"><meta property="og:image" content="'+esc(absolute)+'"><meta property="og:image:alt" content="'+esc(imageAlt)+'"><meta name="twitter:card" content="'+(image==='/sala5.jpg'?'summary':'summary_large_image')+'"><meta name="twitter:title" content="'+esc(shareTitle)+'"><meta name="twitter:description" content="'+esc(shareDescription)+'"><meta name="twitter:image" content="'+esc(absolute)+'"><meta name="twitter:image:alt" content="'+esc(imageAlt)+'">'+
+ alternates.map(([l,url])=>'<link rel="alternate" hreflang="'+esc(localeMeta[l].html)+'" href="'+esc(url)+'">').join('')+'<meta property="og:type" content="'+(article?'article':'website')+'"><meta property="og:title" content="'+esc(shareTitle)+'"><meta property="og:description" content="'+esc(shareDescription)+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:site_name" content="'+esc(brand)+'"><meta property="og:locale" content="'+esc(localeMeta[lang].og)+'"><meta property="og:image" content="'+esc(absolute)+'"><meta property="og:image:alt" content="'+esc(imageAlt)+'">'+(imageMime?'<meta property="og:image:type" content="'+esc(imageMime)+'">':'')+(imageDimensions?'<meta property="og:image:width" content="'+esc(imageDimensions[0])+'"><meta property="og:image:height" content="'+esc(imageDimensions[1])+'">':'')+'<meta name="twitter:card" content="'+(image==='/sala5.jpg'?'summary':'summary_large_image')+'"><meta name="twitter:title" content="'+esc(shareTitle)+'"><meta name="twitter:description" content="'+esc(shareDescription)+'"><meta name="twitter:image" content="'+esc(absolute)+'"><meta name="twitter:image:alt" content="'+esc(imageAlt)+'">'+
  (article?'<meta property="article:published_time" content="'+esc(article.publishedAt)+'"><meta property="article:modified_time" content="'+esc(article.updatedAt)+'">':'')+
  '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Sala Lan Anh News" href="/tin-tuc/feed.xml"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/news.css">'
 }
@@ -142,12 +145,12 @@ function shell(meta,body,data,structured){
 }
 export function renderNewsListing(snapshot,{previewOnly=false,lang='vi',section='home',settings=null}={}){
  const a=snapshot.articles,l=localeMeta[lang]?lang:'vi',i=localeMeta[l].i,active=['home','all',...Object.keys(sections)].includes(section)?section:'home'
- const title=translations.listingTitle[i]+' | Sala Lan Anh',description=translations.listingDescription[i],canonical=origin+langPath('/tin-tuc',l)
+ const title=translations.listingShareTitle[i],description=translations.listingShareDescription[i],canonical=origin+langPath('/tin-tuc',l)
  const mast=journalHeader(l,a,active,true)
  const rows=active==='all'?a:a.filter(x=>sectionFor(x)===active)
  const body=mast+(a.length?(active==='home'?journalHome(a,l,settings):'<section class="newsListing"><h2>'+esc(active==='all'?translations.allStories[i]:sections[active][i])+'</h2><div class="newsCards">'+rows.map(x=>card(x,l)).join('')+'</div></section>'):'<section class="newsListing"><div class="newsEmpty"><span class="newsEyebrow">SALA LAN ANH</span><h2>'+esc(translations.empty[i])+'</h2><p>'+esc(translations.emptyText[i])+'</p>'+visibleLink('/khach-san','Khám phá khách sạn →')+'</div></section>')
  const alternates=languages.map(k=>[k,origin+langPath('/tin-tuc',k)])
- return shell({title,description,canonical,empty:!a.length,previewOnly,lang:l,alternates},body,{kind:'listing',translations,labels,sections,active,featured:editorialOrder(a,settings).map(x=>x.slug),publishedAt:snapshot.publishedAt,settings:settings&&settings.schemaVersion===1?settings:null,articles:a.map(articleSummary)},null)
+ return shell({title,description,canonical,image:'/media/news-photo-stay.jpg',imageAlt:translations.listingImageAlt[i],imageDimensions:[1280,854],imageMime:'image/jpeg',empty:!a.length,previewOnly,lang:l,alternates},body,{kind:'listing',translations,labels,sections,active,featured:editorialOrder(a,settings).map(x=>x.slug),publishedAt:snapshot.publishedAt,settings:settings&&settings.schemaVersion===1?settings:null,articles:a.map(articleSummary)},null)
 }
 export function renderNewsArticle(snapshot,slug,{previewOnly=false,lang='vi'}={}){
  const a=snapshot.articles.find(x=>x.slug===slug);if(!a)return null

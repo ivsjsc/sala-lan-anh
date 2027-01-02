@@ -54,7 +54,7 @@ function journalHead(active='home',sectionKeys=[],input=null,article=null){const
 function journalQuote(){const q=news.settings;if(!q||q.schemaVersion!==1||q.enabled!==true||typeof q.text?.[language]!=='string'||!q.text[language].trim()||q.text[language].length>380||typeof q.attribution!=='string'||q.attribution.length>100)return null;const f=nEl('figure',undefined,'journalQuote'),mark=nEl('span','“','journalQuoteMark');mark.setAttribute('aria-hidden','true');const content=nEl('div'),caption=nEl('figcaption');caption.append(nEl('span',q.attribution));const a=news.articles.find(x=>x.slug===q.articleSlug);if(a)caption.append(nLink(newsPath(a),newsText('details')+' ›'));content.append(nEl('blockquote',q.text[language]),caption);f.append(mark,content);return f}
 let newsFilter=news.active||'home',newsQuery=''
 function newsListing(){
- document.title=newsText('listingTitle')+' | Sala Lan Anh'
+ document.title=newsText('listingShareTitle')
  let mast=journalHead(newsFilter)
  const section=nEl('section',undefined,'newsListing');section.setAttribute('aria-label',newsText('listingTitle'))
  if(!news.articles.length){const empty=nEl('div',undefined,'newsEmpty');empty.append(nEl('span','SALA LAN ANH','newsEyebrow'),nEl('h2',newsText('empty')),nEl('p',newsText('emptyText')),nLink(pageUrl('khach-san'),t('Khám phá khách sạn','Explore hotels','探索酒店')+' →','newsRead'));section.append(empty);$('#newsContent').replaceChildren(mast,section);return}

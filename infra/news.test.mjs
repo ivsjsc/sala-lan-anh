@@ -87,3 +87,15 @@ test('journal share fallback is per-story, localized and canonical; SaLa feature
  f.articles.push({...article(sala,'travel')});assert(!JSON.parse(render(f).match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]).featured.includes(sala))
  f.articles.push({...article('another-sala-story','sala')});const override=JSON.parse(render(f,{schemaVersion:1,featuredBriefSlug:'another-sala-story'}).match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]);assert.equal(override.featured[2],'another-sala-story')
 })
+
+test('journal homepage crawler metadata has distinct localized title, real wide authorized image and canonical root',async()=>{
+ const raw=fixture(),expected=[['vi','SaLa Journal – Tin tức &amp; Cẩm nang Đồng Nai','vi_VN'],['en','SaLa Journal – Dong Nai news &amp; travel guides','en_US'],['zh','SaLa Journal – 同奈新闻与旅行指南','zh_CN']]
+ for(const [l,title,loc] of expected){
+  const canonical='https://salalananh.com/tin-tuc'+(l==='vi'?'':'?lang='+l)
+  const res=await handleNewsRoute(new Request(canonical,{headers:{'user-agent':'facebookexternalhit/1.1'}}),async()=>raw);assert.equal(res.status,200);const h=await res.text()
+  for(const [k,v] of [['type','website'],['title',title],['url',canonical],['locale',loc],['site_name','Sala Lan Anh Hotel &amp; Villas'],['image','https://salalananh.com/media/news-photo-stay.jpg'],['image:type','image/jpeg'],['image:width','1280'],['image:height','854']])assert(h.includes('property="og:'+k+'" content="'+v+'"'),k)
+  assert(h.includes('property="og:description" content="'));assert(h.includes('property="og:image:alt" content="'));assert(h.includes('name="twitter:card" content="summary_large_image"'));assert(h.includes('name="twitter:image" content="https://salalananh.com/media/news-photo-stay.jpg"'));assert(h.includes('<link rel="canonical" href="'+canonical+'"'))
+  assert(!h.includes('property="article:published_time"'));assert(!h.includes('property="og:title" content="TEST'))
+ }
+ const detail=renderNewsArticle(validateNewsSnapshot(raw),raw.articles[0].slug);assert(!detail.includes('property="og:image:width"'));assert(detail.includes('property="og:type" content="article"'))
+})
