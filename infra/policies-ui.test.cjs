@@ -29,7 +29,7 @@ try{
    return r.request().url().startsWith(base+'/')&&['GET','HEAD'].includes(r.request().method())?r.continue():r.abort();
   });
   await p.goto(base+'/?lang='+lang+'&hotel=10#book',{waitUntil:'domcontentloaded'});
-  const footer=p.locator('.footerPolicies a');assert.equal(await footer.count(),5);
+  const footer=p.locator('.footerPolicies > div a');assert.equal(await footer.count(),5);
   assert.deepEqual(await footer.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),routes.map(k=>'/'+k));
   assert(await p.locator('#contact').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await p.locator('#book .cta').click();const modal=p.locator('dialog[open] .bookingChannels');

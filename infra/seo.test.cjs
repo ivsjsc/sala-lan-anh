@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),bin=p=>fs.readFileSync(path.join(root,p));
 const files=fs.readdirSync(root).filter(f=>f.endsWith('.html')&&f!=='ho-so-nhuong-quyen.html').sort();
-const policyFiles=new Set(['chinh-sach-bao-mat.html', 'giai-quyet-khieu-nai.html', 'gia-va-thanh-toan.html', 'dieu-kien-dat-phong.html', 'huy-phong-va-hoan-tien.html']);
+const policyFiles=new Set(['chinh-sach-bao-mat.html', 'giai-quyet-khieu-nai.html', 'gia-va-thanh-toan.html', 'dieu-kien-dat-phong.html', 'huy-phong-va-hoan-tien.html','help-center.html']);
 const canonical=f=>'https://salalananh.com'+(f==='index.html'?'/':'/'+f.slice(0,-5));
 const expected=files.map(canonical).sort();
 const newsSnapshot=JSON.parse(read('news/published.json'));

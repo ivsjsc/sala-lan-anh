@@ -1,7 +1,7 @@
 // Local-only screenshot-free QA. Routes emulate the existing Pages extensionless HTML resolution.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const base=process.env.BRAND_URL||'http://127.0.0.1:4271';assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base));
-const policyFiles=new Set(['chinh-sach-bao-mat.html', 'giai-quyet-khieu-nai.html', 'gia-va-thanh-toan.html', 'dieu-kien-dat-phong.html', 'huy-phong-va-hoan-tien.html']);
+const policyFiles=new Set(['chinh-sach-bao-mat.html', 'giai-quyet-khieu-nai.html', 'gia-va-thanh-toan.html', 'dieu-kien-dat-phong.html', 'huy-phong-va-hoan-tien.html','help-center.html']);
 const files=fs.readdirSync(path.resolve(__dirname,'..')).filter(f=>f.endsWith('.html')&&f!=='ho-so-nhuong-quyen.html'&&!policyFiles.has(f)).sort();const route=f=>f==='index.html'?'/':'/'+f.slice(0,-5);const canonical=f=>'https://salalananh.com'+route(f);
 (async()=>{const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'});try{
  const raw=await browser.newPage({javaScriptEnabled:false,viewport:{width:375,height:850},reducedMotion:'reduce'});await raw.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
