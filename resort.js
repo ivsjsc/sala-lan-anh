@@ -15,7 +15,6 @@ function projectPanel({name,id},i){
 }
 function render(){
  $('meta[property="og:image:alt"]').content=t('Ảnh thật sảnh Hotel 10 · Không phải ảnh resort','Actual Hotel 10 lobby · Not a resort photograph','10号酒店大堂实景 · 非度假村照片')
- $('#bookNow').textContent=t('Đặt khách sạn','Book a hotel','预订酒店')
  const enquiry=t('Thông tin & hợp tác','Enquiries & partnerships','咨询与合作')
  $('#resort').innerHTML=`
  <section class="rHero">
