@@ -42,9 +42,9 @@ const noVerifiedPropertyPhoto=()=>t('Chưa có ảnh được xác minh riêng c
 const outgoing=(url,text,cls='')=>'<a class="'+cls+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+'</a>'
 const sections=['sala-coffee','khach-san','massage','lan-anh-club-pickleball','mua-sam','corporate-stays']
 const aboutTitle=()=>t('Về chúng tôi','About us','关于我们')
-const franchiseTitle=()=>t('Nhượng quyền','Franchising','品牌加盟')
+const partnershipTitle=()=>t('Hợp tác - Thương mại','Partnerships & Trade','合作与商务')
 const aboutLink=()=>'<a href="'+pageUrl('ve-chung-toi')+'" '+(page==='ve-chung-toi'?'aria-current="page"':'')+'>'+aboutTitle()+'</a>'
-const franchiseLink=()=>'<a href="'+pageUrl('nhuong-quyen')+'">'+franchiseTitle()+'</a>'
+const partnershipLink=()=>'<a href="'+pageUrl('hop-tac-thuong-mai')+'" '+(page==='hop-tac-thuong-mai'||page==='nhuong-quyen'?'aria-current="page"':'')+'>'+partnershipTitle()+'</a>'
 const corporateTitle=()=>t('Lưu trú chuyên gia & doanh nghiệp','Corporate & Expert Stays','企业及专家住宿')
 const serviceNames=()=>[t('Lan Anh Coffee & Nhà hàng','Lan Anh Coffee & Restaurant','Lan Anh 咖啡厅与餐厅'),t('Khách sạn','Hotels','酒店'),...(language==='zh'?['Lan Anh 美容中心','Lan Anh 匹克球俱乐部','Lan Anh 便利店']:['Lan Anh Beauty Center','Lan Anh Club Pickleball','Lan Anh Mart']),corporateTitle()]
 

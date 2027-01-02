@@ -87,6 +87,7 @@ function render(){
   <div><span class="kicker">${t('Định hướng phát triển · Toàn quốc','Development vision · Vietnam','发展方向 · 越南全国')}</span><h1>${t('Nhượng quyền khách sạn & resort Sala Lan Anh hướng tới chuẩn vận hành 4 sao','Sala Lan Anh expands hotel & resort franchising across Vietnam with a four-star goal','Sala Lan Anh 在越南全国推进以四星级为目标的酒店及度假村加盟计划')} <span aria-hidden="true">💙</span></h1><p>${intro}</p>
   <a class="cta" href="#profile">${t('Hồ sơ & liên hệ','Brochure & contact','加盟资料与联系')} ↓</a>
   <a href="#standards">${t("Xem tiêu chuẩn 4 sao","Four-star criteria","四星级标准")} ↓</a>
+  <a href="${pageUrl('hop-tac-thuong-mai')}">${partnershipTitle()} →</a>
   <a href="#guide">${t('Đánh giá dự án của bạn','Assess your project','评估您的项目')} ↓</a></div>
  </section>
  ${hotelStandards()}
