@@ -99,3 +99,21 @@ test('journal homepage crawler metadata has distinct localized title, real wide 
  }
  const detail=renderNewsArticle(validateNewsSnapshot(raw),raw.articles[0].slug);assert(!detail.includes('property="og:image:width"'));assert(detail.includes('property="og:type" content="article"'))
 })
+
+test('site homepage and journal homepage remain distinct, localized native links without script',()=>{
+ const raw=fixture();for(const l of ['en','zh']){raw.articles[0].locales[l]=locale('TEST '+l);raw.articles[0].cover.alt[l]='TEST '+l}
+ const snapshot=validateNewsSnapshot(raw);
+ for(const [lang,home,journal,label] of [['vi','/','/tin-tuc','Về website SaLa'],['en','/?lang=en','/tin-tuc?lang=en','SaLa website home'],['zh','/?lang=zh','/tin-tuc?lang=zh','返回 SaLa 官网']]){
+  const listing=renderNewsListing(snapshot,{lang}),article=renderNewsArticle(snapshot,snapshot.articles[0].slug,{lang})
+  for(const html of [listing,article]){
+   assert(html.includes('class="journalWebsiteHome" href="'+home+'"'))
+   assert(html.includes(label));assert(html.includes('class="journalWordmark" href="'+journal+'"'))
+   assert(html.includes('aria-hidden="true" focusable="false"><path d="M3 10.5'))
+   assert(!html.includes('javascript:history'))
+  }
+  assert.equal((listing.match(/class="journalWebsiteHome"/g)||[]).length,1)
+  assert.equal((article.match(/class="journalWebsiteHome"/g)||[]).length,2)
+  assert(article.includes('class="journalEndNav"'))
+  assert(listing.includes(lang==='vi'?'Trang tạp chí':lang==='en'?'Journal home':'杂志首页'))
+ }
+})
