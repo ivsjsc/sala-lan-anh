@@ -7,7 +7,8 @@ function projectPanel({name,id},i){
    t('Định hướng ý tưởng: kết hợp nghỉ dưỡng với nhu cầu công tác và gặp gỡ doanh nghiệp. Cảm hứng là sự giao hòa giữa không gian đô thị và thiên nhiên.','Concept direction: combine leisure with business stays and meetings, inspired by the relationship between urban settings and nature.','概念方向：融合休闲、商务住宿与企业会面需求，灵感源于城市环境与自然的交融。')]
  ][i]
  return `<section id="${id}" class="rProject" aria-labelledby="${id}-title">
-  <figure class="resortMockupFrame">${resortMockupVisual(id)}<figcaption class="resortMockupLabel">${resortMockupLabel()}</figcaption></figure>
+  <figure class="resortMockupFrame">${resortMockupVisual(id)}<figcaption class="resortMockupLabel">${resortMockupLabel()}</figcaption>
+   <button type="button" class="rZoom" data-resort-image="${id}" aria-label="${t('Xem hình minh họa','View illustration','查看示意图')} · ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>${t('Xem ảnh','View image','查看图片')}</span></button></figure>
   <div><span class="rLabel">0${i+1} / 02 · ${t('Dự án dự kiến','Planned project','拟议项目')}</span><h2 id="${id}-title">${name}</h2><h3>${content[0]}</h3>
   <strong>${resorts.opening()}</strong><p>${content[1]}</p><p class="rProjectNote">${t('Nội dung minh họa định hướng phát triển; tiện ích, phòng và lịch khai trương chưa được xác nhận.','An illustration of the development direction; facilities, rooms and opening date are not confirmed.','内容展示发展愿景；设施、客房与开业日期尚未确认。')}</p>
   <a class="rTextLink" href="#interest">${t('Hỏi thông tin dự án','Enquire about the project','咨询项目详情')} ↘</a></div>
@@ -17,19 +18,31 @@ function render(){
  $('meta[property="og:image:alt"]').content=t('Ảnh thật sảnh Hotel 10 · Không phải ảnh resort','Actual Hotel 10 lobby · Not a resort photograph','10号酒店大堂实景 · 非度假村照片')
  const enquiry=t('Thông tin & hợp tác','Enquiries & partnerships','咨询与合作')
  $('#resort').innerHTML=`
- <section class="rHero">
-  <div><span class="rBadge">${resorts.opening()}</span>
-   <h1>${t('Không gian nghỉ dưỡng,','A new vision','度假新空间，')}<br><em>${t('tầm nhìn mới','for resort stays','新愿景')}</em></h1>
-   <p>${t('Hai dự án, cùng một khát vọng về trải nghiệm nghỉ dưỡng có chiều sâu.','Two planned projects, one shared aspiration for more meaningful stays.','两个拟议项目，共同探索更有意义的度假体验。')}</p>
-   <div class="rHeroActions"><a class="rBtn" href="#projects">${t('Khám phá dự án','Explore the projects','探索项目')} ↓</a><a class="rBtn rBtnOutline" href="${pageUrl('hop-tac-thuong-mai')}">${t('Trao đổi cơ hội hợp tác','Discuss partnership opportunities','洽谈合作机会')} →</a></div>
+ <section class="rHero" aria-labelledby="resortTitle">
+  <div class="rHeroVisual" role="img" aria-label="${t('Hình minh họa cảnh quan dự án Long An','Long An project landscape illustration','Long An 项目景观示意图')}"></div>
+  <div class="rHeroContent">
+   <span class="rBadge">${t('Bộ sưu tập dự án resort','Resort project collection','度假村项目系列')} · ${year}</span>
+   <h1 id="resortTitle">${t('Tìm về sự','A place to','寻找属于自己的')}<br><em>${t('thảnh thơi','slow down','静谧时光')}</em></h1>
+   <p>${t('Một tầm nhìn nghỉ dưỡng dành cho những khoảnh khắc đáng nhớ, nơi thiên nhiên và nhịp sống hiện đại gặp nhau.','A resort vision for memorable moments, where nature and modern life meet.','探索自然与现代生活交汇的度假愿景，珍藏难忘时光。')}</p>
+   <div class="rHeroActions"><a class="rBtn" href="#projects">${t('Khám phá dự án','Explore the projects','探索项目')} <span aria-hidden="true">↓</span></a><a class="rBtn rBtnOutline" href="${pageUrl('hop-tac-thuong-mai')}">${t('Trao đổi hợp tác','Explore partnerships','洽谈合作')} <span aria-hidden="true">→</span></a></div>
+   <p class="rHeroStatus">${t('Dự án dự kiến · Chưa mở bán, không nhận cọc','Planned projects · No bookings or deposits','拟议项目 · 尚不接受预订或订金')}</p>
   </div>
-  <figure class="rReference"><img src="media/gallery-hotel-10-lobby-overview.webp" alt="${t('Sảnh Hotel 10 hiện hữu','Existing Hotel 10 lobby','10号酒店现有大堂')}" fetchpriority="high"><figcaption>${t('Ảnh thật Hotel 10 · Không phải ảnh dự án resort','Actual Hotel 10 photograph · Not a resort project','10号酒店实景 · 非度假村项目照片')}</figcaption></figure>
+  <div class="rHeroCredit">${t('Long An · Hình minh họa định hướng, không phải ảnh resort thực tế','Long An · Concept illustration, not an actual resort photograph','Long An · 概念示意，并非度假村实景')}</div>
  </section>
+ <div class="rIndex" aria-label="${t('Khám phá trang','Explore this page','探索本页')}">
+  <a href="#vision"><span>01</span>${t('Tầm nhìn','Vision','愿景')}</a>
+  <a href="#projects"><span>02</span>${t('Dự án','Projects','项目')}</a>
+  <a href="#conceptTitle"><span>03</span>${t('Trải nghiệm','Experiences','体验')}</a>
+  <a href="#airport-resort-partnership"><span>04</span>${t('Hợp tác đầu tư','Investment partnerships','投资合作')}</a>
+ </div>
  <section class="rIntro" id="vision">
-  <span class="rLabel">${t('Tầm nhìn phát triển','Development vision','发展愿景')}</span>
-  <h2>${t('Một nhịp nghỉ khác','A slower rhythm','放慢脚步')}</h2>
-  <p>${t('Từ những kỳ lưu trú tại khách sạn và villa, chúng tôi muốn phát triển thêm không gian để mỗi chuyến đi có thể là một khoảng nghỉ, thời gian cho bản thân và những người đi cùng.','Building on our hotels and villas, we want to explore spaces where each journey can offer a pause, time for yourself and the people you travel with.','从酒店与别墅出发，我们希望探索让每一段旅程成为放松时光的空间，与自己及同行者从容相处。')}</p>
+  <div><span class="rLabel">${t('Tầm nhìn phát triển','Development vision','发展愿景')}</span>
+   <h2>${t('Một khoảng nghỉ cho chính mình','A little more time for yourself','留给自己的静谧时光')}</h2></div>
+  <div><p>${t('Mỗi hành trình đều xứng đáng có những khoảnh khắc để dừng lại, hít thở và kết nối. Từ nền tảng khách sạn và villa hiện hữu, Sala hướng đến một thế hệ không gian nghỉ dưỡng mới: tinh tế, gần gũi và hài hòa với cảnh quan bản địa.','Every journey deserves moments to pause, breathe and reconnect. Building on our existing hotels and villas, Sala envisions a new generation of retreats: refined, welcoming and in harmony with the local landscape.','每一段旅程都值得拥有停歇、呼吸与相聚的时光。以现有酒店和别墅为基础，Sala 探索精致、亲切、与本地景观和谐共融的新一代度假空间。')}</p>
+   <a class="rTextLink" href="#projects">${t('Hai điểm đến, hai sắc thái','Two destinations, two distinct moods','两个目的地，两种风情')} ↘</a></div>
  </section>
+ <div id="projects" class="rProjects"><div class="rProjectsHead"><span class="rLabel">${t('Danh mục dự án','Project portfolio','项目组合')}</span><h2>${t('Những điểm đến đang được định hình','Destinations taking shape','正在构想的目的地')}</h2><p>${t('Hai định hướng riêng biệt, cùng hướng đến chất lượng nghỉ dưỡng tinh tế.','Two distinct concepts, one aspiration for thoughtful hospitality.','两种不同构想，同一精致旅居愿景。')}</p></div>
+ ${projects.map(projectPanel).join('')}</div>
  <section class="rConcept" aria-labelledby="conceptTitle">
   <div><span class="rLabel">${t('Định hướng trải nghiệm','Experience concepts','体验愿景')}</span><h2 id="conceptTitle">${t('Không gian cho những nhu cầu khác nhau','Space for different ways to stay','满足不同住宿需求')}</h2></div>
   <div class="rConceptGrid">${[
@@ -39,8 +52,11 @@ function render(){
   ].map(([h,p],i)=>`<article><span>0${i+1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
   <p class="rConceptNote">${t('Đây là các ý tưởng định hướng, không phải danh sách dịch vụ hoặc tiện ích đã xác nhận.','These are development concepts, not a confirmed list of services or amenities.','以上为发展概念，并非已确认的服务或设施清单。')}</p>
  </section>
- <div id="projects" class="rProjects"><div class="rProjectsHead"><span class="rLabel">${t('Danh mục dự án','Project portfolio','项目组合')}</span><h2>${t('Hai điểm đến đang được định hình','Two destinations taking shape','两个正在构想的目的地')}</h2></div>
- ${projects.map(projectPanel).join('')}</div>
+ <section class="rHeritage" aria-labelledby="heritageTitle">
+  <figure class="rReference"><img src="media/gallery-hotel-10-lobby-overview.webp" alt="${t('Sảnh Hotel 10 hiện hữu','Existing Hotel 10 lobby','10号酒店现有大堂')}" loading="lazy" decoding="async"><figcaption>${t('Ảnh thật Hotel 10 · Không phải ảnh dự án resort','Actual Hotel 10 photograph · Not a resort project','10号酒店实景 · 非度假村项目照片')}</figcaption></figure>
+  <div><span class="rLabel">${t('Nền tảng Sala','The Sala foundation','Sala 的基础')}</span><h2 id="heritageTitle">${t('Từ sự hiếu khách đến trải nghiệm nghỉ dưỡng','From hospitality to a resort vision','从待客之道到度假愿景')}</h2><p>${t('Chúng tôi phát triển tầm nhìn nghỉ dưỡng dựa trên kinh nghiệm phục vụ khách tại hệ thống hiện hữu. Khám phá các khách sạn đang hoạt động của Sala trong khi những dự án resort được định hình.','Our resort vision builds on the experience of serving guests across our existing properties. Explore Sala’s operating hotels while the resort concepts take shape.','我们的度假愿景建立在现有住宿服务经验之上。在度假村概念逐步成形期间，欢迎探索 Sala 正在运营的酒店。')}</p>
+  <a class="rTextLink" href="${pageUrl('khach-san')}">${t('Khám phá khách sạn','Explore our hotels','探索酒店')} →</a></div>
+ </section>
  <section class="rStatus"><div>
   <span class="rLabel">${t('Kế hoạch phát triển','Development plan','发展计划')}</span>
   <h2>${resorts.goal()}</h2>
@@ -55,6 +71,19 @@ function render(){
   <a class="rBtn" href="${pageUrl('hop-tac-thuong-mai')}">${t('Trao đổi cơ hội hợp tác','Discuss partnership opportunities','洽谈合作机会')} →</a>
   <div class="rJump">${hotelEmails()}${$('#contact .tel').outerHTML}${$('#contact a[href*="zalo.me"]').outerHTML}</div>
  </section>
- <div class="rReturn"><a class="rTextLink" href="${pageUrl('khach-san')}">← ${t('Khám phá hệ thống khách sạn','Explore our hotels','探索酒店分店')}</a></div>`
+ <div class="rReturn"><a class="rTextLink" href="${pageUrl('khach-san')}">← ${t('Khám phá hệ thống khách sạn','Explore our hotels','探索酒店分店')}</a></div>
+ <dialog class="rImageDialog" aria-labelledby="rImageTitle"><div class="rImageHead"><h2 id="rImageTitle"></h2><button class="rImageClose" type="button" aria-label="${t('Đóng','Close','关闭')}">×</button></div><img alt="" decoding="async"><p>${resortMockupLabel()}</p></dialog>`
+ const viewer=$('.rImageDialog')
+ let trigger=null
+ document.querySelectorAll('[data-resort-image]').forEach(button=>button.addEventListener('click',()=>{
+  const project=projects.find(p=>p.id===button.dataset.resortImage);if(!project)return
+  trigger=button;viewer.querySelector('h2').textContent=project.name
+  const image=viewer.querySelector('img');image.src='media/resort-'+project.id+'-mockup.webp'
+  image.alt=project.name+' · '+resortMockupLabel()
+  viewer.showModal();viewer.querySelector('.rImageClose').focus()
+ }))
+ viewer.querySelector('.rImageClose').addEventListener('click',()=>viewer.close())
+ viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close()})
+ viewer.addEventListener('close',()=>trigger?.focus())
 }
 renderSite()
