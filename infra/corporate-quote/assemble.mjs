@@ -1,0 +1,23 @@
+// Review-only candidate assembly: pass exact verified current modules, preserve all unrelated code.
+import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import crypto from 'node:crypto';
+const [edgePath,adminPath,outDir]=process.argv.slice(2);if(!edgePath||!adminPath||!outDir)throw Error('Usage: node assemble.mjs VERIFIED_EDGE VERIFIED_ADMIN OUT_DIR');
+const local=new URL('.',import.meta.url),read=p=>fs.readFileSync(new URL(p,local),'utf8');
+const common=read('state.mjs').split('const plain=')[0].replace(/^export\s+/gm,'');
+const gateways=read('gateway.mjs').replace(/^import[^\n]+\n/,'').replace(/^export\s+/gm,'');
+const injected='\nconst __corporateQuoteGate=(()=>{\n'+common+'\n'+gateways+'\nreturn {PUBLIC_QUOTE,publicQuoteGateway,adminQuoteMatch,adminQuoteGateway};\n})();\n';
+const exact=(source,needle,replacement)=>{if(source.split(needle).length!==2)throw Error('Unexpected source anchor: '+needle.slice(0,80));return source.replace(needle,replacement)};
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');let edge=fs.readFileSync(edgePath,'utf8'),admin=fs.readFileSync(adminPath,'utf8');const before={edge:sha(edge),admin:sha(admin)};
+edge=exact(edge,'var edge_default = {',injected+'\nvar edge_default = {');edge=exact(edge,'    if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });','    if (url.origin === "https://salalananh.com" && url.pathname === __corporateQuoteGate.PUBLIC_QUOTE) return __corporateQuoteGate.publicQuoteGateway(request, env);\n    if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });');
+const assetData=JSON.stringify({html:read('admin.html'),style:read('admin.css'),script:read('admin-ui.mjs')});
+admin=exact(admin,'async function handleAdminRequest(request, env, read, sessionHeaders) {',injected+'\nconst __corporateQuoteAssets='+assetData+';\nasync function handleAdminRequest(request, env, read, sessionHeaders) {');
+admin=exact(admin,'  if (gate instanceof Response) return gate;\n  if (contentRouteMatches(request)) {','  if (gate instanceof Response) return gate;\n  if (__corporateQuoteGate.adminQuoteMatch(request)) {\n    const actor = gate ?? await accessIdentity(request, env, read);\n    return __corporateQuoteGate.adminQuoteGateway(request, env, actor, canManageAccounts(actor, env), __corporateQuoteAssets);\n  }\n  if (contentRouteMatches(request)) {');
+const marker='var editorAssets = ',i=admin.indexOf(marker)+marker.length,j=admin.indexOf('\n',i);if(i<marker.length)throw Error('missing admin assets');
+const assets=vm.runInNewContext('('+admin.slice(i,j).trim().replace(/;$/,'')+')');let shell=assets['module-shell.mjs'],app=assets['app.mjs'];
+shell=exact(shell," accounts:{label:'Tài khoản & phân quyền'", " quotes:{label:'Yêu cầu báo giá',path:'/sala/yeu-cau'},\n accounts:{label:'Tài khoản & phân quyền'");
+app=exact(app,"['accounts','/sala/tai-khoan','Tài khoản & phân quyền']","['quotes','/sala/yeu-cau','Yêu cầu báo giá'],['accounts','/sala/tai-khoan','Tài khoản & phân quyền']");
+assets['module-shell.mjs']=shell;assets['app.mjs']=app;
+admin=admin.slice(0,i)+JSON.stringify(assets)+';'+admin.slice(j);
+admin=exact(admin,'accounts: canManageAccounts(identity, env) };','accounts: canManageAccounts(identity, env), quotes: canManageAccounts(identity, env) };');
+const navNeedle='highAdmin ? \'<a href="/sala/tai-khoan">';
+admin=exact(admin,navNeedle,'highAdmin ? \'<a href="/sala/yeu-cau">Yêu cầu báo giá</a><a href="/sala/tai-khoan">');
+fs.mkdirSync(outDir,{recursive:true});fs.writeFileSync(path.join(outDir,'salalananh-brand-edge.candidate.mjs'),edge);fs.writeFileSync(path.join(outDir,'sala-admin.candidate.mjs'),admin);fs.writeFileSync(path.join(outDir,'sala-quote-state.candidate.mjs'),read('state.mjs'));console.log(JSON.stringify({before,after:{edge:sha(edge),admin:sha(admin),state:sha(read('state.mjs'))}},null,2));

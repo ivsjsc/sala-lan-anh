@@ -132,3 +132,6 @@
 .compare th,.compare td{padding:10px 6px;text-align:left;vertical-align:top;border-bottom:1px solid #c6bda9}
 .compare thead{background:#103935;color:white}
 .compare tr>:first-child{width:25%}
+#quoteReceipt{background:#edf6ed;border:1px solid #9bbba4;color:#205c3f;padding:14px;border-radius:7px;overflow-wrap:anywhere;font-weight:600}
+#quoteForm #quoteNew{background:#fff;color:#102f45;border:1px solid #b8b2a1;padding:10px 16px}
+#quoteForm #quoteSubmit:disabled{opacity:.6;cursor:not-allowed}
