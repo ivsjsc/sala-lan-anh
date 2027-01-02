@@ -82,8 +82,20 @@ test('journal share fallback is per-story, localized and canonical; SaLa feature
  assert(html.includes('value="https://salalananh.com/tin-tuc/san-bay-long-thanh-cap-nhat-2027?lang=en"'))
  assert(!html.includes('newsShareOptions'));assert(!html.includes('https://wa.me/?text='))
  const detail=renderNewsArticle(validateNewsSnapshot(f),f.articles[0].slug,{lang:'en'});assert(detail.includes('<div class="newsShare newsShareDetail"'));assert(detail.includes('mailto:?subject='));assert(!detail.includes('newsShareOptions'));assert(detail.includes('property="og:url" content="https://salalananh.com/tin-tuc/san-bay-long-thanh-cap-nhat-2027?lang=en"'))
- assert(!detail.includes('<script src="https://'));assert(!detail.includes('facebook.com/sharer'));assert(!detail.includes('utm_source'))
+ assert(!detail.includes('<script src="https://'));assert(detail.includes('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent('https://salalananh.com/tin-tuc/san-bay-long-thanh-cap-nhat-2027?lang=en')));assert(!detail.includes('message='));assert(!detail.includes('quote='));assert(!detail.includes('utm_source'))
  f.articles.pop();const fallback=JSON.parse(render(f).match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]);assert.deepEqual(fallback.featured,['san-bay-long-thanh-cap-nhat-2027','dong-nai-cuoi-tuan-trai-nghiem','cam-nang-cat-tien','am-thuc-dong-nai'])
  f.articles.push({...article(sala,'travel')});assert(!JSON.parse(render(f).match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]).featured.includes(sala))
  f.articles.push({...article('another-sala-story','sala')});const override=JSON.parse(render(f,{schemaVersion:1,featuredBriefSlug:'another-sala-story'}).match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]);assert.equal(override.featured[2],'another-sala-story')
+})
+
+test('journal homepage crawler metadata has distinct localized title, real wide authorized image and canonical root',async()=>{
+ const raw=fixture(),expected=[['vi','SaLa Journal – Tin tức &amp; Cẩm nang Đồng Nai','vi_VN'],['en','SaLa Journal – Dong Nai news &amp; travel guides','en_US'],['zh','SaLa Journal – 同奈新闻与旅行指南','zh_CN']]
+ for(const [l,title,loc] of expected){
+  const canonical='https://salalananh.com/tin-tuc'+(l==='vi'?'':'?lang='+l)
+  const res=await handleNewsRoute(new Request(canonical,{headers:{'user-agent':'facebookexternalhit/1.1'}}),async()=>raw);assert.equal(res.status,200);const h=await res.text()
+  for(const [k,v] of [['type','website'],['title',title],['url',canonical],['locale',loc],['site_name','Sala Lan Anh Hotel &amp; Villas'],['image','https://salalananh.com/media/news-photo-stay.jpg'],['image:type','image/jpeg'],['image:width','1280'],['image:height','854']])assert(h.includes('property="og:'+k+'" content="'+v+'"'),k)
+  assert(h.includes('property="og:description" content="'));assert(h.includes('property="og:image:alt" content="'));assert(h.includes('name="twitter:card" content="summary_large_image"'));assert(h.includes('name="twitter:image" content="https://salalananh.com/media/news-photo-stay.jpg"'));assert(h.includes('<link rel="canonical" href="'+canonical+'"'))
+  assert(!h.includes('property="article:published_time"'));assert(!h.includes('property="og:title" content="TEST'))
+ }
+ const detail=renderNewsArticle(validateNewsSnapshot(raw),raw.articles[0].slug);assert(!detail.includes('property="og:image:width"'));assert(detail.includes('property="og:type" content="article"'))
 })

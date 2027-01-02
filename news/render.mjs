@@ -21,6 +21,9 @@ function editorialOrder(articles,settings=null){
  return rows
 }
 const translations={
+ listingShareTitle:['SaLa Journal – Tin tức & Cẩm nang Đồng Nai','SaLa Journal – Dong Nai news & travel guides','SaLa Journal – 同奈新闻与旅行指南'],
+ listingShareDescription:['Khám phá Đồng Nai, sân bay Long Thành, điểm đến, văn hóa địa phương và kinh nghiệm công tác, lưu trú cùng SaLa Journal.','Explore Dong Nai, Long Thanh Airport, local destinations and culture, plus practical business and accommodation guides from SaLa Journal.','通过 SaLa Journal 探索同奈、隆城机场、地方景点与文化，并获取商务出行和住宿实用指南。'],
+ listingImageAlt:['Không gian lưu trú thực tế tại SaLa Lan Anh Hotel 10, STC Long Thành.','Actual guest room at SaLa Lan Anh Hotel 10, STC Long Thanh.','SaLa Lan Anh Hotel 10（STC龙城）实景客房。'],
  listingTitle:['Đồng Nai & những hành trình','Đồng Nai & the journeys beyond','同奈与旅途'],
  listingDescription:['Cẩm nang hữu ích về du lịch, cuộc sống, sân bay Long Thành, công tác và lưu trú: những thông tin thiết thực để mỗi chuyến đi tốt hơn.','An editorial guide to travel, local life, Long Thanh Airport, business and stays, with practical information for a better journey.','聚焦旅游、当地生活、隆城机场、商务出行与住宿的实用指南，让每一段旅程更加从容。'],
  eyebrow:['TẠP CHÍ SALA LAN ANH','THE SALA LAN ANH JOURNAL','SALA LAN ANH 品牌杂志'],
@@ -32,6 +35,7 @@ const translations={
  back:['← Tất cả tin tức','← All news','← 全部新闻'],related:['Xem thêm','More stories','更多文章'],
  missing:['Bài viết hiện chưa có bản dịch. Đang hiển thị tiếng Việt.','No translation is available yet. Showing the Vietnamese original.','暂未提供此语言的译文，目前显示越南语原文。'],
  copy:['Sao chép liên kết','Copy link','复制链接'],copied:['Đã sao chép','Copied','已复制'],share:['Chia sẻ','Share','分享'],
+ shareFacebook:['Chia sẻ qua Facebook','Share on Facebook','分享到 Facebook'],shareSuggestion:['Nội dung gợi ý (có thể sửa)','Suggested caption (editable)','建议文案（可编辑）'],shareCopySuggestion:['Sao chép nội dung gợi ý','Copy suggested caption','复制建议文案'],shareCopiedSuggestion:['Đã sao chép. Dán và chỉnh sửa khi đăng trên Facebook.','Copied. Paste and edit in Facebook before sharing.','已复制。请在 Facebook 中粘贴并编辑后分享。'],shareCloseSuggestion:['Đóng lời gợi ý','Close suggestion','关闭建议'],shareManualSuggestion:['Chọn và sao chép nội dung bên dưới.','Select and copy the suggested text below.','选中并复制下方建议文案。'],
  shareDevice:['Chia sẻ qua ứng dụng','Share via apps','通过应用分享'],shareEmail:['Gửi qua email','Email','电子邮件'],
  shareManual:['Chọn và sao chép liên kết để chia sẻ.','Select and copy the link to share.','选中并复制链接进行分享。'],
  sharePaste:['Đã sao chép. Dán liên kết vào','Link copied. Paste it into','已复制。请将链接粘贴到'],
@@ -97,10 +101,11 @@ function img(cover,loading='lazy'){
 }
 function articleSummary(a){return {slug:a.slug,category:a.category,section:sectionFor(a),authorLabel:a.authorLabel,cover:a.cover,publishedAt:a.publishedAt,locales:Object.fromEntries(Object.entries(a.locales).map(([l,v])=>[l,{title:v.title,description:v.description,shareTitle:v.shareTitle,shareDescription:v.shareDescription}]))}}
 function shareMarkup(a,l,detail=false){const i=localeMeta[l].i,d=a.locales[l]||a.locales.vi,permalink=origin+langPath(pathOf(a),a.locales[l]?l:'vi'),email='mailto:?subject='+encodeURIComponent(d.shareTitle||d.title)+'&body='+encodeURIComponent((d.shareDescription||d.description)+'\n\n'+permalink)
- const icon=(href,key,label,path)=>'<a class="newsShareIconButton" href="'+esc(href)+'" data-share-action="'+key+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></a>'
+ const icon=(href,key,label,path)=>'<a class="newsShareIconButton" href="'+esc(href)+'" data-share-action="'+key+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+(key==='facebook'?' target="_blank" rel="noopener noreferrer"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></a>'
+ const facebook=icon('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(permalink),'facebook',translations.shareFacebook[i],'<path fill="currentColor" d="M14.2 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.7V3.7a22 22 0 0 0-2.5-.2C12.5 3.5 11 5 11 7.7v2.2H8.3V13H11v8z"/>')
  const mail=icon(email,'email',translations.shareEmail[i],'<rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/>')
  const chain=icon(permalink,'copy',translations.copy[i],'<path d="m10 13 4-4m-5 7-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2-1 2-2a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>')
- return '<div class="newsShare'+(detail?' newsShareDetail':'')+'" data-share-slug="'+esc(a.slug)+'" role="group" aria-label="'+esc(translations.share[i]+': '+d.title)+'"><div class="newsShareIcons">'+(detail?mail:'')+chain+'</div><noscript><label class="newsManualLabel">'+esc(translations.shareManual[i])+'<input class="newsShareManual" type="text" readonly value="'+esc(permalink)+'"></label></noscript></div>'
+ return '<div class="newsShare'+(detail?' newsShareDetail':'')+'" data-share-slug="'+esc(a.slug)+'" role="group" aria-label="'+esc(translations.share[i]+': '+d.title)+'"><div class="newsShareIcons">'+(detail?facebook+mail:'')+chain+'</div><noscript><label class="newsManualLabel">'+esc(translations.shareManual[i])+'<input class="newsShareManual" type="text" readonly value="'+esc(permalink)+'"></label></noscript></div>'
 }
 function card(a,l='vi',variant='normal'){
  const i=localeMeta[l].i,d=a.locales[l]||a.locales.vi,cover=a.cover?{...a.cover,alt:{vi:a.cover.alt[l]||a.cover.alt.vi}}:null,href=langPath(pathOf(a),l)
@@ -127,11 +132,11 @@ function bodyBlocks(blocks){return blocks.map(b=>{
  if(b.type==='list'){let tag=b.ordered?'ol':'ul';return '<'+tag+'>'+b.items.map(x=>'<li>'+sourceText(x)+'</li>').join('')+'</'+tag+'>'}
  return '<figure><img loading="lazy" decoding="async" src="'+esc(b.url)+'" alt="'+esc(b.alt)+'">'+(b.caption?'<figcaption>'+esc(b.caption)+'</figcaption>':'')+'</figure>'
 }).join('')}
-function head({title,description,canonical,shareTitle=title,shareDescription=description,image='/sala5.jpg',imageAlt='Sala Lan Anh',article,empty=false,previewOnly=false,lang='vi',alternates=[]}){
+function head({title,description,canonical,shareTitle=title,shareDescription=description,image='/sala5.jpg',imageAlt='Sala Lan Anh',imageDimensions=null,imageMime=null,article,empty=false,previewOnly=false,lang='vi',alternates=[]}){
  const absolute=origin+image
  return '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+
  '<meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'">'+(empty||previewOnly?'<meta name="robots" content="noindex,follow">':'')+
- alternates.map(([l,url])=>'<link rel="alternate" hreflang="'+esc(localeMeta[l].html)+'" href="'+esc(url)+'">').join('')+'<meta property="og:type" content="'+(article?'article':'website')+'"><meta property="og:title" content="'+esc(shareTitle)+'"><meta property="og:description" content="'+esc(shareDescription)+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:site_name" content="'+esc(brand)+'"><meta property="og:locale" content="'+esc(localeMeta[lang].og)+'"><meta property="og:image" content="'+esc(absolute)+'"><meta property="og:image:alt" content="'+esc(imageAlt)+'"><meta name="twitter:card" content="'+(image==='/sala5.jpg'?'summary':'summary_large_image')+'"><meta name="twitter:title" content="'+esc(shareTitle)+'"><meta name="twitter:description" content="'+esc(shareDescription)+'"><meta name="twitter:image" content="'+esc(absolute)+'"><meta name="twitter:image:alt" content="'+esc(imageAlt)+'">'+
+ alternates.map(([l,url])=>'<link rel="alternate" hreflang="'+esc(localeMeta[l].html)+'" href="'+esc(url)+'">').join('')+'<meta property="og:type" content="'+(article?'article':'website')+'"><meta property="og:title" content="'+esc(shareTitle)+'"><meta property="og:description" content="'+esc(shareDescription)+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:site_name" content="'+esc(brand)+'"><meta property="og:locale" content="'+esc(localeMeta[lang].og)+'"><meta property="og:image" content="'+esc(absolute)+'"><meta property="og:image:alt" content="'+esc(imageAlt)+'">'+(imageMime?'<meta property="og:image:type" content="'+esc(imageMime)+'">':'')+(imageDimensions?'<meta property="og:image:width" content="'+esc(imageDimensions[0])+'"><meta property="og:image:height" content="'+esc(imageDimensions[1])+'">':'')+'<meta name="twitter:card" content="'+(image==='/sala5.jpg'?'summary':'summary_large_image')+'"><meta name="twitter:title" content="'+esc(shareTitle)+'"><meta name="twitter:description" content="'+esc(shareDescription)+'"><meta name="twitter:image" content="'+esc(absolute)+'"><meta name="twitter:image:alt" content="'+esc(imageAlt)+'">'+
  (article?'<meta property="article:published_time" content="'+esc(article.publishedAt)+'"><meta property="article:modified_time" content="'+esc(article.updatedAt)+'">':'')+
  '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Sala Lan Anh News" href="/tin-tuc/feed.xml"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/news.css">'
 }
@@ -140,12 +145,12 @@ function shell(meta,body,data,structured){
 }
 export function renderNewsListing(snapshot,{previewOnly=false,lang='vi',section='home',settings=null}={}){
  const a=snapshot.articles,l=localeMeta[lang]?lang:'vi',i=localeMeta[l].i,active=['home','all',...Object.keys(sections)].includes(section)?section:'home'
- const title=translations.listingTitle[i]+' | Sala Lan Anh',description=translations.listingDescription[i],canonical=origin+langPath('/tin-tuc',l)
+ const title=translations.listingShareTitle[i],description=translations.listingShareDescription[i],canonical=origin+langPath('/tin-tuc',l)
  const mast=journalHeader(l,a,active,true)
  const rows=active==='all'?a:a.filter(x=>sectionFor(x)===active)
  const body=mast+(a.length?(active==='home'?journalHome(a,l,settings):'<section class="newsListing"><h2>'+esc(active==='all'?translations.allStories[i]:sections[active][i])+'</h2><div class="newsCards">'+rows.map(x=>card(x,l)).join('')+'</div></section>'):'<section class="newsListing"><div class="newsEmpty"><span class="newsEyebrow">SALA LAN ANH</span><h2>'+esc(translations.empty[i])+'</h2><p>'+esc(translations.emptyText[i])+'</p>'+visibleLink('/khach-san','Khám phá khách sạn →')+'</div></section>')
  const alternates=languages.map(k=>[k,origin+langPath('/tin-tuc',k)])
- return shell({title,description,canonical,empty:!a.length,previewOnly,lang:l,alternates},body,{kind:'listing',translations,labels,sections,active,featured:editorialOrder(a,settings).map(x=>x.slug),publishedAt:snapshot.publishedAt,settings:settings&&settings.schemaVersion===1?settings:null,articles:a.map(articleSummary)},null)
+ return shell({title,description,canonical,image:'/media/news-photo-stay.jpg',imageAlt:translations.listingImageAlt[i],imageDimensions:[1280,854],imageMime:'image/jpeg',empty:!a.length,previewOnly,lang:l,alternates},body,{kind:'listing',translations,labels,sections,active,featured:editorialOrder(a,settings).map(x=>x.slug),publishedAt:snapshot.publishedAt,settings:settings&&settings.schemaVersion===1?settings:null,articles:a.map(articleSummary)},null)
 }
 export function renderNewsArticle(snapshot,slug,{previewOnly=false,lang='vi'}={}){
  const a=snapshot.articles.find(x=>x.slug===slug);if(!a)return null

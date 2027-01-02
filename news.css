@@ -74,3 +74,12 @@ body[data-page="tin-tuc"]>header{display:none}.newsShell{padding-top:25px;width:
 .newsShare .newsCopyStatus{position:absolute;z-index:2;top:100%;right:0;width:max-content;max-width:min(260px,80vw);margin:3px 0 0;padding:6px 9px;border-radius:5px;background:#193a4a;color:#fff;font:400 12px/1.45 var(--ui);box-shadow:0 2px 10px #122f4530;overflow-wrap:anywhere}
 .newsShare .newsCopyStatus:empty{display:none}.newsShare .newsCopyStatus a{color:#fff;text-decoration:underline}.newsShareManual{width:100%;max-width:250px;min-width:0;box-sizing:border-box;font:400 11px/1.4 var(--ui);margin-top:5px}.newsManualLabel{display:block;white-space:normal;font-size:11px}.newsCard .newsShare .newsCopyStatus{left:0;right:auto;max-width:min(100%,220px)}
 @media(max-width:650px){.newsShare .newsShareIconButton{width:44px;height:44px;min-height:44px;min-width:44px;flex-basis:44px}.newsShareIcons{gap:5px}.newsBylineRow{gap:8px}.newsBylineRow .newsShare{margin-left:auto}.newsCard .newsShare .newsShareIconButton{width:36px;height:36px;min-height:36px;min-width:36px;flex-basis:36px}.newsShare .newsCopyStatus{max-width:min(225px,75vw)}}
+
+/* Caption suggestion is optional, editable, and appears only after opening Facebook. */
+.newsShareSuggestion{width:min(270px,76vw);margin-top:7px;padding:8px;border:1px solid #d3d1c9;border-radius:7px;background:#fffdf7;color:#294451}
+.newsShareSuggestion label{display:block;font:500 11px/1.4 var(--ui)}
+.newsShareSuggestion textarea{display:block;width:100%;min-width:0;box-sizing:border-box;resize:vertical;height:auto;min-height:44px;font:400 12px/1.4 var(--ui);margin-top:4px;padding:5px;border:1px solid #d3d1c9;border-radius:4px;background:#fff;color:#294451}
+.newsSuggestionActions{display:flex;justify-content:space-between;align-items:center;gap:4px;margin:5px 0 0}
+.newsShareSuggestion button{border:1px solid #d3d1c9;border-radius:4px;background:#fff;color:#294451;font:500 12px/1.4 var(--ui);min-height:34px;padding:3px 7px;white-space:normal;cursor:pointer}.newsSuggestionActions button:last-child{min-width:34px}
+.newsShareSuggestion .newsSuggestionNote{font:400 11px/1.4 var(--ui);color:#294451;margin:3px 0 0}.newsSuggestionNote:empty{display:none}
+@media(max-width:650px){.newsShareSuggestion button{min-height:44px}.newsSuggestionActions button:last-child{min-width:44px}}
