@@ -382,3 +382,19 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 
 #contact .footerPolicies .footerHelpCenter{font-weight:650;color:#f1d398;margin:0 0 6px;text-decoration:underline}
 .helpContactLink{display:block;color:inherit;font-size:14px;line-height:1.5;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+
+/* Hotels is the first discovery destination in the primary navigation. */
+header nav>a.hotelPriority{
+ gap:6px;justify-content:center;padding:0 10px;min-height:40px;border:1px solid #d5b37b;
+ border-radius:5px;font-weight:700;color:#ffe1ae;text-decoration:none;background:rgba(213,179,123,.09)
+}
+header nav>a.hotelPriority:is(:hover,:focus-visible){background:rgba(213,179,123,.24);color:#fff4dd}
+header nav>a.hotelPriority[aria-current="page"]{color:#09263b;background:#eac88d;border-color:#eac88d;text-decoration:none}
+header nav>a.hotelPriority[aria-current="page"]:is(:hover,:focus-visible){background:#f4d8a5;color:#09263b}
+@media(min-width:1151px) and (max-width:1320px){
+ header nav{gap:8px}
+ header nav>a.hotelPriority{padding-inline:8px}
+}
+@media(max-width:1150px){
+ header.open nav>a.hotelPriority{justify-content:flex-start;min-height:44px;padding-inline:12px}
+}
