@@ -11,11 +11,34 @@ function newsMedia(cover,loading='lazy'){
  const e=nEl('img');e.src=cover.url;e.alt=cover.alt[language]||cover.alt.vi;e.loading=loading;e.decoding='async';return e
 }
 const sectionName=a=>t(...(news.sections?.[a.section]||news.labels[a.category]))
+// A canonical, language-aware permalink only: never forward current query parameters, tracking or credentials.
+function newsPermalink(a){const u=new URL('/tin-tuc/'+a.slug,'https://salalananh.com');if(language!=='vi'&&a.locales[language])u.searchParams.set('lang',language);return u.href}
+function newsShareControl(a){
+ const data=newsLocal(a),permalink=newsPermalink(a),shareData={title:data.shareTitle||data.title,text:data.shareDescription||data.description,url:permalink}
+ const details=nEl('details',undefined,'newsShare');details.dataset.shareSlug=a.slug
+ const summary=nEl('summary');summary.setAttribute('aria-label',newsText('share')+': '+data.title);const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('class','newsShareIcon');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.innerHTML='<path d="M12 15V3m-5 5 5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>';summary.append(icon,nEl('span',newsText('share')))
+ const panel=nEl('div',undefined,'newsShareOptions'),status=nEl('p',undefined,'newsCopyStatus');status.setAttribute('role','status');status.setAttribute('aria-live','polite')
+ let manual=null
+ const showManual=()=>{if(!manual){manual=nEl('input',undefined,'newsShareManual');manual.type='text';manual.readOnly=true;manual.value=permalink;manual.setAttribute('aria-label',newsText('copy'));panel.insertBefore(manual,status)}manual.focus();manual.select()}
+ const platformHomes={Facebook:'https://www.facebook.com/',Zalo:'https://chat.zalo.me/',Messenger:'https://www.messenger.com/',LinkedIn:'https://www.linkedin.com/feed/'}
+ const copy=async(name='')=>{try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(permalink);status.textContent=name?newsText('sharePaste')+' '+name+'. ':newsText('copied');if(name&&platformHomes[name]){const open=nLink(platformHomes[name],newsText('shareOpen')+' '+name);open.target='_blank';open.rel='noopener noreferrer';status.append(open)}}catch{status.textContent=newsText('shareManual');showManual()}}
+ const btn=(label,action)=>{const b=nEl('button',label);b.type='button';b.onclick=action;return b}
+ let native=false;try{native=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(shareData))}catch{}
+ if(native)panel.append(btn(newsText('shareDevice'),async()=>{try{await navigator.share(shareData);status.textContent=''}catch(e){status.textContent=e?.name==='AbortError'?newsText('shareCanceled'):newsText('shareFallback')}}))
+ panel.append(btn(newsText('copy'),()=>copy()))
+ // SDK-free, explicit copy/paste options avoid unverified platform deep links and tracking scripts.
+ const channels=nEl('div',undefined,'newsShareChannels');for(const name of Object.keys(platformHomes))channels.append(btn(newsText('shareFor')+' '+name,()=>copy(name)));panel.append(channels)
+ const wa=nLink('https://wa.me/?text='+encodeURIComponent(shareData.title+'\n'+permalink),'WhatsApp');wa.target='_blank';wa.rel='noopener noreferrer';panel.append(wa);
+ panel.append(nLink('mailto:?subject='+encodeURIComponent(shareData.title)+'&body='+encodeURIComponent(shareData.text+'\n\n'+permalink),newsText('shareEmail')),status)
+ details.append(summary,panel);details.addEventListener('toggle',()=>{if(details.open)for(const opened of document.querySelectorAll('.newsShare[open]'))if(opened!==details)opened.open=false})
+ details.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){details.open=false;summary.focus();e.stopPropagation()}})
+ return details
+}
 function newsCard(a,variant='normal'){
  const card=nEl('article',undefined,'newsCard journal-'+variant);card.dataset.category=a.category;card.dataset.section=a.section||a.category;card.dataset.slug=a.slug
  const data=newsLocal(a),link=nLink(newsPath(a),undefined,'newsCardMedia');link.append(newsMedia(a.cover,variant==='lead'?'eager':'lazy'));link.setAttribute('aria-label',data.title)
  const body=nEl('div'),meta=nEl('small',sectionName(a),'newsMeta'),time=nEl('time',newsDate(a.publishedAt));time.dateTime=a.publishedAt;const by=nEl('small',(a.authorLabel||'SaLa Journal')+' · ','journalByline');by.append(time)
- const heading=nEl('h2');heading.append(nLink(newsPath(a),data.title));body.append(meta,heading);if(variant!=='brief')body.append(nEl('p',data.description));body.append(by);card.append(link,body);return card
+ const heading=nEl('h2');heading.append(nLink(newsPath(a),data.title));body.append(meta,heading);if(variant!=='brief')body.append(nEl('p',data.description));body.append(by,newsShareControl(a));card.append(link,body);return card
 }
 function newsCards(items){const e=nEl('div',undefined,'newsCards');for(const a of items)e.append(newsCard(a));return e}
 function journalHead(active='home',sectionKeys=[],input=null,article=null){const mast=nEl('header',undefined,'journalMasthead'),top=nEl('div',undefined,'journalTopline');const left=nEl('div',undefined,'journalBrandDate');left.append(nLink(pageUrl('index'),'SaLa Lan Anh'),nEl('span',' | '),nEl('time',new Intl.DateTimeFormat(t('vi-VN','en-US','zh-CN'),{weekday:'long',day:'numeric',month:'numeric',year:'numeric',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date())));const logo=nLink(pageUrl('tin-tuc'),undefined,'journalWordmark'),title=nEl(article?'span':'h1','SaLa ','journalWordmarkTitle');title.append(nEl('em','Journal'));logo.append(title,nEl('small',newsText('tagline')));const right=nEl('div',undefined,'journalTopRight'),search=nEl('div',undefined,'journalSearch');if(input){input.id='journal-search';search.append(input)}else search.append(nLink(pageUrl('tin-tuc')+'#journal-search',newsText('search')));const langs=nEl('div',undefined,'journalLang');for(const k of ['vi','en','zh']){const href=new URL(article?'/tin-tuc/'+article.slug:'/tin-tuc',location.origin);href.searchParams.set('lang',k);if(!article&&active!=='home')href.searchParams.set('section',active);const a=nLink(href.pathname+href.search,({vi:'VI',en:'EN',zh:'中文'})[k]);if(k===language)a.setAttribute('aria-current','true');langs.append(a)}right.append(search,langs);top.append(left,logo,right);mast.append(top);return mast}
@@ -52,10 +75,7 @@ function newsArticle(){
  const head=nEl('div',undefined,'newsArticleHead'),meta=nEl('small',t(...news.labels[a.category]),'newsMeta'),by=nEl('p',(a.authorLabel||'Sala Lan Anh')+' · ','newsByline'),time=nEl('time',newsDate(a.publishedAt));time.dateTime=a.publishedAt;by.append(time)
  head.append(meta,nEl('h1',data.title),nEl('p',data.description,'newsDek'),by)
  if(missing){const note=nEl('p',newsText('missing'),'newsLanguageNote');note.lang=t('vi','en','zh-Hans');head.append(note)}
- const share=nEl('div',undefined,'newsShare'),shareButton=nEl('button',newsText('copy'));shareButton.type='button';const status=nEl('span',undefined,'newsCopyStatus');status.setAttribute('role','status')
- const canonical=new URL('/tin-tuc/'+a.slug,location.origin);if(a.locales[language])canonical.searchParams.set('lang',language)
- shareButton.onclick=async()=>{try{await navigator.clipboard.writeText(canonical.href);status.textContent=newsText('copied')}catch{let inp=nEl('input');inp.readOnly=true;inp.value=canonical.href;inp.setAttribute('aria-label',newsText('copy'));share.append(inp);inp.focus();inp.select()}}
- share.append(shareButton,status);head.append(share);article.append(crumb,head)
+ head.append(newsShareControl(a));article.append(crumb,head)
  if(a.cover){const cover=nEl('figure',undefined,'newsArticleCover');cover.append(newsMedia(a.cover,'eager'));if(a.cover.assetId?.startsWith('magazine-ai-'))cover.append(nEl('figcaption',newsText('illustration')));else if(a.cover.assetId?.startsWith('magazine-photo-')||a.cover.assetId?.startsWith('news-')&&a.cover.assetId!=='news-brand-cover')cover.append(nEl('figcaption',a.cover.alt[language]||a.cover.alt.vi));article.append(cover)}
  const prose=nEl('div',undefined,'newsProse');appendBlocks(prose,data.blocks);article.append(prose)
  const mast=journalHead('home',news.sectionsAvailable||[],null,a),nav=nEl('nav',undefined,'journalNav');nav.setAttribute('aria-label',newsText('sections'));for(const k of ['home',...(news.sectionsAvailable||[]),'all']){const u=new URL(pageUrl('tin-tuc'),location.origin);if(k!=='home')u.searchParams.set('section',k);nav.append(nLink(u.pathname+u.search,k==='home'?newsText('home'):k==='all'?newsText('allStories'):t(...news.sections[k])))}$('#newsContent').replaceChildren(mast,nav,article)

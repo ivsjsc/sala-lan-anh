@@ -63,3 +63,27 @@ test('journal front page groups real published articles into editorial lanes and
  const home=await handleNewsRoute(new Request('https://salalananh.com/tin-tuc?lang=en'),async()=>f,async()=>q);const h=await home.text();assert(h.includes('class="journalFeatured"'));assert(h.includes('class="journalQuote"'));assert(h.includes('Read to understand.'));assert(h.includes('Long Thanh in focus'));assert(h.includes('SaLa Journal'));assert(h.includes('journalBrandDate'));assert(h.includes('journalWordmarkTitle'));const sec=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc?section=airport&lang=en'),async()=>f,async()=>q)).text();assert.equal((sec.match(/data-slug=/g)||[]).length,1);assert(!sec.includes('class="journalQuote"'));
  const bad={...q,text:{...q.text,en:'<script>alert(1)</script>'}};const escaped=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc?lang=en'),async()=>f,async()=>bad)).text();assert(!escaped.includes('<script>alert(1)</script>'));const hidden=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc'),async()=>f,async()=>({...q,enabled:false}))).text();assert(!hidden.includes('class="journalQuote"'));const fallback=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc'),async()=>f,async()=>{throw Error('offline')})).text();assert(fallback.includes('journalFeatured')&&!fallback.includes('class="journalQuote"'));
 })
+
+test('journal share fallback is per-story, localized and canonical; SaLa feature pins only to upper-right brief',()=>{
+ const f=fixture(),sala='sala-lan-anh-hanh-trinh-luu-tru-va-phat-trien'
+ f.articles=[
+ {...article('san-bay-long-thanh-cap-nhat-2027','travel')},
+ {...article('dong-nai-cuoi-tuan-trai-nghiem','travel')},
+ {...article('cam-nang-cat-tien','travel')},
+ {...article('am-thuc-dong-nai','travel')},
+ {...article(sala,'sala')}
+ ];f.articles[0].locales.en=locale('Airport feature');f.articles[0].cover.alt.en='Airport illustration';
+ const render=(x,settings)=>renderNewsListing(validateNewsSnapshot(x),{lang:'en',settings})
+ const html=render(f),data=JSON.parse(html.match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1])
+ assert.deepEqual(data.featured,['san-bay-long-thanh-cap-nhat-2027','dong-nai-cuoi-tuan-trai-nghiem',sala,'cam-nang-cat-tien'])
+ assert(html.includes('class="newsCard journal-brief" data-category="sala" data-section="sala" data-slug="'+sala+'"'))
+ assert.equal((html.match(/<article class="newsCard /g)||[]).length,(html.match(/<details class="newsShare" data-share-slug=/g)||[]).length)
+ assert(html.includes('value="https://salalananh.com/tin-tuc/'+sala+'"'))
+ assert(html.includes('value="https://salalananh.com/tin-tuc/san-bay-long-thanh-cap-nhat-2027?lang=en"'))
+ assert(html.includes('mailto:?subject='));assert(html.includes('https://wa.me/?text='))
+ const detail=renderNewsArticle(validateNewsSnapshot(f),f.articles[0].slug,{lang:'en'});assert(detail.includes('<details class="newsShare"'));assert(detail.includes('property="og:url" content="https://salalananh.com/tin-tuc/san-bay-long-thanh-cap-nhat-2027?lang=en"'))
+ assert(!detail.includes('<script src="https://'));assert(!detail.includes('facebook.com/sharer'));assert(!detail.includes('utm_source'))
+ f.articles.pop();const fallback=JSON.parse(render(f).match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]);assert.deepEqual(fallback.featured,['san-bay-long-thanh-cap-nhat-2027','dong-nai-cuoi-tuan-trai-nghiem','cam-nang-cat-tien','am-thuc-dong-nai'])
+ f.articles.push({...article(sala,'travel')});assert(!JSON.parse(render(f).match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]).featured.includes(sala))
+ f.articles.push({...article('another-sala-story','sala')});const override=JSON.parse(render(f,{schemaVersion:1,featuredBriefSlug:'another-sala-story'}).match(/<script id="newsData" type="application\/json">([^<]+)<\/script>/)[1]);assert.equal(override.featured[2],'another-sala-story')
+})
