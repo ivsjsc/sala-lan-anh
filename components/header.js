@@ -14,7 +14,7 @@ function renderHeader(){
  if(!page)$('#explore').insertAdjacentHTML('afterbegin',`
   <a class="businessSpot" href="${pageUrl('corporate-stays')}">
    <span><small>LONG THÀNH · NHƠN TRẠCH</small><strong>${corporateTitle()}</strong>
-   <span>${t('Tìm cơ sở và nhận báo giá theo đoàn','Find a property and request a group quote','查找分店并获取团队报价')} →</span></span>
+   <span>${t('Chọn khách sạn và yêu cầu báo giá cho đoàn','Find a hotel and request a group quote','选择酒店并咨询团队住宿报价')} →</span></span>
   </a>`)
  $('nav').innerHTML='<a href="'+homeLink('top')+'">'+t('Trang chủ','Home','首页')+'</a>'+hotelNav+'<details class="discover"><summary>'+t('Khám phá','Explore','探索')+icon(3)+'</summary><div>' +discoverLinks+partnershipLink()+'<a href="'+pageUrl('dong-hanh')+'" '+(page==='dong-hanh'?'aria-current="page"':'')+'>'+t('Đồng hành · Tuyển dụng','Careers','加入我们')+'</a>'+'<a href="'+homeLink('gallery')+'">'+t('Thư viện ảnh','Gallery','相册')+'</a><a href="'+pageUrl('help-center')+'">'+t('Trung tâm trợ giúp','Help Center','帮助中心')+'</a></div></details>'+
   aboutLink()+'<a href="'+pageUrl('tin-tuc')+'" '+(page==='tin-tuc'?'aria-current="page"':'')+'>'+t('Tin tức','News','新闻')+'</a>'+
@@ -32,7 +32,7 @@ function renderHeader(){
  $('#lang').value=language
  $('#lang').setAttribute('aria-label',t('Ngôn ngữ','Language','语言'))
  $('#menu').setAttribute('aria-label',t('Trình đơn','Menu','菜单'))
- $('#bookNow').textContent=t('Đặt phòng','Book now','立即预订')
+ $('#bookNow').textContent=t('Hỏi phòng','Enquire about rooms','客房咨询')
 
 
 }

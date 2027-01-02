@@ -20,7 +20,7 @@ for(const file of files){
   // Listing links are public references, not an active direct reservation channel.
   assert(locked.includes('function partners(){return bookingChannels(branch())}')&&!locked.includes('addBookingLink('))
   const contact=fs.readFileSync('components/contact.js','utf8')
-  assert(contact.includes('Online reservations are closed.')&&contact.includes('class="cta pmsClosed" disabled'))
+  assert(contact.includes('Direct reservations on this website are not available yet.')&&contact.includes('class="cta pmsClosed" disabled'))
   new Function(locked)
   fs.writeFileSync(dest,locked)
  }else{
