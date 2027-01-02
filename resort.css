@@ -85,16 +85,14 @@ body[data-page=resort] :is(a,button,summary):focus-visible{outline:3px solid #ce
 @media(max-width:800px){#resort .rHero h1{font-size:clamp(43px,9.5vw,72px)}.rConceptGrid{grid-template-columns:1fr;gap:24px}.rConceptGrid article{max-width:none}.rProject{margin-bottom:45px}.rProjectsHead{margin-bottom:28px}}
 @media(max-width:500px){#resort .rHero{min-height:625px;padding:45px 7% 75px}.rHeroActions{align-items:stretch;flex-direction:column;gap:10px}.rBadge{font-size:10px}.rHero small{right:7%;bottom:22px}#resort .rHero h1{font-size:clamp(42px,12vw,55px)}}
 
-/* Editorial direction: only labelled, verified existing Hotel 10 photography. */
+/* Existing Hotel 10 reference remains separate from the planned-project illustrations. */
 #resort .rHero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4%;background:#09263b;padding:clamp(34px,5vw,86px) 7%;min-height:0;align-items:center}
 #resort .rHero:after{display:none}
 #resort .rHero h1{font-size:clamp(44px,5.6vw,90px);max-width:14ch}
 #resort .rReference{position:relative;margin:0;background:#12364b;border:1px solid #d2b47777;padding:12px}
 #resort .rReference img{position:static;z-index:auto;aspect-ratio:4/3;object-fit:cover;width:100%;height:auto;animation:none}
 #resort .rReference figcaption{font:12px/1.5 var(--ui);color:#f1dfbd;padding:10px 3px 0}
-#resort .rProjectIdentity{display:flex;flex-direction:column;justify-content:center;min-height:230px;padding:26px 7%;background:#103935;color:white;border-top:3px solid #d9bb87;gap:13px}
-#resort .rProjectIdentity span,#resort .rProjectIdentity small{color:#f3d194;font:600 13px/1.5 var(--ui)}
-#resort .rProjectIdentity b{font:400 clamp(34px,4vw,54px)/1.18 var(--display)}
-.rProject:nth-of-type(even) .rProjectIdentity{background:#09263b}
-@media(min-width:800px){.rProject:nth-of-type(even) .rProjectIdentity{order:2}}
+#resort .rProject .resortMockupFrame{margin:0;min-width:0;box-shadow:0 12px 26px #09263b22}
+#resort .rProject .resortMockupFrame figcaption{margin:0;color:#fffaf0;font:600 12px/1.5 var(--ui)}
+@media(max-width:540px){#resort .rProject .resortMockupFrame figcaption{font-size:11px}}
 @media(max-width:799px){#resort .rHero{grid-template-columns:1fr;gap:26px}#resort .rHero h1{font-size:clamp(40px,10vw,64px)}}

@@ -7,7 +7,7 @@ function projectPanel({name,id},i){
    t('Định hướng ý tưởng: kết hợp nghỉ dưỡng với nhu cầu công tác và gặp gỡ doanh nghiệp. Cảm hứng là sự giao hòa giữa không gian đô thị và thiên nhiên.','Concept direction: combine leisure with business stays and meetings, inspired by the relationship between urban settings and nature.','概念方向：融合休闲、商务住宿与企业会面需求，灵感源于城市环境与自然的交融。')]
  ][i]
  return `<section id="${id}" class="rProject" aria-labelledby="${id}-title">
-  <div class="rProjectIdentity" aria-hidden="true"><span>0${i+1} / 02</span><b>${name}</b><small>${resorts.opening()}</small></div>
+  <figure class="resortMockupFrame">${resortMockupVisual(id)}<figcaption class="resortMockupLabel">${resortMockupLabel()}</figcaption></figure>
   <div><span class="rLabel">0${i+1} / 02 · ${t('Dự án dự kiến','Planned project','拟议项目')}</span><h2 id="${id}-title">${name}</h2><h3>${content[0]}</h3>
   <strong>${resorts.opening()}</strong><p>${content[1]}</p><p class="rProjectNote">${t('Nội dung minh họa định hướng phát triển; tiện ích, phòng và lịch khai trương chưa được xác nhận.','An illustration of the development direction; facilities, rooms and opening date are not confirmed.','内容展示发展愿景；设施、客房与开业日期尚未确认。')}</p>
   <a class="rTextLink" href="#interest">${t('Hỏi thông tin dự án','Enquire about the project','咨询项目详情')} ↘</a></div>

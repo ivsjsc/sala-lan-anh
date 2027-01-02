@@ -1,6 +1,7 @@
 // Private Worker only (no workers.dev or public routes). SQLite-backed DO KV API.
 export const RECIPIENTS=Object.freeze(['salalananhhotel@gmail.com','hotel@salalananh.com']);
 export const QUOTE_RETENTION_DAYS=180;
+export const CONSENT_VERSION='corporate-quote-v2';
 export const QUOTE_MAX_BYTES=12_288;
 const DAY=86400000, ID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const STATUS=['new','in-progress','closed'];
@@ -27,15 +28,16 @@ const value=(v,max,required=true,multiline=false)=>{if(typeof v!=='string')rejec
 const date=(x)=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||isNaN(Date.parse(x+'T00:00:00Z'))||new Date(x+'T00:00:00Z').toISOString().slice(0,10)!==x)reject(400,'invalid-date');return x};
 const count=n=>{if(typeof n!=='number'||!Number.isSafeInteger(n)||n<1||n>10000)reject(400,'invalid-count');return n};
 export function validateQuote(v,now=Date.now()){
- keys(v,['requestKey','segment','company','country','person','email','phone','work','arrival','departure','guests','rooms','extras','notes','consent','locale','website']);
+ keys(v,['requestKey','segment','company','country','person','email','phone','work','arrival','departure','guests','rooms','extras','notes','consent','consentVersion','locale','website']);
  if(!ID.test(v.requestKey||''))reject(400,'invalid-id');
- if(v.consent!==true)reject(400,'consent-required');
+ if(v.consent!==true||v.consentVersion!==CONSENT_VERSION)reject(400,'consent-required');
  if(v.website!==''||!SEGMENTS.includes(v.segment)||!['vi','en','zh'].includes(v.locale))reject(400,'invalid');
  const email=value(v.email,120).toLowerCase();if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email))reject(400,'invalid-email');
  const phone=value(v.phone,30);if(!/^\+?[\d ().-]+$/.test(phone)||!/^\d{7,15}$/.test(phone.replace(/\D/g,'')))reject(400,'invalid-phone');
  const arrival=date(v.arrival),departure=date(v.departure),today=new Date(now+7*3600000).toISOString().slice(0,10);if(arrival<today||departure<=arrival||departure>new Date(now+5*366*DAY).toISOString().slice(0,10))reject(400,'invalid-date');
  return {requestKey:v.requestKey.toLowerCase(),segment:v.segment,company:value(v.company,120),country:value(v.country,120),person:value(v.person,120),email,phone,work:value(v.work,120),arrival,departure,guests:count(v.guests),rooms:count(v.rooms),extras:value(v.extras,600,false,true),notes:value(v.notes,600,false,true),consent:true,locale:v.locale};
 }
+const active=(r,now=Date.now())=>!!r&&Number.isFinite(Date.parse(r.expiresAt))&&Date.parse(r.expiresAt)>now;
 const ref=id=>'/sala/yeu-cau#'+id;
 const summary=r=>({id:r.id,createdAt:r.createdAt,status:r.status,company:r.fields.company,arrival:r.fields.arrival,departure:r.fields.departure,rooms:r.fields.rooms,locale:r.fields.locale,notifications:r.notifications.map(({recipient,state,at})=>({recipient,state,at}))});
 const publicReceipt=r=>({received:true,id:r.id,receivedAt:r.createdAt,bookingConfirmed:false,notifications:r.notifications.map(x=>({state:x.state}))});
@@ -67,23 +69,23 @@ export class CorporateQuoteStore{
   const rateKey='rate:'+day+':'+hour+':'+await token(secret,day+'|'+ip),globalKey='rate:'+day+':'+hour+':all';
   const id=crypto.randomUUID(),createdAt=new Date(now).toISOString(),key='lead:'+createdAt+':'+id,idem='idem:'+data.requestKey;
   const r=await this.storage.transaction(async tx=>{
-   const old=await tx.get(idem);if(old){if(old.fingerprint!==fingerprint)reject(409,'idempotency-conflict');const existing=await tx.get(old.key);if(!existing)reject(409,'request-expired');return {record:existing,duplicate:true}}
+   const old=await tx.get(idem);if(old){if(old.fingerprint!==fingerprint)reject(409,'idempotency-conflict');const existing=await tx.get(old.key);if(!active(existing))reject(409,'request-expired');return {record:existing,duplicate:true}}
    const rate=await tx.get(rateKey)||0,global=await tx.get(globalKey)||0;if(rate>=5||global>=100)reject(429,'rate-limited');
-   const {requestKey,...fields}=data,record={id,key,idem,createdAt,expiresAt:new Date(now+QUOTE_RETENTION_DAYS*DAY).toISOString(),source:mode==='qa'?'corporate-stays-TEST':'corporate-stays',mode,consent:{accepted:true,version:'corporate-quote-v1',at:createdAt},fields,status:'new',revision:1,notifications:RECIPIENTS.map(recipient=>({recipient,state:'queued',at:createdAt,attempts:0}))};
+   const {requestKey,...fields}=data,record={id,key,idem,createdAt,expiresAt:new Date(now+QUOTE_RETENTION_DAYS*DAY).toISOString(),source:mode==='qa'?'corporate-stays-TEST':'corporate-stays',mode,consent:{accepted:true,version:CONSENT_VERSION,at:createdAt},fields,status:'new',revision:1,notifications:RECIPIENTS.map(recipient=>({recipient,state:'queued',at:createdAt,attempts:0}))};
    await tx.put({[key]:record,['id:'+id]:key,[idem]:{key,fingerprint},[rateKey]:rate+1,[globalKey]:global+1,['queue:'+id]:true});return {record,duplicate:false}
   });
   // Data is durable before acknowledging. Alarm failures are recoverable via later admin list/retry.
   try{await this.storage.setAlarm(now+1000)}catch{}
   return safeResponse(publicReceipt(r.record),r.duplicate?200:201)
  }
- async get(id){const key=await this.storage.get('id:'+id),record=key&&await this.storage.get(key);if(!record)reject(404,'not-found');const {key:_k,idem:_i,...view}=record;return view}
+ async get(id){const key=await this.storage.get('id:'+id),record=key&&await this.storage.get(key);if(!active(record))reject(404,'not-found');const {key:_k,idem:_i,...view}=record;return view}
  async list(u){
   const allowed=['status','before'];for(const [k] of u.searchParams)if(!allowed.includes(k))reject(400,'invalid');
   const status=u.searchParams.get('status')||'all',before=u.searchParams.get('before');
   if(status!=='all'&&!STATUS.includes(status))reject(400,'invalid');
   if(before&&!/^lead:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z:[0-9a-f-]{36}$/.test(before))reject(400,'invalid');
   const scan=await this.storage.list({prefix:'lead:',reverse:true,limit:100,...(before?{end:before}:{})}),rows=[];
-  let cursor=null,seen=0;for(const [k,r] of scan){cursor=k;seen++;if(status==='all'||r.status===status)rows.push(summary(r));if(rows.length===30)break}
+  let cursor=null,seen=0;for(const [k,r] of scan){cursor=k;seen++;if(active(r)&&(status==='all'||r.status===status))rows.push(summary(r));if(rows.length===30)break}
   const next=(seen===100||rows.length===30)?cursor:null;
   // Re-arm any unsent durable queue if previous scheduling was interrupted.
   if((await this.storage.list({prefix:'queue:',limit:1})).size)try{const alarm=await this.storage.getAlarm();if(alarm===null)await this.storage.setAlarm(Date.now()+1000)}catch{}
@@ -91,35 +93,35 @@ export class CorporateQuoteStore{
  }
  async updateStatus(req,id){
   const v=await boundedJSON(req,1024);keys(v,['status','revision']);if(!STATUS.includes(v.status)||!Number.isInteger(v.revision))reject(400,'invalid');
-  const result=await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!r)reject(404,'not-found');if(r.revision!==v.revision)reject(409,'version-conflict');r.status=v.status;r.revision++;r.statusAt=new Date().toISOString();r.statusBy=req.headers.get('x-quote-actor');await tx.put(k,r);return r});
+  const result=await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!active(r))reject(404,'not-found');if(r.revision!==v.revision)reject(409,'version-conflict');r.status=v.status;r.revision++;r.statusAt=new Date().toISOString();r.statusBy=req.headers.get('x-quote-actor');await tx.put(k,r);return r});
   return safeResponse(summary(result))
  }
  async retry(req,id){
   const v=await boundedJSON(req,1024);keys(v,['recipient']);if(!RECIPIENTS.includes(v.recipient))reject(400,'invalid');
-  await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!r)reject(404,'not-found');const n=r.notifications.find(x=>x.recipient===v.recipient);if(n.state!=='failed-before-send'||n.attempts>=3)reject(409,'not-retryable');n.state='queued';n.at=new Date().toISOString();await tx.put({[k]:r,['queue:'+id]:true})});
+  await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!active(r))reject(404,'not-found');const n=r.notifications.find(x=>x.recipient===v.recipient);if(n.state!=='failed-before-send'||n.attempts>=3)reject(409,'not-retryable');n.state='queued';n.at=new Date().toISOString();await tx.put({[k]:r,['queue:'+id]:true})});
   try{await this.storage.setAlarm(Date.now()+1000)}catch{};return safeResponse({queued:true})
  }
  async alarm(){
   // Re-arm first; if process crashes after claiming a send, next alarm records uncertain without retry.
   await this.storage.setAlarm(Date.now()+60000);
+  const morePurge=await this.purgeExpired();
   const queue=this.env.QUOTE_EMAIL_ENABLED==='true'?await this.storage.list({prefix:'queue:',limit:12}):new Map();
   for(const q of queue.keys()){
    const id=q.slice(6);for(const recipient of RECIPIENTS)await this.deliver(id,recipient);
    await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!r||!r.notifications.some(n=>n.state==='queued'||n.state==='sending'))await tx.delete(q)})
   }
-  const morePurge=await this.purgeExpired();
   const remaining=await this.storage.list({prefix:'queue:',limit:1});
   await this.storage.setAlarm(Date.now()+(morePurge||remaining.size&&this.env.QUOTE_EMAIL_ENABLED==='true'?60000:DAY))
  }
  async deliver(id,recipient){
-  const claimed=await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!r)return null;const n=r.notifications.find(x=>x.recipient===recipient);if(n.state==='sending'){n.state='failed-uncertain';n.at=new Date().toISOString();await tx.put(k,r);return null}if(n.state!=='queued')return null;if(r.mode!==quoteMode(this.env)){n.state='failed-before-send';n.at=new Date().toISOString();await tx.put(k,r);return null}n.attempts++;n.at=new Date().toISOString();if(!this.env.EMAIL?.send||typeof this.env.QUOTE_FROM!=='string'||!/^[-a-z0-9._+]+@[-a-z0-9.]+\.[a-z]{2,}$/i.test(this.env.QUOTE_FROM)){n.state='failed-before-send';await tx.put(k,r);return null}n.state='sending';await tx.put(k,r);return {k,id:r.id,createdAt:r.createdAt,mode:r.mode}});
-  if(!claimed)return;
+  const claimed=await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!active(r))return null;const n=r.notifications.find(x=>x.recipient===recipient);if(n.state==='sending'){n.state='failed-uncertain';n.at=new Date().toISOString();await tx.put(k,r);return null}if(n.state!=='queued')return null;if(r.mode!==quoteMode(this.env)){n.state='failed-before-send';n.at=new Date().toISOString();await tx.put(k,r);return null}n.attempts++;n.at=new Date().toISOString();if(!this.env.EMAIL?.send||typeof this.env.QUOTE_FROM!=='string'||!/^[-a-z0-9._+]+@[-a-z0-9.]+\.[a-z]{2,}$/i.test(this.env.QUOTE_FROM)){n.state='failed-before-send';await tx.put(k,r);return null}n.state='sending';await tx.put(k,r);return {k,id:r.id,createdAt:r.createdAt,mode:r.mode,expiresAt:r.expiresAt}});
+  if(!active(claimed))return;
   let next='failed-uncertain';try{const result=await this.env.EMAIL.send({to:recipient,from:this.env.QUOTE_FROM,subject:(claimed.mode==='qa'?'[TEST] ':'')+'SaLa | Yêu cầu báo giá '+id,text:(claimed.mode==='qa'?'KIỂM THỬ – DỮ LIỆU GIẢ LẬP, KHÔNG PHẢI KHÁCH THẬT.\n':'')+'SaLa nhận được yêu cầu báo giá doanh nghiệp.\nMã: '+id+'\nThời điểm (UTC): '+claimed.createdAt+'\nXem chi tiết trong Admin có đăng nhập: https://admin.salalananh.com'+ref(id)+'\nĐây chưa phải xác nhận đặt phòng.'});if(result?.messageId)next='sent'}catch{}
-  await this.storage.transaction(async tx=>{const r=await tx.get(claimed.k);if(!r)return;const n=r.notifications.find(x=>x.recipient===recipient);if(n.state==='sending'){n.state=next;n.at=new Date().toISOString();await tx.put(claimed.k,r)}})
+  await this.storage.transaction(async tx=>{const r=await tx.get(claimed.k);if(!active(r))return;const n=r.notifications.find(x=>x.recipient===recipient);if(n.state==='sending'){n.state=next;n.at=new Date().toISOString();await tx.put(claimed.k,r)}})
  }
  async purgeExpired(){
   const now=Date.now(),records=await this.storage.list({prefix:'lead:',limit:150});let removed=0;
-  for(const [k,r] of records){if(Date.parse(r.expiresAt)>now)break;await this.storage.transaction(async tx=>{const x=await tx.get(k);if(x&&Date.parse(x.expiresAt)<=now){await tx.delete([k,'id:'+x.id,x.idem,'queue:'+x.id]);removed++}})}
+  for(const [k,r] of records){if(active(r,now))break;await this.storage.transaction(async tx=>{const x=await tx.get(k);if(x&&!active(x,now)){await tx.delete([k,'id:'+x.id,x.idem,'queue:'+x.id]);removed++}})}
   const rates=await this.storage.list({prefix:'rate:',limit:150});let oldRates=0;for(const k of rates.keys()){if(Number(k.split(':')[1])>=Math.floor(now/DAY)-1)break;await this.storage.delete(k);oldRates++}
   return removed===150||oldRates===150
 

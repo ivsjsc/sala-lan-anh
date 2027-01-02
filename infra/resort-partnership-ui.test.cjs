@@ -13,7 +13,7 @@ const output=process.env.QA_SCREENSHOTS
   let r=await p.goto(url('/resort'),{waitUntil:'domcontentloaded'});assert.equal(r.status(),200)
   await l('.rHero h1').waitFor()
   assert.equal(await l('main h1').count(),1);assert.equal(await l('.rConceptGrid article').count(),3);assert.equal(await l('.rProject').count(),2)
-  assert.equal(await l('.rProjectIdentity').count(),2);assert.equal(await l('#resort img[src*="resort-"]').count(),0);assert.equal(await l('.rReference img[src*="gallery-hotel-10"]').count(),1);assert.equal(await l('.rStatus strong').innerText(),'2027')
+  assert.equal(await l('.rProject .resortMockupFrame').count(),2);assert.equal(await l('#resort img[src*="-mockup.webp"]').count(),2);assert.equal(await l('.rReference img[src*="gallery-hotel-10"]').count(),1);assert.equal(await l('.rStatus strong').innerText(),'2027')
   assert.equal(await l('.airportGrowthGrid article').count(),3);assert.equal(await l('.airportGrowthStats div').count(),2)
   assert.equal(await l('.airportGrowthStats a[href^="https://caa.gov.vn"]').count(),1);assert.equal(await l('.airportGrowthStats a[href^="https://vietnamtourism.gov.vn"]').count(),1)
   assert.equal(await l('.airportGrowthCta').getAttribute('href'),'/hop-tac-thuong-mai'+(lang==='vi'?'':'?lang='+lang)+'#airport-resort-partnership')

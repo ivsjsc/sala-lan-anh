@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import worker,{CorporateQuoteStore,RECIPIENTS} from './state.mjs';import {publicQuoteGateway,adminQuoteGateway} from './gateway.mjs';import fs from 'node:fs';
+import assert from 'node:assert/strict';import worker,{CorporateQuoteStore,RECIPIENTS,CONSENT_VERSION} from './state.mjs';import {publicQuoteGateway,adminQuoteGateway} from './gateway.mjs';import fs from 'node:fs';
 const clone=x=>structuredClone(x)
 export class FakeStorage{
  constructor(){this.map=new Map();this.at=null;this.chain=Promise.resolve()}
@@ -10,7 +10,7 @@ export class FakeStorage{
  transaction(fn){const work=this.chain.then(async()=>{const before=clone(this.map);try{return await fn(this)}catch(e){this.map=before;throw e}});this.chain=work.catch(()=>{});return work}
 }
 const delta=days=>new Date(Date.now()+days*86400000).toISOString().slice(0,10);
-export const synthetic=()=>({requestKey:crypto.randomUUID(),segment:'',locale:'vi',website:'',consent:true,company:'TEST QA & Co',person:'TEST Applicant',email:'qa@example.invalid',phone:'+84 900 000 000',work:'QA only',country:'VN',arrival:delta(10),departure:delta(11),guests:2,rooms:1,extras:'TEST',notes:'TEST ONLY'});
+export const synthetic=()=>({requestKey:crypto.randomUUID(),segment:'',locale:'vi',website:'',consent:true,consentVersion:CONSENT_VERSION,company:'TEST QA & Co',person:'TEST Applicant',email:'qa@example.invalid',phone:'+84 900 000 000',work:'QA only',country:'VN',arrival:delta(10),departure:delta(11),guests:2,rooms:1,extras:'TEST',notes:'TEST ONLY'});
 export function harness(){const storage=new FakeStorage(),sent=[],env={QUOTE_MODE:'live',QUOTE_EMAIL_ENABLED:'true',QUOTE_RATE_SECRET:'synthetic-test-only-secret-1234567890',QUOTE_FROM:'qa@example.invalid',EMAIL:{async send(msg){sent.push(msg);return {messageId:'test-'+sent.length}}}},store=new CorporateQuoteStore({storage},env),binding={QUOTE_INTAKE_ENABLED:'true',QUOTE_STATE:{fetch:r=>store.fetch(r)}},actor={status:200,uid:'qa_actor',appRole:'administrator'};return {storage,sent,env,store,binding,actor}}
 const assets={html:'QA',style:'QA',script:'QA'};
 export const publicReq=(body,ip='192.0.2.20',overrides={})=>new Request('https://salalananh.com/api/public/corporate-quote',{method:'POST',headers:{origin:'https://salalananh.com','content-type':'application/json','CF-Connecting-IP':ip,'sec-fetch-site':'same-origin',...overrides},body:JSON.stringify(body)});
@@ -39,6 +39,21 @@ if(process.argv[1]===new URL(import.meta.url).pathname){
  const key=await storage.get('id:'+c.id),record=await storage.get(key);record.expiresAt=new Date(0).toISOString();await storage.put(key,record); // older keys are not expired by design; test separate storage retention order.
  const x=harness(),older=synthetic(),rr=await(await publicQuoteGateway(publicReq(older),x.binding)).json(),kk=await x.storage.get('id:'+rr.id),old=await x.storage.get(kk);old.expiresAt=new Date(0).toISOString();await x.storage.put(kk,old);await x.store.purgeExpired();assert.equal(await x.storage.get('id:'+rr.id),undefined);assert.equal(await x.storage.get(old.idem),undefined);
  console.log('PASS missing sender preserved, selective safe retry, uncertain outcome fail-closed, retention purge');
+ const z=harness(),payload=synthetic(),receiptZ=await(await publicQuoteGateway(publicReq(payload),z.binding)).json(),zkey=await z.storage.get('id:'+receiptZ.id),zr=await z.storage.get(zkey),originalNow=Date.now; let clock=originalNow();
+ try {
+  Date.now=()=>clock;zr.expiresAt=new Date(clock+1).toISOString();zr.notifications[0].state='failed-before-send';await z.storage.put(zkey,zr);
+  const az=(suffix='',method='GET',body)=>adminQuoteGateway(adminReq(suffix,method,body),z.binding,z.actor,true,assets);
+  assert.equal((await az('/'+receiptZ.id)).status,200);assert.equal((await(await az()).json()).rows.length,1);
+  clock++;
+  assert.equal((await az('/'+receiptZ.id)).status,404);assert.equal((await(await az()).json()).rows.length,0);
+  assert.equal((await az('/'+receiptZ.id+'/status','POST',{status:'closed',revision:1})).status,404);
+  assert.equal((await az('/'+receiptZ.id+'/retry','POST',{recipient:RECIPIENTS[0]})).status,404);
+  assert.equal((await publicQuoteGateway(publicReq(payload),z.binding)).status,409);
+  assert.equal((await publicQuoteGateway(publicReq({...payload,consentVersion:'corporate-quote-v1'}),z.binding)).status,400);
+  await z.store.deliver(receiptZ.id,RECIPIENTS[1]);assert.equal(z.sent.length,0);
+  await z.store.alarm();assert.equal(z.sent.length,0);assert.equal(await z.storage.get(zkey),undefined);
+ } finally {Date.now=originalNow}
+ console.log('PASS exact expiry boundary: no detail/list/status/retry/replay or recipient dispatch, purge before send; stale consent rejected');
  const qa=harness();qa.env.QUOTE_MODE='qa';qa.env.QUOTE_EMAIL_ENABLED='false';assert.equal((await publicQuoteGateway(publicReq(synthetic()),qa.binding)).status,403);
  const testPayload=synthetic();const qaRequest=()=>new Request('https://quote.internal/create',{method:'POST',headers:{'content-type':'application/json','x-quote-client-ip':'192.0.2.80','x-quote-qa':'true'},body:JSON.stringify(testPayload)});
  const qr=await qa.store.fetch(qaRequest());assert.equal(qr.status,201);const qid=(await qr.json()).id;await qa.store.alarm();assert.equal(qa.sent.length,0);qa.env.QUOTE_EMAIL_ENABLED='true';await qa.store.alarm();assert.equal(qa.sent.length,2);assert(qa.sent.every(m=>m.subject.startsWith('[TEST]')));qa.env.QUOTE_MODE='live';assert.equal((await qa.store.fetch(qaRequest())).status,403);const names=[];const mockDO={getByName(name){names.push(name);return {fetch:async()=>new Response('stub')}}};await worker.fetch(qaRequest(),{QUOTE_MODE:'qa',QUOTE_DO:mockDO});await worker.fetch(qaRequest(),{QUOTE_MODE:'live',QUOTE_DO:mockDO});assert.deepEqual(names,['corporate-quotes-qa-v1','corporate-quotes-v1']);console.log('PASS QA-only synthetic intake, separate durable object names and explicitly labelled fake notifications');

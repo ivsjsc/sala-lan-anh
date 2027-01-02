@@ -339,27 +339,19 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 .corporatePhotoUnavailable{min-height:145px;padding:18px}
 #services [hidden]{display:none!important}
 
-/* Scenic area of the provided mockup, clipped in CSS; live text is rendered separately for translations and accessibility. */
+/* Owner-approved project illustrations. Crop only the scenic area of the existing
+   artwork; the visible project identity, timing, and status are localized text. */
 .resortList article{border-radius:14px;overflow:hidden;box-shadow:0 12px 26px #09263b22}
-.resortMockupCard,.resortMockupFrame{position:relative;isolation:isolate;aspect-ratio:4/3;overflow:hidden;background:#071b30;color:#fffaf0}
-.resortList article>a.resortMockupCard{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:18px 14px 8%;text-align:center}
-.resortMockupVisual{position:absolute;inset:0 0 auto;height:73%;overflow:hidden;z-index:-2}
+.resortMockupCard,.resortMockupFrame{position:relative;min-width:0;overflow:hidden;background:#09263b;color:#fffaf0;border-radius:14px}
+.resortList article>a.resortMockupCard,.pProjects>a.resortMockupCard,.resortMockupFrame{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;aspect-ratio:auto;text-align:center}
+.resortMockupVisual{position:relative;display:block;width:100%;aspect-ratio:2/1;overflow:hidden;background:#103935}
 .resortMockupVisual img{position:absolute;left:-6.5%;top:0;display:block;width:113%!important;max-width:none!important;height:auto!important;aspect-ratio:auto!important;transform:translateY(-25%);object-fit:initial!important}
-.resortMockupCard::after,.resortMockupFrame::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 26%,#071b3055 46%,#071b30 74%)}
-.resortMockupLabel{position:absolute;top:13px;left:13px;border:1px solid #fff5;padding:5px 8px;border-radius:5px;background:#071b309c;color:white;font:500 11px/1.4 var(--ui)}
-.resortMockupCopy{position:relative;text-align:center}
-.resortList article .resortMockupCopy h3,.resortMockupCopy h3{margin:0 0 12px;font:400 clamp(27px,4vw,49px)/1.15 var(--display);color:white}
+.resortMockupLabel{display:block;position:relative;margin:0;padding:10px 12px;background:#103935;color:#fffaf0;font:600 12px/1.5 var(--ui);overflow-wrap:anywhere;text-align:center}
+.resortMockupCopy{position:relative;text-align:center;padding:14px 12px 22px;overflow-wrap:anywhere}
+.resortList article .resortMockupCopy h3,.resortMockupCopy h3{margin:0 0 10px;font:400 clamp(25px,4vw,49px)/1.15 var(--display);color:white}
 .resortMockupCopy span{display:inline-block;color:#ffe1ae;font:600 clamp(13px,1.6vw,18px)/1.5 var(--ui)}
-.resortMockupCopy h3::after{content:"";display:block;width:64px;height:1px;background:#e6c583;margin:14px auto 0}
-.resortMockupFrame{display:flex;justify-content:center;align-items:flex-end;padding:18px 14px 7%;border-radius:14px}
-@media(max-width:540px){.resortList article>a.resortMockupCard{padding-bottom:7%}.resortMockupLabel{top:9px;left:9px;font-size:10px}.resortMockupCopy h3::after{margin-top:9px}}
-
-/* Project identity, not a rendering of unbuilt facilities. */
-.resortMockupCard{background:#103935!important;aspect-ratio:5/3;border-top:3px solid #e1c28e;min-height:165px}
-.resortMockupCard:nth-child(even){background:#09263b!important}
-.resortMockupCard::after{display:none}
-.resortProjectAccent{position:absolute;top:9%;right:7%;color:#ffffff24;font:400 clamp(55px,10vw,130px)/1 var(--display);z-index:-1}
-.resortList article>a.resortMockupCard{justify-content:center;padding:40px 14px 20px}
+.resortMockupCopy h3::after{content:"";display:block;width:64px;height:1px;background:#e6c583;margin:12px auto 0}
+@media(max-width:540px){.resortMockupLabel{font-size:11px}.resortMockupCopy h3::after{margin-top:9px}}
 
 [data-sala-property-name]{overflow-wrap:anywhere}.branchRow strong>[data-sala-property-name]{display:inline;font:inherit;color:inherit}
 
@@ -382,3 +374,19 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 
 #contact .footerPolicies .footerHelpCenter{font-weight:650;color:#f1d398;margin:0 0 6px;text-decoration:underline}
 .helpContactLink{display:block;color:inherit;font-size:14px;line-height:1.5;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+
+/* Hotels is the first discovery destination in the primary navigation. */
+header nav>a.hotelPriority{
+ gap:6px;justify-content:center;padding:0 10px;min-height:40px;border:1px solid #d5b37b;
+ border-radius:5px;font-weight:700;color:#ffe1ae;text-decoration:none;background:rgba(213,179,123,.09)
+}
+header nav>a.hotelPriority:is(:hover,:focus-visible){background:rgba(213,179,123,.24);color:#fff4dd}
+header nav>a.hotelPriority[aria-current="page"]{color:#09263b;background:#eac88d;border-color:#eac88d;text-decoration:none}
+header nav>a.hotelPriority[aria-current="page"]:is(:hover,:focus-visible){background:#f4d8a5;color:#09263b}
+@media(min-width:1151px) and (max-width:1320px){
+ header nav{gap:8px}
+ header nav>a.hotelPriority{padding-inline:8px}
+}
+@media(max-width:1150px){
+ header.open nav>a.hotelPriority{justify-content:flex-start;min-height:44px;padding-inline:12px}
+}
