@@ -8,6 +8,12 @@ async function showDirectBooking(target,id,stay){
  const profile=detailButton(t('Xem thông tin chi nhánh','View property details','查看分店详情'),()=>showRoomDetail(property,stay,null,null,profile))
  profile.classList.add('propertyDetailsButton')
  target.append(profile)
+ if([10,12,16].includes(id)){
+  const saved=roomElement('a',t('Lưu vào giỏ lưu trú','Save to your stays','收藏住宿'),'stay-action')
+  const url=new URL('/tai-khoan',location.origin)
+  url.search=new URLSearchParams({lang:language,hotel:String(id),arrival:stay.checkin,departure:stay.checkout,adults:String(stay.adults),rooms:String(stay.rooms)})
+  saved.href=url.href;target.append(saved)
+ }
  if(id===3&&stay.rooms===1&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('pilot')==='hotel3'){
   const url=new URL('https://pms.salalananh.com/direct')
   url.hash=new URLSearchParams({hotel:'3',arrival:stay.checkin,departure:stay.checkout,adults:stay.adults,rooms:'1'})

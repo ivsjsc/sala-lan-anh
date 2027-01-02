@@ -1,11 +1,14 @@
+import {customerGateway} from './customer-account/gateway.mjs'
 // Only the public apex is routed here. The original Custom Domain remains the fallback.
 const origin = 'https://salalananh-web.pages.dev'
 const allowed = ['accept','accept-language','if-modified-since','if-none-match','range','if-range']
 
 export default {
- async fetch(request) {
+ async fetch(request, env={}) {
   const url = new URL(request.url)
   if (url.hostname !== 'salalananh.com') return new Response(null,{status:404})
+  const customer=await customerGateway(request,env)
+  if(customer)return customer
   if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405})
   if (url.protocol !== 'https:') {
    url.protocol='https:'

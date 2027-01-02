@@ -1,0 +1,17 @@
+// Review template, NOT an instruction to deploy. Stage first with approved OAuth client and isolated store.
+{
+  "name": "sala-customer-state-qa",
+  "main": "worker.mjs",
+  "compatibility_date": "2027-01-02",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  "durable_objects": {"bindings":[{"name":"CUSTOMER_STORE","class_name":"CustomerStore"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["CustomerStore"]}],
+  "vars":{"CUSTOMER_ENABLED":"false","CUSTOMER_ORIGIN":"https://salalananh.com"},
+  "ratelimits":[{"name":"CUSTOMER_RATE_LIMIT","namespace_id":"81470291","simple":{"limit":10,"period":60}}]
+}
+// Before creating an isolated QA route, confirm unique namespace and exact HTTPS origin.
+// Secrets only in private Worker: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, CUSTOMER_SIGNING_KEY, CUSTOMER_ID_KEY.
+// Public edge binding CUSTOMER_STATE -> verified private service; CUSTOMER_PUBLIC_ENABLED=false by default.
+// No public routes, token, production secrets or billing change in this template.
