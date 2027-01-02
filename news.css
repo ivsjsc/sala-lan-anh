@@ -63,23 +63,14 @@ body[data-page="tin-tuc"]>header{display:none}.newsShell{padding-top:25px;width:
 .journalWordmarkTitle{margin:0;padding:0}
 @media(max-width:650px){.journal-secondary .newsCardMedia,.journalLaneGrid .newsCardMedia{align-self:start;background:transparent}.journal-secondary .newsCardMedia img,.journalLaneGrid .newsCardMedia img{margin:0!important}}
 
-/* Article-local share menus remain in flow, with no network requests or nested links. */
-.newsShare{display:block;margin:9px 0 0;min-width:0;color:#18394c;font:500 13px/1.4 var(--ui);text-align:left}
-.newsShare summary{display:inline-flex;align-items:center;gap:5px;min-height:44px;cursor:pointer;list-style:none;color:inherit;border:1px solid #a6a293;border-radius:6px;padding:0 11px;background:#fffdf7;user-select:none}
-.newsShare summary::-webkit-details-marker{display:none}
-.newsShare summary::marker{content:''}
-.newsShareIcon{width:16px;height:16px;flex:none;display:inline-block}
-.newsShare summary:focus-visible,.newsShare button:focus-visible,.newsShare a:focus-visible{outline:3px solid #a4773c;outline-offset:3px}
-.newsShare[open] summary{border-color:#8b6238;background:#f5eee2}
-.newsShareOptions{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:#fffdf7;color:#18394c;border:1px solid #c5bba7;border-radius:8px;padding:10px;margin-top:6px;max-width:310px}
-.newsShare:not([open]) .newsShareOptions{display:none}
-.newsShareOptions button,.newsShareOptions>a{font:500 12px/1.45 var(--ui);text-align:left;display:flex;align-items:center;justify-content:flex-start;min-height:44px;border:1px solid #c9bba8;border-radius:5px;background:#fffdf7;color:#18394c;padding:7px 10px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;width:100%;box-sizing:border-box}
-.newsShareOptions button:hover,.newsShareOptions>a:hover{background:#f3ebdf;text-decoration:none}
-.newsShareChannels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:6px}
-.newsShareOptions p,.newsShareOptions .newsCopyStatus,.journal-lead .newsShareOptions p{color:#294451;font:500 12px/1.5 var(--ui);margin:2px 0}
-.newsShareOptions .newsCopyStatus:empty{display:none}
-.newsShareOptions .newsShareManual{min-width:0;box-sizing:border-box;font:400 12px/1.4 var(--ui);border-radius:5px}
-.newsArticleHead .newsShare{margin:12px 0}
-.newsArticleHead .newsShareOptions{max-width:375px}
-.journal-lead .newsShare{color:#18394c}
-@media(max-width:650px){.newsShare summary{font-size:11px;padding:0 8px}.newsShareOptions{padding:7px;gap:5px}.newsShareOptions button,.newsShareOptions>a{padding:6px;font-size:11px}.newsShareChannels{grid-template-columns:minmax(0,1fr)}.newsArticleHead .newsShareChannels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Compact inline share icons: no dropdown, popover or full share grid. */
+.newsShare{margin:5px 0 0;min-width:0;color:#666c70;font:500 12px/1.4 var(--ui);text-align:left;position:relative}
+.newsShareIcons{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.newsShare .newsShareIconButton{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;min-height:34px;min-width:34px;padding:0;box-sizing:border-box;border:1px solid #d3d1c9;border-radius:50%;background:#fff;color:#686e72;cursor:pointer;text-decoration:none}
+.newsShare .newsShareIconButton svg{width:19px;height:19px}
+.newsShare .newsShareIconButton:hover{color:#163b4c;background:#f4f1e8;border-color:#b4a78d;text-decoration:none}
+.newsShare .newsShareIconButton:focus-visible,.newsShare a:focus-visible,.newsShare input:focus-visible{outline:3px solid #a4773c;outline-offset:2px}
+.newsBylineRow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.newsBylineRow .newsByline{margin:0}.newsBylineRow .newsShare{margin:0 0 0 auto}
+.newsShare .newsCopyStatus{position:absolute;z-index:2;top:100%;right:0;width:max-content;max-width:min(260px,80vw);margin:3px 0 0;padding:6px 9px;border-radius:5px;background:#193a4a;color:#fff;font:400 12px/1.45 var(--ui);box-shadow:0 2px 10px #122f4530;overflow-wrap:anywhere}
+.newsShare .newsCopyStatus:empty{display:none}.newsShare .newsCopyStatus a{color:#fff;text-decoration:underline}.newsShareManual{width:100%;max-width:250px;min-width:0;box-sizing:border-box;font:400 11px/1.4 var(--ui);margin-top:5px}.newsManualLabel{display:block;white-space:normal;font-size:11px}.newsCard .newsShare .newsCopyStatus{left:0;right:auto;max-width:min(100%,220px)}
+@media(max-width:650px){.newsShare .newsShareIconButton{width:44px;height:44px;min-height:44px;min-width:44px;flex-basis:44px}.newsShareIcons{gap:5px}.newsBylineRow{gap:8px}.newsBylineRow .newsShare{margin-left:auto}.newsCard .newsShare .newsShareIconButton{width:36px;height:36px;min-height:36px;min-width:36px;flex-basis:36px}.newsShare .newsCopyStatus{max-width:min(225px,75vw)}}
