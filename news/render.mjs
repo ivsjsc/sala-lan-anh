@@ -32,6 +32,7 @@ const translations={
  back:['← Tất cả tin tức','← All news','← 全部新闻'],related:['Xem thêm','More stories','更多文章'],
  missing:['Bài viết hiện chưa có bản dịch. Đang hiển thị tiếng Việt.','No translation is available yet. Showing the Vietnamese original.','暂未提供此语言的译文，目前显示越南语原文。'],
  copy:['Sao chép liên kết','Copy link','复制链接'],copied:['Đã sao chép','Copied','已复制'],share:['Chia sẻ','Share','分享'],
+ shareFacebook:['Chia sẻ qua Facebook','Share on Facebook','分享到 Facebook'],shareSuggestion:['Nội dung gợi ý (có thể sửa)','Suggested caption (editable)','建议文案（可编辑）'],shareCopySuggestion:['Sao chép nội dung gợi ý','Copy suggested caption','复制建议文案'],shareCopiedSuggestion:['Đã sao chép. Dán và chỉnh sửa khi đăng trên Facebook.','Copied. Paste and edit in Facebook before sharing.','已复制。请在 Facebook 中粘贴并编辑后分享。'],shareCloseSuggestion:['Đóng lời gợi ý','Close suggestion','关闭建议'],shareManualSuggestion:['Chọn và sao chép nội dung bên dưới.','Select and copy the suggested text below.','选中并复制下方建议文案。'],
  shareDevice:['Chia sẻ qua ứng dụng','Share via apps','通过应用分享'],shareEmail:['Gửi qua email','Email','电子邮件'],
  shareManual:['Chọn và sao chép liên kết để chia sẻ.','Select and copy the link to share.','选中并复制链接进行分享。'],
  sharePaste:['Đã sao chép. Dán liên kết vào','Link copied. Paste it into','已复制。请将链接粘贴到'],
@@ -97,10 +98,11 @@ function img(cover,loading='lazy'){
 }
 function articleSummary(a){return {slug:a.slug,category:a.category,section:sectionFor(a),authorLabel:a.authorLabel,cover:a.cover,publishedAt:a.publishedAt,locales:Object.fromEntries(Object.entries(a.locales).map(([l,v])=>[l,{title:v.title,description:v.description,shareTitle:v.shareTitle,shareDescription:v.shareDescription}]))}}
 function shareMarkup(a,l,detail=false){const i=localeMeta[l].i,d=a.locales[l]||a.locales.vi,permalink=origin+langPath(pathOf(a),a.locales[l]?l:'vi'),email='mailto:?subject='+encodeURIComponent(d.shareTitle||d.title)+'&body='+encodeURIComponent((d.shareDescription||d.description)+'\n\n'+permalink)
- const icon=(href,key,label,path)=>'<a class="newsShareIconButton" href="'+esc(href)+'" data-share-action="'+key+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></a>'
+ const icon=(href,key,label,path)=>'<a class="newsShareIconButton" href="'+esc(href)+'" data-share-action="'+key+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+(key==='facebook'?' target="_blank" rel="noopener noreferrer"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></a>'
+ const facebook=icon('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(permalink),'facebook',translations.shareFacebook[i],'<path fill="currentColor" d="M14.2 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.7V3.7a22 22 0 0 0-2.5-.2C12.5 3.5 11 5 11 7.7v2.2H8.3V13H11v8z"/>')
  const mail=icon(email,'email',translations.shareEmail[i],'<rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/>')
  const chain=icon(permalink,'copy',translations.copy[i],'<path d="m10 13 4-4m-5 7-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2-1 2-2a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>')
- return '<div class="newsShare'+(detail?' newsShareDetail':'')+'" data-share-slug="'+esc(a.slug)+'" role="group" aria-label="'+esc(translations.share[i]+': '+d.title)+'"><div class="newsShareIcons">'+(detail?mail:'')+chain+'</div><noscript><label class="newsManualLabel">'+esc(translations.shareManual[i])+'<input class="newsShareManual" type="text" readonly value="'+esc(permalink)+'"></label></noscript></div>'
+ return '<div class="newsShare'+(detail?' newsShareDetail':'')+'" data-share-slug="'+esc(a.slug)+'" role="group" aria-label="'+esc(translations.share[i]+': '+d.title)+'"><div class="newsShareIcons">'+(detail?facebook+mail:'')+chain+'</div><noscript><label class="newsManualLabel">'+esc(translations.shareManual[i])+'<input class="newsShareManual" type="text" readonly value="'+esc(permalink)+'"></label></noscript></div>'
 }
 function card(a,l='vi',variant='normal'){
  const i=localeMeta[l].i,d=a.locales[l]||a.locales.vi,cover=a.cover?{...a.cover,alt:{vi:a.cover.alt[l]||a.cover.alt.vi}}:null,href=langPath(pathOf(a),l)

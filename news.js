@@ -24,13 +24,22 @@ function newsShareControl(a,detail=false){
  const group=nEl('div',undefined,'newsShare'+(detail?' newsShareDetail':''));group.dataset.shareSlug=a.slug;group.setAttribute('role','group');group.setAttribute('aria-label',newsText('share')+': '+data.title)
  const icons=nEl('div',undefined,'newsShareIcons'),status=nEl('p',undefined,'newsCopyStatus');status.setAttribute('role','status');status.setAttribute('aria-live','polite')
  const icon=(control,key,label)=>{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.innerHTML=shareIconPaths[key];control.className='newsShareIconButton';control.setAttribute('aria-label',label);control.title=label;control.dataset.shareAction=key;control.append(svg);return control}
- let manual=null,timer=null
+ let manual=null,timer=null,suggestion=null
  function clearStatus(){clearTimeout(timer);status.replaceChildren();if(manual){manual.remove();manual=null}}
  function showStatus(message,retain=false){clearTimeout(timer);status.textContent=message;if(!retain)timer=setTimeout(()=>{status.textContent=''},4000)}
  function showManual(){if(!manual){manual=nEl('input',undefined,'newsShareManual');manual.type='text';manual.readOnly=true;manual.value=permalink;manual.setAttribute('aria-label',newsText('copy'));group.append(manual)}manual.focus();manual.select()}
- const copy=async(facebook=false)=>{clearStatus();try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(permalink);if(facebook){showStatus(newsText('sharePaste')+' Facebook. ',true);const link=nLink('https://www.facebook.com/',newsText('shareOpen')+' Facebook');link.target='_blank';link.rel='noopener noreferrer';status.append(link);window.open(link.href,'_blank','noopener,noreferrer')}else showStatus(newsText('copied'))}catch{showStatus(newsText('shareManual'),true);showManual()}}
+ const copy=async()=>{clearStatus();try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(permalink);showStatus(newsText('copied'))}catch{showStatus(newsText('shareManual'),true);showManual()}}
+ function showSuggestion(){
+  if(suggestion)return
+  suggestion=nEl('div',undefined,'newsShareSuggestion');const label=nEl('label',newsText('shareSuggestion')),field=nEl('textarea');field.rows=2;field.value=shareData.title+(shareData.text?'\n'+shareData.text:'');field.setAttribute('aria-label',newsText('shareSuggestion'));label.append(field)
+  const actions=nEl('div',undefined,'newsSuggestionActions'),copyBtn=nEl('button',newsText('shareCopySuggestion')),close=nEl('button','×');copyBtn.type=close.type='button';close.setAttribute('aria-label',newsText('shareCloseSuggestion'));close.title=newsText('shareCloseSuggestion')
+  const note=nEl('p',undefined,'newsSuggestionNote');note.setAttribute('role','status');note.setAttribute('aria-live','polite')
+  copyBtn.onclick=async()=>{try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(field.value);note.textContent=newsText('shareCopiedSuggestion')}catch{note.textContent=newsText('shareManualSuggestion');field.focus();field.select()}}
+  close.onclick=()=>{suggestion.remove();suggestion=null;icons.querySelector('[data-share-action=facebook]')?.focus()}
+  actions.append(copyBtn,close);suggestion.append(label,actions,note);group.append(suggestion)
+ }
  const btn=(key,label,action)=>{const b=nEl('button');b.type='button';b.onclick=action;return icon(b,key,label)}
- if(detail){icons.append(btn('facebook',newsText('shareFor')+' Facebook',()=>copy(true)));const mail=nLink('mailto:?subject='+encodeURIComponent(shareData.title)+'&body='+encodeURIComponent(shareData.text+'\n\n'+permalink));icons.append(icon(mail,'email',newsText('shareEmail')))}
+ if(detail){const fb=nLink('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(permalink));fb.target='_blank';fb.rel='noopener noreferrer';fb.addEventListener('click',()=>{clearStatus();showSuggestion()});icons.append(icon(fb,'facebook',newsText('shareFacebook')));const mail=nLink('mailto:?subject='+encodeURIComponent(shareData.title)+'&body='+encodeURIComponent(shareData.text+'\n\n'+permalink));icons.append(icon(mail,'email',newsText('shareEmail')))}
  else {let native=false;try{native=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(shareData))}catch{};if(native)icons.append(btn('native',newsText('shareDevice'),async()=>{clearStatus();try{await navigator.share(shareData)}catch(e){if(e?.name!=='AbortError')showStatus(newsText('shareFallback'))}}))}
  icons.append(btn('copy',newsText('copy'),()=>copy()));group.append(icons,status);return group
 }
