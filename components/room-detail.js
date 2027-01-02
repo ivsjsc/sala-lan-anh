@@ -541,7 +541,7 @@ function roomGallery(photos,property){
 }
 // Public read-only property reference, checked 2027-01-02 against Booking.com IDs
 // 17995338 (10), 17995362 (12), 17995198 (16) and SaLa-approved registration/photography.
-// Hotel 03 replacement ID 17997770 is pending public verification. Never import the old wrong-address records.
+// Hotel 03 replacement ID 17997770 is verified at Nguyễn Hữu Cảnh, Long Thành. Never import the old wrong-address records; inventory is not confirmed.
 // This is descriptive data, not an availability claim, rate quote, verified room-photo mapping or PMS connection.
 function propertyReference(id){
  const verified=[10,12,16].includes(Number(id)),three=Number(id)===3
@@ -551,7 +551,7 @@ function propertyReference(id){
  const breakfast=l('Bữa sáng nhẹ tự phục vụ: bánh, cà phê và các món có sẵn tại khách sạn.','Light self-service breakfast: bread, coffee and items available at the hotel.','自助简餐：面包、咖啡及酒店提供的其他食品。')
  const payment=l('Đặt trực tiếp: lễ tân xác nhận phương thức và tiền cọc nếu có. Đặt qua OTA: theo điều kiện thanh toán hiển thị khi chọn phòng.','Direct enquiries: reception confirms payment and any deposit. OTA bookings follow the payment conditions shown at checkout.','直接咨询：付款及押金以酒店前台确认结果为准。OTA订单按选房时的付款条件执行。')
  if(three)return {
-  source:l('Nguồn: hồ sơ đăng ký SaLa và ảnh cơ sở; mã Booking mới đang chờ xác minh. Dữ liệu hạng phòng, giờ và dịch vụ cần xác nhận trước khi đặt.','Source: SaLa registration and property photos; new Booking listing is pending verification. Confirm room details, timing and services before booking.','来源：SaLa登记资料及分店照片；新的Booking房源待核实。预订前请确认房型、时间和服务。'),
+  source:l('Nguồn: hồ sơ đăng ký SaLa, ảnh cơ sở và liên kết Booking mới đã đối chiếu đúng địa chỉ. Hạng phòng, giờ và dịch vụ cần xác nhận trước khi đặt.','Source: SaLa registration, property photos and the verified replacement Booking listing at the correct address. Confirm room details, timing and services before booking.','来源：SaLa登记资料、分店照片及地址已核对的新Booking房源。预订前请确认房型、时间和服务。'),
   description:l('Phòng King theo hồ sơ đăng ký mới của SaLa. Hình ảnh giới thiệu phòng nghỉ tại Nguyễn Hữu Cảnh, Long Thành.','King room in SaLa’s new registration. Property photos show guest rooms on Nguyễn Hữu Cảnh, Long Thành.','SaLa新登记的特大床客房，照片展示隆城 Nguyễn Hữu Cảnh 分店客房。'),
   beds:l('Hạng King theo hồ sơ đăng ký; kích thước và cấu hình giường cụ thể cần lễ tân xác nhận.','King category in the registration; confirm actual bed size and configuration with reception.','登记为特大床房型；具体床尺寸及配置请向前台确认。'),
   capacity:l('Số khách tối đa chưa được công bố trên mã Booking mới; hỏi lễ tân theo yêu cầu lưu trú.','Maximum occupancy is not published on the new Booking listing; check with reception for your party.','新的Booking房源尚未公布最大入住人数；请向前台确认。'),
@@ -562,7 +562,7 @@ function propertyReference(id){
   times:l('Theo quy định chung SaLa: nhận phòng từ 14:00, trả phòng trước 12:00; xác nhận riêng với lễ tân tại Hotel 03.','SaLa’s standard: check-in from 14:00 and check-out by 12:00; confirm locally for Hotel 03.','SaLa通用规定：14:00起入住，12:00前退房；3号店须向前台另行确认。'),
   children:l('Vui lòng báo số khách và độ tuổi trẻ em; sức chứa, giường phụ và cũi cần xác nhận riêng.','Provide guest count and the ages of children; confirm occupancy, extra beds and cots with reception.','请告知客人数和儿童年龄；入住人数、加床及婴儿床须另行确认。'),
   payment,
-  rates:l('Giá dự kiến trên hồ sơ mới: 1.060.000 ₫/đêm. Chưa mở bán trên mã Booking mới; lễ tân xác nhận giá, phòng trống và điều kiện hủy.','New listing target rate: VND 1,060,000/night. The replacement Booking listing is not open; reception confirms rates, availability and cancellation.','新房源拟定价格：1,060,000越南盾/晚。替换房源尚未开放；价格、空房及取消条件请向前台确认。')
+  rates:l('Giá tham khảo trên hồ sơ mới: 1.060.000 ₫/đêm. Vui lòng kiểm tra giá cuối, phòng trống và điều kiện hủy trên Booking.com hoặc xác nhận với lễ tân.','New listing reference rate: VND 1,060,000/night. Check final rates, availability and cancellation terms on Booking.com or confirm with reception.','新房源参考价格：1,060,000越南盾/晚。请在Booking.com核实最终价格、空房及取消条件，或向前台确认。')
  }
  const hotel=Number(id), langs=hotel===10?l('Tiếng Việt, tiếng Hoa theo Booking.','Vietnamese and Chinese per Booking.','Booking列示越南语和中文。'):hotel===12?l('Tiếng Việt, tiếng Anh, tiếng Hoa theo Booking.','Vietnamese, English and Chinese per Booking.','Booking列示越南语、英语和中文。'):''
  const location=hotel===16?l('Khu đô thị STC Long Thành, Bình Sơn 2. Kiểm tra lộ trình và khoảng cách thực tế trên Maps trước khi đi; vị trí Booking cần đối chiếu thêm.','STC Long Thành Urban Area, Bình Sơn 2. Check the route and real travel distance on Maps; the Booking pin needs further reconciliation.','隆城STC社区，Bình Sơn 2。出发前请在地图核对路线及实际距离；Booking定位仍需复核。'):l('Khu đô thị STC Long Thành, khu vực Bình Sơn và sân bay Long Thành. Booking tham chiếu khoảng 43 km đến sân bay Tân Sơn Nhất; quãng đường thực tế xem Maps.','STC Long Thành Urban Area, Bình Sơn and Long Thành airport area. Booking lists about 43 km to Tân Sơn Nhất airport; check travel distance in Maps.','隆城STC社区，Bình Sơn及隆城机场区域。Booking列示距新山一机场约43公里；实际行程请查看地图。')
@@ -685,7 +685,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
   return a
  }
  if(b[0]===3){
-  locationGroup.append(el('p',t('SaLa xác nhận địa chỉ Hotel 3 là Nguyễn Hữu Cảnh, Long Thành. Địa chỉ trên Booking.com đang chờ cập nhật; không dùng vị trí đó để chỉ đường. Ghim và lối vào chưa xác minh, vui lòng hỏi lễ tân trước khi đến.','SaLa confirms Hotel 3 is on Nguyễn Hữu Cảnh, Long Thành. The Booking.com address is pending correction; do not use it for directions. The map pin and entrance are unverified, so ask reception before travelling.','SaLa 已确认3号店地址为 Nguyễn Hữu Cảnh, Long Thành。Booking.com 地址正在等待更正，请勿用该位置导航。定位点及入口尚未核实，出发前请向前台确认。'),'stay-alert'))
+  locationGroup.append(el('p',t('SaLa xác nhận địa chỉ Hotel 3 là Nguyễn Hữu Cảnh, Long Thành. Mã Booking mới đã đối chiếu đúng địa chỉ; không dùng hồ sơ cũ. Ghim Maps và lối vào chưa xác minh, vui lòng hỏi lễ tân trước khi đến.','SaLa confirms Hotel 3 is on Nguyễn Hữu Cảnh, Long Thành. The replacement Booking.com address is verified; do not use the old listing. The Maps pin and entrance are unverified, so ask reception before travelling.','SaLa 已确认3号店地址为 Nguyễn Hữu Cảnh, Long Thành。新的Booking.com地址已核对，请勿使用旧房源。定位点及入口尚未核实，出发前请向前台确认。'),'stay-alert'))
  }
  const links=el('div','','stay-split')
  links.append(link(t('Tìm quanh đây','Explore nearby','搜索周边')+' ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t('Địa điểm gần ','Places near ','附近景点 ')+destination(b))))
