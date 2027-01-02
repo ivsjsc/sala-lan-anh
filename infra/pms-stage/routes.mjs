@@ -5,7 +5,7 @@ export function stageHandler({service,verifiedActor,origin}){
  return async request=>{
   const u=new URL(request.url);if(u.origin!==origin||u.search)return response(404,{error:'not-found'});
   const actor=await verifiedActor(request);if(!actor)return response(401,{error:'unauthenticated'});
-  const m=u.pathname.match(/^\/api\/admin\/pms\/properties\/(3|10|12|16)(?:\/(test|import|stop))?$/);
+  const m=u.pathname.match(/^\/api\/admin\/pms\/properties\/(3|10|12|16|aster|birch)(?:\/(test|import|stop))?$/);
   let op,body,propertyId;if(u.pathname==='/api/admin/pms/config'&&request.method==='GET')op='config';
   else if(m){propertyId=m[1];op=request.method==='GET'&&!m[2]?'read':request.method==='PUT'&&!m[2]?'save':request.method==='POST'&&m[2]?m[2]:null;}if(!op)return response(404,{error:'not-found'});
   try{if(['save','test','import','stop'].includes(op)){

@@ -42,9 +42,10 @@ async function readBody(response,max=128000){
  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b));}catch{assert(false,'invalid-contract',502);}
 }
 // Registry and resolver are injected ONLY from trusted server config. Mock endpoint may be local with a trusted CA.
-export function createStageService({registry,resolveSecret,store,fetchImpl=fetch,clock=()=>new Date(),timeoutMs=10000}){
- for(const p of properties){const r=registry[p];assert(r?.synthetic===true&&Array.isArray(r.localRoomIds)&&r.localRoomIds.every(ident)&&Array.isArray(r.localRateIds)&&r.localRateIds.every(ident)&&ident(r.endpointId)&&ident(r.credentialRef)&&ident(r.tenantId)&&ident(r.clientId)&&ident(r.externalPropertyId),'invalid-config');const u=new URL(r.origin);assert(u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&u.pathname==='/'&&u.origin===r.origin,'invalid-config');}
- assert(unique(properties.map(p=>registry[p].externalPropertyId))&&unique(properties.map(p=>registry[p].clientId))&&unique(properties.map(p=>registry[p].credentialRef)),'invalid-config');
+export function createStageService({registry,resolveSecret,store,fetchImpl=fetch,clock=()=>new Date(),timeoutMs=10000,propertyIds=properties,readGateway=null}){
+ assert(Array.isArray(propertyIds)&&unique(propertyIds)&&propertyIds.every(p=>properties.includes(p)||['aster','birch'].includes(p)),'invalid-config');assert(propertyIds.every(p=>properties.includes(p))&&!readGateway||propertyIds.every(p=>['aster','birch'].includes(p))&&typeof readGateway==='function','invalid-config');
+ for(const p of propertyIds){const r=registry[p];assert(r?.synthetic===true&&Array.isArray(r.localRoomIds)&&r.localRoomIds.every(ident)&&Array.isArray(r.localRateIds)&&r.localRateIds.every(ident)&&ident(r.endpointId)&&ident(r.credentialRef)&&ident(r.tenantId)&&ident(r.clientId)&&ident(r.externalPropertyId),'invalid-config');const u=new URL(r.origin);assert(u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&u.pathname==='/'&&u.origin===r.origin,'invalid-config');}
+ assert(unique(propertyIds.map(p=>registry[p].externalPropertyId))&&unique(propertyIds.map(p=>registry[p].clientId))&&unique(propertyIds.map(p=>registry[p].credentialRef)),'invalid-config');
  const authorize=(actor,p)=>assert(actor?.capabilities?.includes('pms:owner')&&actor?.propertyIds?.includes(p),'forbidden',403);
  const event=(rec,kind,code)=>{rec.journal=[{event:kind,code,at:clock().toISOString()},...rec.journal].slice(0,50);};
  async function get(cfg,p,path,scope='catalog.read'){
@@ -56,8 +57,8 @@ export function createStageService({registry,resolveSecret,store,fetchImpl=fetch
   catch(e){throw Object.assign(new Error(redacted(e)),{status:e.status||502});}finally{clearTimeout(timer);key=undefined;}
  }
  async function execute(op,input,actor){
-  if(op==='config'){assert(actor?.capabilities?.includes('pms:owner'),'forbidden',403);const ids=properties.filter(p=>actor.propertyIds?.includes(p));return {properties:ids,settingsByProperty:Object.fromEntries(ids.map(p=>[p,{endpoint:registry[p].endpointId,tenantId:registry[p].tenantId,clientId:registry[p].clientId,externalPropertyId:registry[p].externalPropertyId,credentialRef:registry[p].credentialRef}])),liveLocked:true,synthetic:true};}
-  const p=input?.propertyId;assert(properties.includes(p),'property-not-found',404);authorize(actor,p);
+  if(op==='config'){assert(actor?.capabilities?.includes('pms:owner'),'forbidden',403);const ids=propertyIds.filter(p=>actor.propertyIds?.includes(p));return {properties:ids,settingsByProperty:Object.fromEntries(ids.map(p=>[p,{endpoint:registry[p].endpointId,tenantId:registry[p].tenantId,clientId:registry[p].clientId,externalPropertyId:registry[p].externalPropertyId,credentialRef:registry[p].credentialRef}])),liveLocked:true,synthetic:true};}
+  const p=input?.propertyId;assert(propertyIds.includes(p),'property-not-found',404);authorize(actor,p);
   if(op==='read')return store.read(p,blank);
   if(op==='save'||op==='stop')return store.update(p,blank,r=>{assert(r.revision===input.revision,'version-conflict',409);if(op==='save')configCheck(input.settings,p,registry);r.settings=op==='save'?structuredClone(input.settings):blank().settings;r.killSwitch=true;r.catalog=null;r.lastTest=null;r.state='OFF';r.revision++;event(r,op,op==='stop'?'stopped':'saved');return r;});
   assert(['test','import'].includes(op),'not-found',404);
@@ -65,6 +66,7 @@ export function createStageService({registry,resolveSecret,store,fetchImpl=fetch
   // Reserve a revision before outbound call. Concurrent stop/config cannot publish stale results.
   const reserved=await store.update(p,blank,r=>{assert(r.revision===start.revision,'version-conflict',409);r.revision++;r.state='OFF';r.catalog=null;r.lastTest=null;return r;});
   let catalog=null,code='ok';try{
+   if(readGateway){catalog=await readGateway({settings:start.settings,propertyId:p,registry:registry[p],clock});}else{
    const list=await get(start.settings,p,'/api/v1/properties');assert(Array.isArray(list.properties)&&list.properties.length===1,'property-mismatch',502);checkIdentity(list.properties[0],start.settings);
    const body=await get(start.settings,p,'/api/v1/properties/'+encodeURIComponent(start.settings.externalPropertyId)+'/catalog');catalog=summarize(body,start.settings);
    const from='2027-02-15',to='2027-02-16';
@@ -73,7 +75,8 @@ export function createStageService({registry,resolveSecret,store,fetchImpl=fetch
    assert(Number.isFinite(Date.parse(availability.asOf))&&Math.abs(clock().getTime()-Date.parse(availability.asOf))<=300000&&validInt(availability.revision),'invalid-contract',502);
    assert(unique(availability.items.map(x=>x.date+'|'+x.roomTypeId+'|'+x.ratePlanId)),'invalid-contract',502);
    assert(availability.items.every(x=>Number.isFinite(Date.parse(x.asOf))&&Math.abs(clock().getTime()-Date.parse(x.asOf))<=300000&&validInt(x.revision)&&x.date===from&&x.currency==='VND'&&x.pricingBasis==='PER_NIGHT'&&x.taxIncluded===catalog.taxIncluded&&(x.availableUnits===null?x.availabilityStatus!=='OPEN':validInt(x.availableUnits))&&(x.totalAmountVnd===null?x.availabilityStatus!=='OPEN':validInt(x.totalAmountVnd))&&[x.baseAmountVnd,x.taxAmountVnd,x.feeAmountVnd].every(n=>n===undefined||n===null||validInt(n))&&['OPEN','STOP_SELL','SOLD_OUT','CLOSED','UNKNOWN'].includes(x.availabilityStatus)&&plain(x.restrictions)&&typeof x.restrictions.stopSell==='boolean'&&catalog.rooms.some(r=>r.id===x.roomTypeId)&&catalog.rates.some(r=>r.id===x.ratePlanId&&r.roomIds.includes(x.roomTypeId))),'invalid-contract',502);
-   if(op==='import'){mappingCheck(start.settings.roomMappings,'room',catalog.rooms.map(x=>x.id),true);mappingCheck(start.settings.rateMappings,'rate',catalog.rates.map(x=>x.id),true);for(const r of start.settings.roomMappings)assert(start.settings.rateMappings.some(m=>catalog.rates.find(x=>x.id===m.externalId)?.roomIds.includes(r.externalId)),'mapping-invalid',422);}
+   }
+   if(op==='import'){if(readGateway)assert(start.settings.roomMappings.length===catalog.rooms.length&&start.settings.rateMappings.length===catalog.rates.length,'mapping-invalid',422);mappingCheck(start.settings.roomMappings,'room',catalog.rooms.map(x=>x.id),true);mappingCheck(start.settings.rateMappings,'rate',catalog.rates.map(x=>x.id),true);for(const r of start.settings.roomMappings)assert(start.settings.rateMappings.some(m=>catalog.rates.find(x=>x.id===m.externalId)?.roomIds.includes(r.externalId)),'mapping-invalid',422);}
    }catch(e){code=redacted(e);catalog=null;}
   return store.update(p,blank,r=>{assert(r.revision===reserved.revision,'version-conflict',409);r.revision++;r.lastTest={at:clock().toISOString(),state:code==='ok'?'MOCK_CHECKED':'OFF',code,synthetic:true};r.state=r.lastTest.state;r.catalog=catalog;r.killSwitch=true;r.bookingEnabled=false;event(r,op,code);return r;});
  }
