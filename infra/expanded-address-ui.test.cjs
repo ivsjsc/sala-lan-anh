@@ -1,0 +1,12 @@
+// Verify explicit lot and building numbers on all brand entry points without sending reservations.
+const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),base=process.env.BRAND_URL||'http://127.0.0.1:4289';assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base));
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox']});try{for(const [width,language] of [[1440,'vi'],[390,'vi'],[768,'en'],[360,'zh']]){
+ const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[],writes=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url())});await p.route('**/*',r=>r.request().url().startsWith(base+'/')&&['GET','HEAD'].includes(r.request().method())?r.continue():r.abort())
+ const expected={10:'8.8-8.9-8.10',12:'2.1-2.2-2.3',16:'20.1-20.2-20.3',6:'B1-B2-B3',8:'B1-B2-B3, C36-C37-C38'};
+ const l=s=>p.locator(s);
+ await p.goto(base+'/?lang='+language+'&hotel=10#book',{waitUntil:'domcontentloaded'});
+ for(const [id,addr] of Object.entries(expected)){assert((await l('#areaDirectory [data-property-id="'+id+'"]').innerText()).includes(addr));assert((await l('footer [data-property-id="'+id+'"]').innerText()).includes(addr));await l('#areaDirectory [data-property-id="'+id+'"] [data-property-detail]').click();assert((await l('dialog .room-detail').innerText()).includes(addr));await l('#close').click()}
+ await l('#pickHotel').click();await l('.areaPicker [data-region="-1"]').click();for(const [id,addr] of Object.entries(expected))assert((await l('.areaPicker [data-property-id="'+id+'"]').innerText()).includes(addr));await l('#close').click();
+ await p.goto(base+'/khach-san?lang='+language,{waitUntil:'domcontentloaded'});await l('.hotel-renovation summary').click();for(const [id,addr] of Object.entries(expected)){assert((await l('[data-branch-card="'+id+'"]').innerText()).includes(addr));await l('[data-branch-card="'+id+'"] h3 button').click();assert((await l('dialog .room-detail').innerText()).includes(addr));await l('#close').click()}
+ assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);console.log('PASS expanded addresses homepage, footer, detail, picker and hotel page',width,language);await p.close()
+}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1})

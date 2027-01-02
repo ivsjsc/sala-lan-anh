@@ -17,14 +17,14 @@ const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'
 const regions=['Long Thành','Nhơn Trạch']
 const branches=[
  [3,0,'Nguyễn Hữu Cảnh',''],
- [10,0,'8.8–8.10 · STC Long Thành','BGD6ripibrAuuYeB8'],
- [12,0,'LKP 2.1–2.3 · STC Long Thành','MWB5gpTjsbGW32xT9'],
- [16,0,'LKP 20.1–20.3 · STC, Bình Sơn 2','ix4z387X87AbWHEKA'],
+ [10,0,'8.8-8.9-8.10 · STC Long Thành','BGD6ripibrAuuYeB8'],
+ [12,0,'LKP 2.1-2.2-2.3 · STC Long Thành','MWB5gpTjsbGW32xT9'],
+ [16,0,'LKP 20.1-20.2-20.3 · STC, Bình Sơn 2','ix4z387X87AbWHEKA'],
  [18,0,'LKP 8.5 · STC, Thanh Bình','BoPKwPvVXZbmA91h9'],
  [1,1,'Phước An','https://g.page/salalananh?share'],
  [5,1,'20–21 Huỳnh Văn Nghệ, Hiệp Phước','bGiqcTNFMLN72CXz7'],
- [6,1,'B1–B3 · Thăng Long Home, ĐT25B','AcBk1G74hmM9svwv8'],
- [8,1,'B1–B3, C36–C38 · Thăng Long Home, ĐT25B','AcBk1G74hmM9svwv8'],
+ [6,1,'B1-B2-B3 · Thăng Long Home, ĐT25B','AcBk1G74hmM9svwv8'],
+ [8,1,'B1-B2-B3, C36-C37-C38 · Thăng Long Home, ĐT25B','AcBk1G74hmM9svwv8'],
  [11,1,'366 Nguyễn Văn Ký, Phước An','dfS9EYP55h6U8D2W8']
 ]
 // Owner-confirmed temporary renovation status. Reopening: update this shared list, the static homepage/franchise copy and the status QA together.
