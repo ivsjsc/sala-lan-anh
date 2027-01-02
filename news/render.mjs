@@ -7,6 +7,13 @@ const labels={
  sala:['Tin SaLa','SaLa updates','SaLa 动态'],travel:['Cẩm nang du lịch','Travel guides','旅行指南'],
  business:['Công tác & doanh nghiệp','Business & work','商务与企业'],hospitality:['Khách sạn & nghỉ dưỡng','Hospitality','酒店与度假']
 }
+const sections={airport:['Chuyên đề Long Thành','Long Thanh in focus','隆城专题'],travel:['Khám phá Đồng Nai','Explore Dong Nai','探索同奈'],business:['Công tác & doanh nghiệp','Business & work','商务与企业'],hospitality:['Đời sống & trải nghiệm','Life & experiences','生活与体验'],sala:['Tin SaLa','SaLa news','SaLa 动态']}
+const sectionFor=a=>a.category==='sala'?'sala':/san-bay|airport|giao-thong-ket-noi-long-thanh|long-thanh-logistics/.test(a.slug)?'airport':/am-thuc|an-gi|food/.test(a.slug)?'travel':/gia-dinh|family|song|lam-viec-tu-xa/.test(a.slug)?'hospitality':a.category
+function editorialOrder(articles){
+ const lead=articles.find(a=>sectionFor(a)==='airport'&&/cap-nhat|update/.test(a.slug))||articles[0];if(!lead)return []
+ const rows=[lead];for(const test of [a=>sectionFor(a)==='travel'&&/cuoi-tuan|weekend/.test(a.slug),a=>sectionFor(a)==='travel'&&/cat-tien|forest/.test(a.slug),a=>sectionFor(a)==='travel'&&/am-thuc|an-gi|food/.test(a.slug)]){const item=articles.find(a=>!rows.includes(a)&&test(a));if(item)rows.push(item)}
+ for(const item of articles)if(rows.length<4&&!rows.includes(item))rows.push(item);return rows
+}
 const translations={
  listingTitle:['Đồng Nai & những hành trình','Đồng Nai & the journeys beyond','同奈与旅途'],
  listingDescription:['Cẩm nang hữu ích về du lịch, cuộc sống, sân bay Long Thành, công tác và lưu trú: những thông tin thiết thực để mỗi chuyến đi tốt hơn.','An editorial guide to travel, local life, Long Thanh Airport, business and stays, with practical information for a better journey.','聚焦旅游、当地生活、隆城机场、商务出行与住宿的实用指南，让每一段旅程更加从容。'],
@@ -19,7 +26,7 @@ const translations={
  back:['← Tất cả tin tức','← All news','← 全部新闻'],related:['Xem thêm','More stories','更多文章'],
  missing:['Bài viết hiện chưa có bản dịch. Đang hiển thị tiếng Việt.','No translation is available yet. Showing the Vietnamese original.','暂未提供此语言的译文，目前显示越南语原文。'],
  copy:['Sao chép liên kết','Copy link','复制链接'],copied:['Đã sao chép','Copied','已复制'],share:['Chia sẻ','Share','分享'],
- noImage:['Sala Lan Anh','Sala Lan Anh','Sala Lan Anh'],illustration:['Ảnh bìa minh họa bằng AI, không phải ảnh chụp địa điểm được nêu.','AI-generated editorial illustration, not a photograph of the named location.','AI 生成的编辑插图，并非文中地点的实景照片。']
+ home:['Trang chủ','Journal home','杂志首页'],featured:['Nổi bật','Featured stories','精选文章'],allStories:['Tất cả bài viết','All stories','全部文章'],more:['Xem thêm','See all','查看更多'],updated:['Cập nhật','Updated','更新'],sections:['Chuyên mục','Sections','栏目'],tagline:['Du lịch · Địa phương · Doanh nghiệp · Đời sống','Travel · Local life · Business · Culture','旅行 · 地方生活 · 商务 · 文化'],details:['Xem chi tiết','Read more','查看详情'],noImage:['Sala Lan Anh','Sala Lan Anh','Sala Lan Anh'],illustration:['Ảnh bìa minh họa bằng AI, không phải ảnh chụp địa điểm được nêu.','AI-generated editorial illustration, not a photograph of the named location.','AI 生成的编辑插图，并非文中地点的实景照片。']
 };
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const json=v=>JSON.stringify(v).replace(/[<>&\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))
@@ -77,11 +84,28 @@ const visibleLink=(href,text)=>'<a href="'+esc(href)+'">'+esc(text)+'</a>'
 function img(cover,loading='lazy'){
  return cover?'<img src="'+esc(cover.url)+'" alt="'+esc(cover.alt.vi)+'" loading="'+loading+'" decoding="async">':'<div class="newsBrandTile" aria-label="Sala Lan Anh"><span>SA<span>·</span>LA</span><small>LAN ANH</small></div>'
 }
-function articleSummary(a){return {slug:a.slug,category:a.category,cover:a.cover,publishedAt:a.publishedAt,locales:Object.fromEntries(Object.entries(a.locales).map(([l,v])=>[l,{title:v.title,description:v.description}]))}}
-function card(a){return '<article class="newsCard" data-category="'+esc(a.category)+'"><a href="'+esc(pathOf(a))+'" class="newsCardMedia">'+img(a.cover)+'</a><div><small class="newsMeta">'+esc(labels[a.category][0])+' · <time datetime="'+esc(a.publishedAt)+'">'+esc(dateText(a.publishedAt))+'</time></small><h2>'+visibleLink(pathOf(a),a.locales.vi.title)+'</h2><p>'+esc(a.locales.vi.description)+'</p>'+visibleLink(pathOf(a),translations.read[0]+' →')+'</div></article>'}
+function articleSummary(a){return {slug:a.slug,category:a.category,section:sectionFor(a),authorLabel:a.authorLabel,cover:a.cover,publishedAt:a.publishedAt,locales:Object.fromEntries(Object.entries(a.locales).map(([l,v])=>[l,{title:v.title,description:v.description}]))}}
+function card(a,l='vi',variant='normal'){
+ const i=localeMeta[l].i,d=a.locales[l]||a.locales.vi,cover=a.cover?{...a.cover,alt:{vi:a.cover.alt[l]||a.cover.alt.vi}}:null,href=langPath(pathOf(a),l)
+ return '<article class="newsCard '+esc('journal-'+variant)+'" data-category="'+esc(a.category)+'" data-section="'+esc(sectionFor(a))+'" data-slug="'+esc(a.slug)+'"><a href="'+esc(href)+'" class="newsCardMedia">'+img(cover,variant==='lead'?'eager':'lazy')+'</a><div><small class="newsMeta">'+esc(sections[sectionFor(a)][i])+'</small><h2>'+visibleLink(href,d.title)+'</h2>'+(variant==='brief'?'':'<p>'+esc(d.description)+'</p>')+'<small class="journalByline">'+esc(a.authorLabel||'SaLa Journal')+' · <time datetime="'+esc(a.publishedAt)+'">'+esc(dateText(a.publishedAt,l))+'</time></small></div></article>'
+}
+function journalQuote(settings,articles,l){if(!settings||settings.enabled!==true||settings.schemaVersion!==1||!settings.text||typeof settings.text[l]!=='string'||!settings.text[l].trim()||settings.text[l].length>380||typeof settings.attribution!=='string'||settings.attribution.length>100)return '';const i=localeMeta[l].i,a=articles.find(x=>x.slug===settings.articleSlug);return '<figure class="journalQuote"><span class="journalQuoteMark" aria-hidden="true">“</span><div><blockquote>'+esc(settings.text[l])+'</blockquote><figcaption><span>'+esc(settings.attribution)+'</span>'+(a?visibleLink(langPath(pathOf(a),l),translations.details[i]+' ›'):'')+'</figcaption></div></figure>'}
+function journalDate(l){return new Intl.DateTimeFormat(localeMeta[l].date,{weekday:'long',day:'numeric',month:'numeric',year:'numeric',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date())}
+function journalHeader(l,articles,active='home',includeSearch=false,article=null){const i=localeMeta[l].i,sectionUrl=k=>k==='home'?langPath('/tin-tuc',l):'/tin-tuc?'+(l==='vi'?'':'lang='+l+'&')+'section='+k
+ const titleTag=article?'span':'h1',title='<a class="journalWordmark" href="'+esc(langPath('/tin-tuc',l))+'" aria-label="SaLa Journal"><'+titleTag+' class="journalWordmarkTitle">SaLa <em>Journal</em></'+titleTag+'><small>'+esc(translations.tagline[i])+'</small></a>'
+ const langs='<div class="journalLang">'+languages.map(k=>'<a href="'+esc(langPath(article?pathOf(article):'/tin-tuc',k))+'"'+(l===k?' aria-current="true"':'')+'>'+({vi:'VI',en:'EN',zh:'中文'}[k])+'</a>').join('')+'</div>'
+ const mast='<header class="journalMasthead"><div class="journalTopline"><div class="journalBrandDate">'+visibleLink(langPath('/',l),'SaLa Lan Anh')+'<span aria-hidden="true"> | </span><time>'+esc(journalDate(l))+'</time></div>'+title+'<div class="journalTopRight">'+(includeSearch?'<div class="journalSearch"><a href="'+esc(langPath('/tin-tuc',l))+'#journal-search">'+esc(translations.search[i])+'</a></div>':'')+langs+'</div></div></header>'
+ const nav='<nav class="journalNav" aria-label="'+esc(translations.sections[i])+'">'+['home',...Object.keys(sections).filter(k=>articles.some(x=>sectionFor(x)===k)),'all'].map(k=>'<a href="'+esc(sectionUrl(k))+'"'+(k===active?' aria-current="page"':'')+'>'+esc(k==='home'?translations.home[i]:k==='all'?translations.allStories[i]:sections[k][i])+'</a>').join('')+'</nav>'
+ return mast+nav}
+function journalHome(articles,l,settings){const i=localeMeta[l].i,leaders=editorialOrder(articles),used=new Set(leaders.map(a=>a.slug));if(!leaders.length)return ''
+ const stack=leaders.slice(2).map(a=>card(a,l,'brief')).join('')
+ const hero='<section class="journalFeatured" aria-label="'+esc(translations.featured[i])+'">'+card(leaders[0],l,'lead')+(leaders[1]?card(leaders[1],l,'secondary'):'')+(stack?'<div class="journalStack">'+stack+'</div>':'')+'</section>'
+ const lanes=Object.keys(sections).map(k=>{const all=articles.filter(a=>sectionFor(a)===k);if(!all.length)return '';const others=all.filter(a=>!used.has(a.slug));const shown=(others.length?others:all.slice(0,1)).slice(0,3);return '<section class="journalLane" id="journal-'+k+'"><div class="journalLaneHead"><h2>'+esc(sections[k][i])+'</h2><a href="'+esc('/tin-tuc?'+(l==='vi'?'':'lang='+l+'&')+'section='+k)+'">'+esc(translations.more[i])+' →</a></div><div class="journalLaneGrid">'+shown.map(a=>card(a,l,'lane')).join('')+'</div></section>'}).join('')
+ return hero+journalQuote(settings,articles,l)+lanes
+}
 function bodyBlocks(blocks){return blocks.map(b=>{
  if(b.type==='heading')return '<h2>'+esc(b.text)+'</h2>'
- if(b.type==='paragraph')return '<p>'+esc(b.text)+'</p>'
+ if(b.type==='paragraph')return '<p>'+b.text.split(/\r?\n/).map(sourceText).join('<br>')+'</p>'
  if(b.type==='quote')return '<blockquote>'+esc(b.text)+'</blockquote>'
  if(b.type==='list'){let tag=b.ordered?'ol':'ul';return '<'+tag+'>'+b.items.map(x=>'<li>'+sourceText(x)+'</li>').join('')+'</'+tag+'>'}
  return '<figure><img loading="lazy" decoding="async" src="'+esc(b.url)+'" alt="'+esc(b.alt)+'">'+(b.caption?'<figcaption>'+esc(b.caption)+'</figcaption>':'')+'</figure>'
@@ -97,22 +121,24 @@ function head({title,description,canonical,shareTitle=title,shareDescription=des
 function shell(meta,body,data,structured){
  return '<!doctype html><html lang="'+localeMeta[meta.lang??'vi'].html+'"><head>'+head(meta)+(structured?'<script type="application/ld+json">'+json(structured)+'</script>':'')+'</head><body id="top" data-page="tin-tuc"><main class="newsShell"><div id="explore" hidden></div>'+(meta.previewOnly?'<p class="newsTestBanner" role="note">TEST — Bản xem thử nội dung giả lập, không phải tin thật / Synthetic preview only</p>':'')+'<div id="newsContent">'+body+'</div></main><script id="newsData" type="application/json">'+json(data)+'</script><script src="/components/shared.js"></script><script src="/components/header.js"></script><script src="/components/footer.js"></script><script src="/components/dialog.js"></script><script src="/components/contact.js"></script><script src="/news.js"></script></body></html>'
 }
-export function renderNewsListing(snapshot,{previewOnly=false}={}){
- const a=snapshot.articles
- const title=translations.listingTitle[0]+' | Sala Lan Anh',description=translations.listingDescription[0],canonical=origin+'/tin-tuc'
- const body='<section class="newsMasthead"><span class="newsEyebrow">'+translations.eyebrow[0]+'</span><h1>'+translations.listingTitle[0]+'</h1><p>'+translations.listingDescription[0]+'</p></section><section class="newsListing" aria-label="Tin tức">'+
- (a.length?'<h2>'+translations.latest[0]+'</h2><div class="newsCards">'+a.map(card).join('')+'</div>':'<div class="newsEmpty"><span class="newsEyebrow">SALA LAN ANH</span><h2>'+translations.empty[0]+'</h2><p>'+translations.emptyText[0]+'</p>'+visibleLink('/khach-san','Khám phá khách sạn →')+'</div>')+'</section>'
- return shell({title,description,canonical,empty:!a.length,previewOnly},body,{kind:'listing',translations,labels,articles:a.map(articleSummary)},null)
+export function renderNewsListing(snapshot,{previewOnly=false,lang='vi',section='home',settings=null}={}){
+ const a=snapshot.articles,l=localeMeta[lang]?lang:'vi',i=localeMeta[l].i,active=['home','all',...Object.keys(sections)].includes(section)?section:'home'
+ const title=translations.listingTitle[i]+' | Sala Lan Anh',description=translations.listingDescription[i],canonical=origin+langPath('/tin-tuc',l)
+ const mast=journalHeader(l,a,active,true)
+ const rows=active==='all'?a:a.filter(x=>sectionFor(x)===active)
+ const body=mast+(a.length?(active==='home'?journalHome(a,l,settings):'<section class="newsListing"><h2>'+esc(active==='all'?translations.allStories[i]:sections[active][i])+'</h2><div class="newsCards">'+rows.map(x=>card(x,l)).join('')+'</div></section>'):'<section class="newsListing"><div class="newsEmpty"><span class="newsEyebrow">SALA LAN ANH</span><h2>'+esc(translations.empty[i])+'</h2><p>'+esc(translations.emptyText[i])+'</p>'+visibleLink('/khach-san','Khám phá khách sạn →')+'</div></section>')
+ const alternates=languages.map(k=>[k,origin+langPath('/tin-tuc',k)])
+ return shell({title,description,canonical,empty:!a.length,previewOnly,lang:l,alternates},body,{kind:'listing',translations,labels,sections,active,featured:editorialOrder(a).map(x=>x.slug),publishedAt:snapshot.publishedAt,settings:settings&&settings.schemaVersion===1?settings:null,articles:a.map(articleSummary)},null)
 }
 export function renderNewsArticle(snapshot,slug,{previewOnly=false,lang='vi'}={}){
  const a=snapshot.articles.find(x=>x.slug===slug);if(!a)return null
  const l=localeMeta[lang]&&a.locales[lang]?lang:'vi',i=localeMeta[l].i,d=a.locales[l],canonical=origin+langPath(pathOf(a),l),title=d.title+' | Sala Lan Anh'
  const related=snapshot.articles.filter(x=>x.slug!==slug&&x.category===a.category).slice(0,3),cover=a.cover?{...a.cover,alt:{vi:a.cover.alt[l]||a.cover.alt.vi}}:null
- const credit=cover?.assetId.startsWith('magazine-ai-')?'<figcaption>'+esc(translations.illustration[i])+'</figcaption>':cover?.assetId.startsWith('magazine-photo-')?'<figcaption>'+esc(cover.alt.vi)+'</figcaption>':''
- const body='<article class="newsArticle"><div class="newsBreadcrumb">'+visibleLink(langPath('/tin-tuc',l),translations.back[i])+'</div><div class="newsArticleHead"><small class="newsMeta">'+esc(labels[a.category][i])+'</small><h1>'+esc(d.title)+'</h1><p class="newsDek">'+esc(d.description)+'</p><p class="newsByline">'+esc(a.authorLabel||'Sala Lan Anh')+' · <time datetime="'+esc(a.publishedAt)+'">'+esc(dateText(a.publishedAt,l))+'</time></p></div>'+(cover?'<figure class="newsArticleCover">'+img(cover,'eager')+credit+'</figure>':'')+'<div class="newsProse">'+bodyBlocks(d.blocks)+'</div></article>'+(related.length?'<section class="newsListing"><h2>'+translations.related[i]+'</h2><div class="newsCards">'+related.map(card).join('')+'</div></section>':'')
+ const credit=cover?.assetId.startsWith('magazine-ai-')?'<figcaption>'+esc(translations.illustration[i])+'</figcaption>':(cover?.assetId.startsWith('magazine-photo-')||cover?.assetId.startsWith('news-')&&cover.assetId!=='news-brand-cover')?'<figcaption>'+esc(cover.alt.vi)+'</figcaption>':''
+ const body=journalHeader(l,snapshot.articles,'',false,a)+'<article class="newsArticle"><div class="newsBreadcrumb">'+visibleLink(langPath('/tin-tuc',l),translations.back[i])+'</div><div class="newsArticleHead"><small class="newsMeta">'+esc(labels[a.category][i])+'</small><h1>'+esc(d.title)+'</h1><p class="newsDek">'+esc(d.description)+'</p><p class="newsByline">'+esc(a.authorLabel||'Sala Lan Anh')+' · <time datetime="'+esc(a.publishedAt)+'">'+esc(dateText(a.publishedAt,l))+'</time></p></div>'+(cover?'<figure class="newsArticleCover">'+img(cover,'eager')+credit+'</figure>':'')+'<div class="newsProse">'+bodyBlocks(d.blocks)+'</div></article>'+(related.length?'<section class="newsListing"><h2>'+translations.related[i]+'</h2><div class="newsCards">'+related.map(x=>card(x,l)).join('')+'</div></section>':'')
  const structured={'@context':'https://schema.org','@type':'Article',headline:d.title,description:d.description,datePublished:a.publishedAt,dateModified:a.updatedAt,mainEntityOfPage:canonical,inLanguage:localeMeta[l].html,...(!a.authorLabel?{author:{'@type':'Organization',name:brand,url:origin}}:{}),publisher:{'@type':'Organization',name:brand,logo:{'@type':'ImageObject',url:origin+'/sala5.jpg'}},...(a.cover?{image:[origin+a.cover.url]}:{})}
  const alternates=Object.keys(a.locales).length>1?Object.keys(a.locales).map(k=>[k,origin+langPath(pathOf(a),k)]):[]
- return shell({title,description:d.description,canonical,shareTitle:d.shareTitle,shareDescription:d.shareDescription,image:cover?.url||'/sala5.jpg',imageAlt:cover?.alt.vi||'Sala Lan Anh',article:a,previewOnly,lang:l,alternates},body,{kind:'article',translations,labels,article:a,related:related.map(articleSummary)},structured)
+ return shell({title,description:d.description,canonical,shareTitle:d.shareTitle,shareDescription:d.shareDescription,image:cover?.url||'/sala5.jpg',imageAlt:cover?.alt.vi||'Sala Lan Anh',article:a,previewOnly,lang:l,alternates},body,{kind:'article',translations,labels,sections,article:a,sectionsAvailable:Object.keys(sections).filter(k=>snapshot.articles.some(x=>sectionFor(x)===k)),related:related.map(articleSummary)},structured)
 }
 export function newsUrls(snapshot){return snapshot.articles.length?[origin+'/tin-tuc',...snapshot.articles.map(a=>origin+pathOf(a))]:[]}
 export function newsRss(snapshot){return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Sala Lan Anh News</title><link>'+origin+'/tin-tuc</link><description>'+esc(translations.listingDescription[0])+'</description>'+snapshot.articles.map(a=>'<item><title>'+esc(a.locales.vi.title)+'</title><link>'+origin+pathOf(a)+'</link><guid isPermaLink="true">'+origin+pathOf(a)+'</guid><description>'+esc(a.locales.vi.description)+'</description><pubDate>'+new Date(a.publishedAt).toUTCString()+'</pubDate></item>').join('')+'</channel></rss>'}
