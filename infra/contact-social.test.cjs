@@ -50,7 +50,7 @@ test('production build contains exactly same allowed contacts',()=>{
 test('Hotel03 verified street and area, no guessed pin and no OTA room/inventory changes',()=>{
  const branchSource=shared.slice(shared.indexOf('const regions='),shared.indexOf('const nameOf='));
  const ctx=vm.createContext({});vm.runInContext(branchSource+'\nthis.hotel3=branches.find(b=>b[0]===3);this.hotel10=branches.find(b=>b[0]===10);',ctx);
- assert.equal(ctx.hotel3[2],'Nguyễn Hữu Cảnh');assert.equal(ctx.hotel3[1],0);assert.equal(ctx.hotel3[3],'');assert.equal(ctx.hotel10[2],'8.8–8.10 · STC Long Thành');
+ assert.equal(ctx.hotel3[2],'Nguyễn Hữu Cảnh');assert.equal(ctx.hotel3[1],0);assert.equal(ctx.hotel3[3],'');assert.equal(ctx.hotel10[2],'8.8-8.9-8.10 · STC Long Thành');
  const detail=read('components/room-detail.js');assert(!detail.includes('158 Trần Văn Ơn'));assert(detail.includes('Booking.com address is pending correction'));assert(detail.includes('入口尚未核实'));
  assert(app.includes('Nguyễn Hữu Cảnh, Long Thành. Ghim và lối vào chưa xác minh'));assert(app.includes('Map pin and entrance are unverified'));
  assert.match(read('components/booking.js'),/^const bookingSites=\{\}\s*$/m);
