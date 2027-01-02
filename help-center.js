@@ -17,9 +17,14 @@ const HELP_UI={
  human:['HỖ TRỢ TỪ CON NGƯỜI','HUMAN SUPPORT','人工支持'],supportTitle:['Cần thêm trợ giúp?','Need more help?','需要更多帮助？'],supportDesc:['Liên hệ đúng cơ sở hoặc kênh đặt gốc. Chuẩn bị mã booking và mô tả yêu cầu; không gửi mật khẩu hay OTP. Thông tin tại đây không phải cam kết còn phòng.','Contact the correct property or original channel. Have your reference and request ready; never share passwords or OTPs. This information does not guarantee availability.','请联系正确分店或原预订渠道，准备订单号及问题描述；切勿提供密码或验证码。此处信息不保证有房。'],
  call:['GỌI LỄ TÂN','CALL RECEPTION','致电前台'],zalo:['NHẮN TIN','MESSAGE','发送消息'],email:['EMAIL HỖ TRỢ','SUPPORT EMAIL','客服邮件'],emailBooking:['EMAIL ĐẶT PHÒNG','RESERVATIONS EMAIL','预订邮件'],
  updated:['Cập nhật 02/01/2027 · Hướng dẫn chung; điều kiện xác nhận của từng booking và chính sách đầy đủ là căn cứ áp dụng.','Updated 2 Jan 2027 · General guidance; confirmed booking terms and full policies apply.','更新于 2027 年 1 月 2 日 · 一般指引，以已确认订单条款及完整政策为准。'],
- top:['Về đầu trang ↑','Back to top ↑','返回顶部 ↑'],more:['Xem thông tin liên quan','Related information','查看相关信息']
+ top:['Về đầu trang ↑','Back to top ↑','返回顶部 ↑'],showResults:['Xem tất cả kết quả →','View all results →','查看全部结果 →'],more:['Xem thông tin liên quan','Related information','查看相关信息']
 };
 const helpNormalize=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').trim().replace(/\s+/g,' ');
+function helpRank(item,query,language){
+ const i=['vi','en','zh'].indexOf(language),q=helpNormalize(query),question=helpNormalize(item.q[i]),keys=helpNormalize(item.keywords);
+ const words=q.split(' ').filter(Boolean);
+ return (question.includes(q)?100:0)+(words.every(w=>question.includes(w))?30:0)+(keys.includes(q)?15:0)+words.filter(w=>question.includes(w)).length;
+}
 function helpMatches(item,topic,query,language){
  if(topic!=='all'&&item.topic!==topic)return false;
  const words=helpNormalize(query).split(' ').filter(Boolean);
@@ -29,7 +34,7 @@ function helpMatches(item,topic,query,language){
  return words.every(w=>content.includes(w));
 }
 // CommonJS export for deterministic search tests; browser execution uses the inline data.
-if(typeof module==='object'&&module.exports)module.exports={helpNormalize,helpMatches};
+if(typeof module==='object'&&module.exports)module.exports={helpNormalize,helpMatches,helpRank};
 if(typeof document!=='undefined')(()=>{
  const data=JSON.parse(document.getElementById('helpData').textContent);
  const langChoices=['vi','en','zh'],query=new URLSearchParams(location.search);
@@ -40,13 +45,23 @@ if(typeof document!=='undefined')(()=>{
  const topics=new Map(data.topics.map(x=>[x.id,x])),faqs=new Map(data.faqs.map(x=>[x.id,x]));
  const topicCards=[...document.querySelectorAll('[data-topic]')],faqElements=[...document.querySelectorAll('[data-faq]')],groupElements=[...document.querySelectorAll('[data-group]')];
  const idx=()=>langChoices.indexOf(lang),tr=k=>HELP_UI[k][idx()];
+ const suggestionBox=document.getElementById('help-suggestions'),suggestionList=document.getElementById('help-suggestion-list'),suggestionCount=document.getElementById('help-suggestion-count'),showResults=document.getElementById('help-show-results');
  function update(){
-  const q=search.value;let count=0;
-  for(const node of faqElements){const visible=helpMatches(faqs.get(node.dataset.faq),select.value,q,lang);node.hidden=!visible;if(visible)count++;}
+  const q=search.value;let count=0;const matches=[];
+  for(const node of faqElements){const visible=helpMatches(faqs.get(node.dataset.faq),select.value,q,lang);node.hidden=!visible;if(visible){count++;matches.push(faqs.get(node.dataset.faq));}}
   for(const group of groupElements)group.hidden=!group.querySelector('[data-faq]:not([hidden])');
   for(const card of topicCards){const active=card.dataset.topic===select.value;card.classList.toggle('is-active',active);if(active)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');}
   counter.textContent=idx()===0?count+' câu hỏi':idx()===1?count+(count===1?' question':' questions'):'共 '+count+' 个问题';
   empty.hidden=count!==0;clear.hidden=!q;
+  suggestionBox.hidden=!q.trim();
+  if(q.trim()){
+   suggestionCount.textContent=count?counter.textContent:tr('empty');
+   suggestionList.replaceChildren(...matches.sort((a,b)=>helpRank(b,q,lang)-helpRank(a,q,lang)).slice(0,5).map(item=>{
+    const link=document.createElement('a');link.href='#'+item.id;link.textContent=item.q[idx()];
+    link.addEventListener('click',e=>{e.preventDefault();go(item.id)});return link;
+   }));
+   showResults.hidden=!count;
+  }
  }
  function localize(){
   const i=idx();document.documentElement.lang=['vi','en','zh-Hans'][i];locale.value=lang;locale.setAttribute('aria-label',tr('language'));

@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {helpNormalize,helpMatches}=require('../help-center.js');
+const {helpNormalize,helpMatches,helpRank}=require('../help-center.js');
 const html=fs.readFileSync('help-center.html','utf8');
 const data=JSON.parse(html.match(/<script id="helpData" type="application\/json">([\s\S]+?)<\/script>/)[1]);
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');
@@ -36,4 +36,12 @@ test('All five policy documents and official support channels are connected, che
  const contact=fs.readFileSync('components/contact.js','utf8');assert(contact.includes('href="/help-center"')&&contact.includes('pmsClosed" disabled'));assert.match(fs.readFileSync('components/booking.js','utf8'),/^const bookingSites=\{\}\s*$/m);
  assert(fs.readFileSync('sitemap.xml','utf8').includes('<loc>https://salalananh.com/help-center</loc>'));
  assert.equal(fs.readFileSync('public-site/help-center.html','utf8'),html);
+});
+
+test('Hero search surfaces ranked relevant questions and a results jump without network',()=>{
+ assert(html.includes('id="help-suggestions"')&&html.includes('id="help-show-results" href="#faq-list"'));
+ for(const [query,id,language] of [['hoan tien','hoan-tien','vi'],['refund','hoan-tien','en'],['退款','hoan-tien','zh']]){
+  const matches=data.faqs.filter(f=>helpMatches(f,'all',query,language)).sort((a,b)=>helpRank(b,query,language)-helpRank(a,query,language));
+  assert(matches.slice(0,5).some(f=>f.id===id));
+ }
 });
