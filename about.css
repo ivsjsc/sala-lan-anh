@@ -1,0 +1,78 @@
+/* Scoped editorial layout; shared navigation, contact dialog and footer remain unchanged. */
+#aboutPage{--about-ink:#213c34;--about-deep:#18372e;--about-paper:#faf8f3;--about-gold:#d5b37b;--about-line:#dbd4c7;color:var(--about-ink);padding-top:78px;background:var(--about-paper);overflow-wrap:break-word}
+#aboutPage h1,#aboutPage h2,#aboutPage h3{font-family:var(--display);font-weight:400;letter-spacing:-.035em;line-height:1.16;margin:0;text-wrap:balance}
+#aboutPage h1{font-size:clamp(40px,5vw,77px)}
+#aboutPage h2{font-size:clamp(31px,3.7vw,53px)}
+#aboutPage h3{font-size:clamp(24px,2.3vw,32px)}
+#aboutPage p{margin:14px 0;line-height:1.85}
+#aboutPage .aboutEyebrow{font:600 11px/1.6 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#80552b;margin:0 0 15px}
+#aboutPage .aboutWrap{width:min(88%,1280px);margin:0 auto;padding:clamp(55px,7vw,108px) 0}
+#aboutPage .aboutHero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);background:var(--about-deep);color:#fffaf1;min-height:580px}
+#aboutPage .aboutHeroCopy{display:flex;flex-direction:column;justify-content:center;padding:clamp(42px,6vw,104px) clamp(25px,5vw,84px) clamp(42px,6vw,104px) max(6vw,calc((100vw - 1280px)/2))}
+#aboutPage .aboutHeroCopy .aboutEyebrow,#aboutPage .aboutFuture .aboutEyebrow{color:var(--about-gold)}
+#aboutPage .aboutLead{color:#e9e7db;max-width:43ch;font-size:clamp(15px,1.2vw,18px);margin:24px 0 32px}
+#aboutPage figure{position:relative;margin:0;min-width:0}
+#aboutPage figure img{width:100%;height:100%;object-fit:cover;display:block}
+#aboutPage .aboutHeroPhoto{min-height:100%;overflow:hidden}
+#aboutPage .aboutHeroPhoto img{position:absolute;inset:0;object-position:61% center}
+#aboutPage figcaption{position:absolute;bottom:0;right:0;background:#18372ee8;color:#fff;padding:8px 14px;font:500 11px/1.5 var(--ui);letter-spacing:.04em;max-width:100%}
+#aboutPage .aboutActions{display:flex;flex-wrap:wrap;gap:12px}
+#aboutPage .aboutButton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:#d5b37b;color:#172f27;font-weight:600;font-size:13px;padding:13px 20px;text-align:center;line-height:1.6;border:1px solid #d5b37b;width:fit-content}
+#aboutPage .aboutOutline{color:#fffaf1;background:transparent;border-color:#fffaf180}
+#aboutPage .aboutButton:hover{background:#ead1a5;color:#172f27}
+#aboutPage .aboutLink{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px;line-height:1.6;color:inherit;display:inline-block}
+#aboutPage a:focus-visible{outline:3px solid #a77932;outline-offset:4px}
+#aboutPage .aboutNav{display:flex;justify-content:center;gap:clamp(15px,5vw,70px);flex-wrap:wrap;padding:20px 6%;border-bottom:1px solid var(--about-line);background:#fffdf8}
+#aboutPage .aboutNav a{text-decoration:none;white-space:normal}
+#aboutPage .aboutNav a:hover{text-decoration:underline}
+#aboutPage .aboutStory,#aboutPage .aboutBusiness{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,6vw,96px)}
+#aboutPage .aboutStoryPhoto{aspect-ratio:1.11}
+#aboutPage .aboutBusiness figure{aspect-ratio:1.17}
+#aboutPage .aboutValues{background:#ede9df;text-align:center}
+#aboutPage .aboutValues h2{max-width:750px;margin:auto}
+#aboutPage .aboutValuesGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;text-align:left;border-top:1px solid #cfc5b2;border-bottom:1px solid #cfc5b2}
+#aboutPage .aboutValuesGrid article{padding:29px 22px;border-right:1px solid #cfc5b2}
+#aboutPage .aboutValuesGrid article:last-child{border:0}
+#aboutPage .aboutNumber{font:400 24px/1.3 var(--display);color:#8d6538;display:block;margin-bottom:21px}
+#aboutPage .aboutValuesGrid p,#aboutPage .aboutExperienceCard p{font-size:14px;line-height:1.7;margin-bottom:0}
+#aboutPage .aboutHotels{background:#f0ede5}
+#aboutPage .aboutSectionHead{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:34px}
+#aboutPage .aboutSectionHead>a{flex-shrink:0}
+#aboutPage .aboutHotelGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#aboutPage .aboutHotelCard{display:block;background:#fffdf8;height:100%;border:1px solid #dcd3c3;overflow:hidden}
+#aboutPage .aboutHotelCard img{display:block;width:100%;aspect-ratio:1.47;object-fit:cover}
+#aboutPage .aboutHotelCard>div{padding:22px}
+#aboutPage .aboutHotelName{display:block;font:500 clamp(18px,1.8vw,25px)/1.3 var(--display)}
+#aboutPage .aboutHotelCard p{font-size:13px;margin:7px 0 16px}
+#aboutPage .aboutHotelCard:hover,#aboutPage .aboutExperienceCard:hover{border-color:#8d6538;box-shadow:0 6px 22px #18372e12}
+#aboutPage .aboutNote{font-size:12px;color:#53665b;margin-top:22px}
+#aboutPage .aboutIntro{max-width:75ch}
+#aboutPage .aboutExperienceGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:30px}
+#aboutPage .aboutExperienceCard{display:flex;flex-direction:column;align-items:start;border:1px solid var(--about-line);padding:26px 20px;background:#fffdf8;min-height:235px}
+#aboutPage .aboutExperienceCard h3{font-size:24px}
+#aboutPage .aboutExperienceCard .aboutLink{margin-top:auto;padding-top:22px}
+#aboutPage .aboutFuture{background:var(--about-deep);color:#fffaf1}
+#aboutPage .aboutFutureGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:clamp(30px,7vw,110px);align-items:start}
+#aboutPage .aboutFuture p:not(.aboutEyebrow){color:#e4e5d8}
+#aboutPage .aboutFutureRoutes article{padding:25px 0;border-top:1px solid #f0e1ba65}
+#aboutPage .aboutFutureRoutes h2{font-size:clamp(25px,2.5vw,33px)}
+#aboutPage .aboutFutureRoutes .aboutLink{display:block;color:var(--about-gold);margin-top:12px}
+#aboutPage .aboutConnect{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:45px;align-items:center}
+#aboutPage .aboutConnect .aboutButton{margin:22px 0 14px}
+#aboutPage .aboutConnect .aboutLink{display:block}
+#aboutPage .aboutContact{border-left:1px solid var(--about-line);padding-left:32px;overflow-wrap:anywhere}
+#aboutPage .aboutContact strong{font-size:14px}
+#aboutPage .aboutContact p{font-size:13px;margin:10px 0}
+#aboutPage .aboutPhone{display:block;font:500 28px var(--display);margin:14px 0}
+#aboutPage #aboutEmails a{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#aboutPage .seoIntent,#aboutPage .seoIntentFallback{width:min(88%,1280px);max-width:1280px;margin:0 auto 42px;padding:25px 28px;border:1px solid var(--about-line);border-radius:0;background:#fffdf8}
+#aboutPage .seoIntent h2,#aboutPage .seoIntentFallback h2{font-size:clamp(24px,3vw,32px)}
+#aboutPage .seoIntent p,#aboutPage .seoIntentFallback p{font-size:14px}
+#aboutPage .seoFallbackLinks{width:min(88%,1280px);margin:0 auto 30px}
+@media(max-width:1000px){#aboutPage .aboutValuesGrid,#aboutPage .aboutExperienceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#aboutPage .aboutValuesGrid article:nth-child(2){border-right:0}#aboutPage .aboutValuesGrid article:nth-child(-n+2){border-bottom:1px solid #cfc5b2}#aboutPage .aboutHero{min-height:490px}}
+@media(max-width:700px){#aboutPage .aboutHero,#aboutPage .aboutStory,#aboutPage .aboutBusiness,#aboutPage .aboutFutureGrid,#aboutPage .aboutConnect{grid-template-columns:minmax(0,1fr)}#aboutPage .aboutHeroCopy{padding:39px 6% 37px}#aboutPage h1{font-size:clamp(39px,9.8vw,51px)}#aboutPage .aboutHeroPhoto{min-height:0;aspect-ratio:1.35}#aboutPage .aboutStoryPhoto{aspect-ratio:1.5;order:2}#aboutPage .aboutBusiness figure{aspect-ratio:1.45}#aboutPage .aboutNav{gap:12px 24px}#aboutPage .aboutNav a{font-size:12px}#aboutPage .aboutHotelGrid{grid-template-columns:minmax(0,1fr);gap:18px}#aboutPage .aboutSectionHead{align-items:start;flex-direction:column}#aboutPage .aboutExperienceCard{padding:20px 15px;min-height:225px}#aboutPage .aboutExperienceCard h3{font-size:20px}#aboutPage .aboutValuesGrid article{padding:22px 15px}#aboutPage .aboutContact{border-left:0;border-top:1px solid var(--about-line);padding:24px 0 0}#aboutPage .aboutConnect{gap:26px}}
+@media(max-width:350px){#aboutPage .aboutExperienceGrid{grid-template-columns:minmax(0,1fr)}#aboutPage .aboutValuesGrid{grid-template-columns:minmax(0,1fr)}#aboutPage .aboutValuesGrid article{border-right:0;border-bottom:1px solid #cfc5b2}}
+@media(prefers-reduced-motion:reduce){#aboutPage a{transition:none}}
+#aboutPage .aboutStoryPhoto{aspect-ratio:1.12;background:#d8d2c5}
+#aboutPage .aboutStoryPhoto img{object-position:center 61%}
+@media(max-width:700px){#aboutPage .aboutStoryPhoto{aspect-ratio:1.08}}
