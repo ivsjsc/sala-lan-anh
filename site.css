@@ -360,3 +360,5 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 .resortMockupCard::after{display:none}
 .resortProjectAccent{position:absolute;top:9%;right:7%;color:#ffffff24;font:400 clamp(55px,10vw,130px)/1 var(--display);z-index:-1}
 .resortList article>a.resortMockupCard{justify-content:center;padding:40px 14px 20px}
+
+[data-sala-property-name]{overflow-wrap:anywhere}.branchRow strong>[data-sala-property-name]{display:inline;font:inherit;color:inherit}

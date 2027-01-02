@@ -11,12 +11,12 @@ function hotelGalleryPhotos(id){
 function escapeHotel(value){return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
 function hotelCard(b){
  const [id,region,address]=b,photos=hotelGalleryPhotos(id),busy=isRenovating(id)
- const name='SaLa Lan Anh Hotel '+String(id).padStart(2,'0')
+ const name=branchTitle(b,'brand')
  const safe=escapeHotel
  const shot=(p,i)=>'<button type="button" class="hotel-shot" data-hotel-photo="'+id+'" data-photo-index="'+i+'" aria-label="'+safe(name+' · '+p.caption)+'"><img src="'+safe(p.src)+'" alt="'+safe(p.caption)+'" loading="lazy" decoding="async" width="960" height="640"><span>'+safe(p.caption)+'</span></button>'
  const cover=photos.length?'<div class="hotel-preview'+(photos.length<3?' short':'')+'">'+photos.slice(0,3).map(shot).join('')+'</div>':'<div class="hotel-no-photo"><span>SaLa</span><p>'+noVerifiedPropertyPhoto()+'</p></div>'
  return '<article class="hotel-card'+branchStatusClass(id)+'" data-branch-card="'+id+'">'+cover+
- '<div class="hotel-card-body"><div class="hotel-eyebrow">'+safe(regions[region])+' · '+(busy?renovationLabel():t('Khách sạn','Hotel','酒店'))+'</div><h3><button type="button" data-property-detail="'+id+'" aria-haspopup="dialog">'+name+' <span aria-hidden="true">↗</span></button></h3><p class="hotel-address">'+safe(address)+', '+safe(regions[region])+'</p>'+
+ '<div class="hotel-card-body"><div class="hotel-eyebrow">'+safe(regions[region])+' · '+(busy?renovationLabel():t('Khách sạn','Hotel','酒店'))+'</div><h3><button type="button" data-property-detail="'+id+'" aria-haspopup="dialog">'+propertyNameMarkup(b,'brand')+' <span aria-hidden="true">↗</span></button></h3><p class="hotel-address">'+safe(address)+', '+safe(regions[region])+'</p>'+
  (busy?'<p class="hotel-status">'+renovationNote()+'</p>':[10,12,16].includes(id)?'<p class="hotel-status">'+t('Wi-Fi miễn phí · Bãi xe miễn phí · Lễ tân 24/7','Free Wi-Fi · Free parking · 24-hour reception','免费 Wi-Fi · 免费停车 · 24小时前台')+'</p>':'')+
  '<div class="hotel-card-actions">'+(busy?'<a class="hotel-book" href="tel:+84898682868">'+t('Liên hệ lễ tân','Contact reception','联系前台')+'</a>':'<a class="hotel-book" href="'+bookingLink(id)+'">'+t('Đặt ngay','Book now','立即预订')+' →</a>')+
  '<button type="button" class="hotel-secondary" data-property-detail="'+id+'" aria-haspopup="dialog">'+t('Chi tiết','Details','详情')+'</button>'+

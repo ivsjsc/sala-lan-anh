@@ -615,7 +615,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
  view.append(previous)
  if(demo)view.append(el('div','MÔ PHỎNG · Giá, sức chứa và điều kiện chỉ dùng để thử. Không giữ phòng thật.','stay-alert'))
  view.dataset.propertyId=b[0]
- view.append(el('small',name))
+ const propertyLabel=el('small',name);propertyLabel.dataset.salaPropertyName=b[0];propertyLabel.dataset.nameFormat='full';view.append(propertyLabel)
  const heading=el('h2',offer?.title||t('Thông tin chỗ nghỉ','Property details','住宿详情'))
  heading.id='propertyDetailsTitle'
  dialog.setAttribute('aria-labelledby',heading.id)

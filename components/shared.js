@@ -34,7 +34,66 @@ const renovationLabel=()=>t('Sửa chữa nâng cấp','Under renovation','维�
 const renovationNote=()=>t('Cơ sở đang sửa chữa nâng cấp. Tạm ngưng nhận yêu cầu đặt phòng qua website; vui lòng liên hệ lễ tân để được hỗ trợ.','This property is under renovation. Website booking enquiries are temporarily paused; please contact reception for assistance.','该分店正在维修升级，网站暂缓接受该分店的预订咨询，请联系前台获取协助。')
 const branchStatusBadge=id=>isRenovating(id)?'<span class="branchStatus">'+renovationLabel()+'</span>':''
 const branchStatusClass=id=>isRenovating(id)?' propertyRenovating':''
-const nameOf=b=>'Hotel '+b[0]+' · '+regions[b[1]]
+// Only public identity titles are overlaid; stable IDs, locations, pins and closures stay local.
+let sharedPropertyNames=null,sharedNamesRequest=null
+const escapeNameHtml=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const branchTitle=(b,format='short')=>{
+ const title=sharedPropertyNames?.get(String(b[0]))||(format==='brand'?'SaLa Lan Anh Hotel '+String(b[0]).padStart(2,'0'):'Hotel '+b[0])
+ return format==='full'?title+' · '+regions[b[1]]:title
+}
+const nameOf=b=>branchTitle(b,'full')
+const propertyNameMarkup=(b,format='short')=>'<span data-sala-property-name="'+b[0]+'" data-name-format="'+format+'">'+escapeNameHtml(branchTitle(b,format))+'</span>'
+function validateSharedPropertyNames(payload){
+ const d=payload?.directory,ids=branches.map(b=>String(b[0]))
+ if(payload?.schemaVersion!==1||!d||!Array.isArray(d.ids)||d.ids.length!==ids.length||new Set(d.ids).size!==ids.length||!ids.every(id=>d.ids.includes(id))||!['legacy-verified','website-reviewed'].includes(d.dataState?.identity)||!d.titles||typeof d.titles!=='object'||Array.isArray(d.titles)||Object.keys(d.titles).length!==ids.length)return null
+ const names=new Map()
+ for(const id of ids){
+  const title=d.titles[id]
+  if(typeof title!=='string'||!title.trim()||title.length>100||/[\x00-\x1f\x7f]/.test(title))return null
+  names.set(id,title.trim())
+ }
+ return names
+}
+function refreshSharedPropertyNames(){
+ for(const node of all('[data-sala-property-name]')){
+  const b=branches.find(b=>String(b[0])===node.dataset.salaPropertyName)
+  if(b)node.textContent=branchTitle(b,node.dataset.nameFormat)
+ }
+ for(const button of all('[data-find]')){
+  const b=branches.find(b=>String(b[0])===button.dataset.find)
+  if(b)button.setAttribute('aria-label',findTitle(b))
+ }
+ for(const button of all('[data-hotel-photo][data-photo-index]')){
+  const b=branches.find(b=>String(b[0])===button.dataset.hotelPhoto),caption=button.querySelector('span')
+  if(b&&caption)button.setAttribute('aria-label',branchTitle(b,'brand')+' · '+caption.textContent)
+ }
+ for(const option of all('select[data-location] option')){
+  const b=branches.find(b=>String(b[0])===option.value)
+  if(b)option.textContent=nameOf(b)+' · '+b[2]+(isRenovating(b[0])?' · '+renovationLabel():'')
+ }
+ for(const node of all('[data-sala-find-title]')){
+  const b=branches.find(b=>String(b[0])===node.dataset.salaFindTitle)
+  if(b)node.textContent=findTitle(b)
+ }
+ if(typeof refreshHomePropertyNames==='function')refreshHomePropertyNames()
+}
+function loadSharedPropertyNames(){
+ if(sharedNamesRequest)return sharedNamesRequest
+ sharedNamesRequest=(async()=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500)
+  try{
+   const r=await fetch('https://zalo.salalananh.com/api/public/directory',{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal})
+   if(!r.ok||!/^application\/json(?:;|$)/i.test(r.headers.get('content-type')||''))return false
+   const reader=r.body?.getReader();if(!reader)return false
+   const decoder=new TextDecoder(),parts=[];let length=0
+   for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>900000){await reader.cancel();return false}parts.push(decoder.decode(value,{stream:true}))}
+   parts.push(decoder.decode());const names=validateSharedPropertyNames(JSON.parse(parts.join('')))
+   if(!names)return false
+   sharedPropertyNames=names;refreshSharedPropertyNames();return true
+  }catch{return false}finally{clearTimeout(timer)}
+ })()
+ return sharedNamesRequest
+}
 // Hotel 16 staff confirmed the property has no convenience store. Other services are not implied.
 const hotel16NoStoreNote=()=>t('Hotel 16 không có cửa hàng tiện lợi trong khuôn viên.','Hotel 16 has no on-site convenience store.','16 号酒店内没有便利店。')
 const noVerifiedPropertyPhoto=()=>t('Chưa có ảnh được xác minh riêng cho chi nhánh này.','No verified photos for this property yet.','暂无该分店的已核实照片。')
@@ -68,7 +127,7 @@ const sectionLinks=()=>sections.map((key,i)=>'<a href="'+pageUrl(key)+'">'+servi
 const columns=foot=>regions.map((region,k)=>'<div><h3>'+region+'</h3>'+branches.filter(b=>b[1]===k).map(b=>{
  const [id,,address,short]=b
  const map=branchMap(b)
- const identity='<strong>Hotel '+id+'</strong><span>'+address+'</span>'+branchStatusBadge(id)
+ const identity='<strong>'+propertyNameMarkup(b)+'</strong><span>'+address+'</span>'+branchStatusBadge(id)
  const title=isRenovating(id)?'<div class="branchIdentity">'+identity+'</div>':'<a class="branchIdentity" href="'+bookingLink(id)+'" data-hotel="'+id+'">'+identity+'</a>'
  return '<div class="branchRow'+branchStatusClass(id)+'" data-property-id="'+id+'">'+title+outgoing(map,'<span aria-label="Google Maps · Hotel '+id+'">'+icon(0)+'</span>'+(foot?'':' Maps'),'pin')+findButton(b)+'</div>'
  }).join('')+'</div>').join('')
@@ -81,6 +140,7 @@ function renderSite(){
  render()
  renderPageIntent()
  updateMetadata()
+ void loadSharedPropertyNames()
 }
 
 // The static Vietnamese topic is visible as a no-JS fallback. The same content is rendered here in the chosen UI language.
@@ -119,7 +179,7 @@ function updateMetadata(){
 const destination=b=>'Sala Lan Anh Hotel '+b[0]+', '+b[2]+', '+regions[b[1]]+', Đồng Nai'
 const branchMap=b=>b[3].startsWith('https:')?b[3]:b[3]?'https://maps.app.goo.gl/'+b[3]:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(destination(b))
 const findTitle=b=>t('Tìm ','Find ','查找 ')+nameOf(b)+t(' trên…',' on…','…')
-const findButton=b=>'<button type="button" class="findBranch" data-find="'+b[0]+'" aria-haspopup="dialog" aria-label="'+findTitle(b)+'">'+t('Tìm trên…','Find on…','查找…')+'</button>'
+const findButton=b=>'<button type="button" class="findBranch" data-find="'+b[0]+'" aria-haspopup="dialog" aria-label="'+escapeNameHtml(findTitle(b))+'">'+t('Tìm trên…','Find on…','查找…')+'</button>'
 
 // Planned projects: typography only until verifiable project photography is available.
 function resortMockupVisual(id){

@@ -6,7 +6,7 @@ assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base),'local test only')
   for(const [width,height,lang,credit] of [[375,844,'vi','Thiết kế & phát triển bởi IVS'],[1440,900,'en','Designed & developed by IVS'],[360,780,'zh','由 IVS 设计与开发'],[768,900,'vi','Thiết kế & phát triển bởi IVS']]){
    const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',hasTouch:true}),errors=[],outside=[]
    p.on('pageerror',e=>errors.push(e.message))
-   await p.route('**/*',r=>{if(!r.request().url().startsWith(base+'/')){outside.push(r.request().url());return r.abort()}return r.continue()})
+   await p.route('**/*',r=>{if(r.request().url()==='https://zalo.salalananh.com/api/public/directory'){assert.equal(r.request().method(),'GET');assert(!r.request().headers().authorization);return r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},body:''})}if(!r.request().url().startsWith(base+'/')){outside.push(r.request().url());return r.abort()}return r.continue()})
    await p.goto(base+'/?lang='+lang+'&hotel=3',{waitUntil:'domcontentloaded'})
    const l=s=>p.locator(s)
    assert.equal(await l('.hero h1#heroHeadline').count(),1);assert.equal(await l('.heroBrandLabel').count(),0);assert(!(await l('.hero h1').innerText()).includes('Sala Lan Anh'));assert((await l('.hero h1').evaluate(e=>getComputedStyle(e).fontFamily)).includes('Noto Serif Display'))
