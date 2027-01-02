@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+import {harness,synthetic,publicReq} from './test.mjs'
+import {publicQuoteGateway,adminQuoteGateway} from './gateway.mjs'
+const h=harness(),assets={html:'QA',style:'QA',script:'QA'}
+const create=v=>publicQuoteGateway(publicReq(v),h.binding)
+const admin=(suffix='',method='GET',body,actor=h.actor,allow=true,origin='https://admin.salalananh.com')=>adminQuoteGateway(new Request(origin.replace('evil.example','admin.salalananh.com')+'/api/admin/corporate-quotes'+suffix,{method,headers:{origin,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}),h.binding,actor,allow,assets)
+const profile={legalName:'TEST Legal Entity',taxId:'TEST-0123',registeredAddress:'Synthetic registered address',billingEmail:'ap@example.invalid',poReference:'PO-TEST',costCenter:'QA-1',revision:2}
+assert.equal((await create({...synthetic(),invoicePreference:'invalid'})).status,400)
+assert.equal((await create({...synthetic(),invoiceProfile:profile})).status,400)
+const old=await(await create(synthetic())).json()
+assert.equal((await(await admin('/'+old.id)).json()).fields.invoicePreference,'unspecified')
+const input={...synthetic(),invoicePreference:'required'}
+const r=await create(input),receipt=await r.json();assert.equal(r.status,201)
+assert.equal((await(await admin('/'+receipt.id)).json()).fields.invoicePreference,'required')
+assert(!JSON.stringify(receipt).includes('invoicePreference'))
+const path='/'+receipt.id+'/invoice-profile'
+assert.equal((await admin(path,'POST',profile)).status,409)
+assert.equal((await admin('/'+receipt.id+'/status','POST',{status:'in-progress',revision:1})).status,200)
+assert.equal((await admin(path,'POST',profile,{status:401},false)).status,401)
+assert.equal((await admin(path,'POST',profile,{status:200,uid:'viewer'},false)).status,403)
+assert.equal((await admin(path,'POST',profile,h.actor,true,'https://evil.example')).status,403)
+assert.equal((await admin(path,'POST',{...profile,billingEmail:'bad'})).status,400)
+assert.equal((await admin(path,'POST',{...profile,legalName:'<img>'})).status,400)
+assert.equal((await admin(path,'POST',{...profile,bankAccount:'not accepted'})).status,400)
+assert.equal((await admin(path,'POST',profile)).status,200)
+assert.equal((await admin(path,'POST',profile)).status,409)
+const detail=await(await admin('/'+receipt.id)).json()
+assert.equal(detail.invoiceProfile.legalName,profile.legalName)
+assert.equal(detail.invoiceProfile.billingEmail,profile.billingEmail)
+assert.equal(detail.invoiceProfile.updatedBy,'firebase:qa_actor')
+assert.equal(detail.revision,3)
+assert(!JSON.stringify(await(await admin()).json()).includes(profile.billingEmail))
+assert.equal((await(await create(input)).json()).id,receipt.id)
+await h.store.alarm()
+assert(h.sent.length>0);assert(!h.sent.some(m=>m.text.includes(profile.taxId)||m.text.includes(profile.billingEmail)||m.text.includes(profile.legalName)))
+const key=await h.storage.get('id:'+receipt.id),record=await h.storage.get(key)
+record.expiresAt=new Date(0).toISOString();await h.storage.put(key,record)
+assert.equal((await admin(path,'POST',{...profile,revision:3})).status,404)
+assert.equal((await admin('/'+receipt.id)).status,404)
+console.log('PASS invoice delta: optional public preference, no public billing data, authorization/origin, revision/status, validation, private storage, redacted mail, no duplicate, expiry')
