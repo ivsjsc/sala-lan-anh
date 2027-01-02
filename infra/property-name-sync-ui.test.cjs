@@ -1,7 +1,7 @@
 // Local test exclusively uses synthetic Admin title responses. No production writes.
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
-const ids=['3','10','12','16','18','1','5','6','8','11'],closed=['1','5','6','8','11','18'];
+const ids=['3','10','12','16','18','1','5','6','8','11'],closed=['3','1','5','6','8','11','18'];
 const endpoint='https://zalo.salalananh.com/api/public/directory';
 const title='TEST — Khách sạn Ánh Dương & Hội nghị';
 const injected='<img src=x onerror="window.nameInjected=1">';

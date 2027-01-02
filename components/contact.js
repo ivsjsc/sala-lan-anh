@@ -74,8 +74,8 @@ function validatePublishedOta(raw){
  for(const [id,links] of Object.entries(verifiedOtaListings))for(const [name,url] of links)known.set(otaListingIdentity(name,url),id)
  for(const p of raw.properties){
   if(!exact(p,['id','operationStatus','channels'])||typeof p.id!=='string'||!allowed.has(p.id)||out.has(p.id)||
-   !['unspecified','renovation'].includes(p.operationStatus)||((p.operationStatus==='renovation')!==isRenovating(p.id))||
-   !Array.isArray(p.channels)||p.channels.length>3||(isRenovating(p.id)&&p.channels.length))return null
+   !['unspecified','renovation'].includes(p.operationStatus)||(p.id!=='3'&&(p.operationStatus==='renovation')!==isRenovating(p.id))||
+   !Array.isArray(p.channels)||p.channels.length>3||(p.id!=='3'&&isRenovating(p.id)&&p.channels.length)||(p.id==='3'&&p.operationStatus==='renovation'&&p.channels.length))return null
   const links=[],platforms=new Set()
   for(const c of p.channels){
    if(!exact(c,['platform','url','verified'])||c.verified!==true||platforms.has(c.platform))return null
@@ -83,7 +83,8 @@ function validatePublishedOta(raw){
    if(!identity||seen.has(identity)||(known.has(identity)&&known.get(identity)!==p.id)||['Booking.com:vn:sala-lan-anh-03-long-thanh','Booking.com:vn:sala-lan-anh-03-long-thanh-dong-nai'].includes(identity)||(p.id==='3'&&c.platform==='Booking.com'&&c.url!=='https://www.booking.com/hotel/vn/sala-lan-anh-3-long-thanh.vi.html'))return null
    seen.add(identity);platforms.add(c.platform);links.push([c.platform,c.url])
   }
-  out.set(p.id,links)
+  // Hotel 03 local temporary closure overrides stale published open status/links.
+  out.set(p.id,isRenovating(p.id)?[]:links)
  }
  return out
 }
@@ -129,7 +130,7 @@ function bookingMapLink(b){
  return outgoing(branchMap(b),(b[3]?'':t('Tìm trên ','Search ','搜索 '))+'Google Maps ↗','mapFirst branchMapAction')
 }
 function bookingChannels(b){
- if(isRenovating(b[0]))return '<section class="bookingChannels propertyRenovating" data-hotel="'+b[0]+'">'+branchStatusBadge(b[0])+'<p class="bookingStatus">'+renovationNote()+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</section>'
+ if(isRenovating(b[0]))return '<section class="bookingChannels propertyRenovating" data-hotel="'+b[0]+'">'+branchStatusBadge(b[0])+'<p class="bookingStatus">'+renovationNote(b[0])+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</section>'
  const closed=t('Chưa mở bán trực tuyến','Online reservations are closed.','暂未开放在线预订')
  let html='<section class="bookingChannels" data-hotel="'+b[0]+'"><div class="bookingDirect"><button type="button" class="cta pmsClosed" disabled>'+t('Đặt trực tiếp (IVS PMS)','Book direct (IVS PMS)','直接预订（IVS PMS）')+'</button><p class="bookingStatus">'+closed+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</div>'+otaListingMarkup(b[0])
  return html+'</section>'
@@ -145,7 +146,7 @@ function finderLinks(b){
 }
 let lastLocation
 function finderPicker(b=(!page&&$('#place').options.length?branch():lastLocation||branches[0])){
- return '<label class="choosePlace">'+t('Chi nhánh','Location','分店')+'<select data-location>'+branches.map(item=>'<option value="'+item[0]+'" '+(item===b?'selected':'')+'>'+escapeNameHtml(nameOf(item))+' · '+item[2]+(isRenovating(item[0])?' · '+renovationLabel():'')+'</option>').join('')+'</select></label>'+finderLinks(b)
+ return '<label class="choosePlace">'+t('Chi nhánh','Location','分店')+'<select data-location>'+branches.map(item=>'<option value="'+item[0]+'" '+(item===b?'selected':'')+'>'+escapeNameHtml(nameOf(item))+' · '+item[2]+(isRenovating(item[0])?' · '+renovationLabel(item[0]):'')+'</option>').join('')+'</select></label>'+finderLinks(b)
 }
 function openFinder(b){
  dialog.removeAttribute('aria-labelledby')

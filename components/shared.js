@@ -28,12 +28,13 @@ const branches=[
  [11,1,'366 Nguyễn Văn Ký, Phước An','dfS9EYP55h6U8D2W8']
 ]
 // Owner-confirmed temporary renovation status. Reopening: update this shared list, the static homepage/franchise copy and the status QA together.
-const renovatingBranchIds=Object.freeze([1,5,6,8,11,18])
+const renovatingBranchIds=Object.freeze([3,1,5,6,8,11,18])
 const isRenovating=id=>renovatingBranchIds.includes(Number(id))
-const renovationLabel=()=>t('Sửa chữa nâng cấp','Under renovation','维修升级中')
-const renovationNote=()=>t('Cơ sở đang sửa chữa nâng cấp. Tạm ngưng nhận yêu cầu đặt phòng qua website; vui lòng liên hệ lễ tân để được hỗ trợ.','This property is under renovation. Website booking enquiries are temporarily paused; please contact reception for assistance.','该分店正在维修升级，网站暂缓接受该分店的预订咨询，请联系前台获取协助。')
-const branchStatusBadge=id=>isRenovating(id)?'<span class="branchStatus">'+renovationLabel()+'</span>':''
+const renovationLabel=id=>Number(id)===3?t('Tạm ngừng nhận đặt phòng để sửa chữa','Temporarily closed for renovation','暂停预订以进行维修'):t('Sửa chữa nâng cấp','Under renovation','维修升级中')
+const renovationNote=id=>Number(id)===3?t('Hotel 03 tạm ngừng nhận đặt phòng để sửa chữa. Chưa công bố ngày mở lại; vui lòng liên hệ lễ tân hoặc chọn cơ sở khác.','Hotel 03 is temporarily closed for renovation. A reopening date has not been announced; contact reception or choose another hotel.','3号酒店因维修暂时停止接受预订，恢复日期尚未公布。请联系前台或选择其他酒店。'):t('Cơ sở đang sửa chữa nâng cấp. Tạm ngưng nhận yêu cầu đặt phòng qua website; vui lòng liên hệ lễ tân để được hỗ trợ.','This property is under renovation. Website booking enquiries are temporarily paused; please contact reception for assistance.','该分店正在维修升级，网站暂缓接受该分店的预订咨询，请联系前台获取协助。')
+const branchStatusBadge=id=>isRenovating(id)?'<span class="branchStatus">'+renovationLabel(id)+'</span>':''
 const branchStatusClass=id=>isRenovating(id)?' propertyRenovating':''
+const buildingFloors=id=>[10,16].includes(Number(id))?t('4 tầng (1 trệt và 3 lầu)','4 floors (ground floor + floors 1–3)','4 层（地面层及楼上 1–3 层）'):Number(id)===12?t('4 tầng (tầng 1–4)','4 floors (floors 1–4)','4 层（第 1–4 层）'):''
 // Only public identity titles are overlaid; stable IDs, locations, pins and closures stay local.
 let sharedPropertyNames=null,sharedNamesRequest=null,sharedAmenityPayload=null,sharedAmenityModule=null
 const escapeNameHtml=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
@@ -69,7 +70,7 @@ function refreshSharedPropertyNames(){
  }
  for(const option of all('select[data-location] option')){
   const b=branches.find(b=>String(b[0])===option.value)
-  if(b)option.textContent=nameOf(b)+' · '+b[2]+(isRenovating(b[0])?' · '+renovationLabel():'')
+  if(b)option.textContent=nameOf(b)+' · '+b[2]+(isRenovating(b[0])?' · '+renovationLabel(b[0]):'')
  }
  for(const node of all('[data-sala-find-title]')){
   const b=branches.find(b=>String(b[0])===node.dataset.salaFindTitle)

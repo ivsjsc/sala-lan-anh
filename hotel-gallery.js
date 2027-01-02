@@ -16,8 +16,8 @@ function hotelCard(b){
  const shot=(p,i)=>'<button type="button" class="hotel-shot" data-hotel-photo="'+id+'" data-photo-index="'+i+'" aria-label="'+safe(name+' · '+p.caption)+'"><img src="'+safe(p.src)+'" alt="'+safe(p.caption)+'" loading="lazy" decoding="async" width="960" height="640"><span>'+safe(p.caption)+'</span></button>'
  const cover=photos.length?'<div class="hotel-preview'+(photos.length<3?' short':'')+'">'+photos.slice(0,3).map(shot).join('')+'</div>':'<div class="hotel-no-photo"><span>SaLa</span><p>'+noVerifiedPropertyPhoto()+'</p></div>'
  return '<article class="hotel-card'+branchStatusClass(id)+'" data-branch-card="'+id+'">'+cover+
- '<div class="hotel-card-body"><div class="hotel-eyebrow">'+safe(regions[region])+' · '+(busy?renovationLabel():t('Khách sạn','Hotel','酒店'))+'</div><h3><button type="button" data-property-detail="'+id+'" aria-haspopup="dialog">'+propertyNameMarkup(b,'brand')+' <span aria-hidden="true">↗</span></button></h3><p class="hotel-address">'+safe(address)+', '+safe(regions[region])+'</p>'+
- (busy?'<p class="hotel-status">'+renovationNote()+'</p>':'')+amenitySummaryMarkup(b)+
+ '<div class="hotel-card-body"><div class="hotel-eyebrow">'+safe(regions[region])+' · '+(busy?renovationLabel(id):t('Khách sạn','Hotel','酒店'))+'</div><h3><button type="button" data-property-detail="'+id+'" aria-haspopup="dialog">'+propertyNameMarkup(b,'brand')+' <span aria-hidden="true">↗</span></button></h3><p class="hotel-address">'+safe(address)+', '+safe(regions[region])+'</p>'+
+ (buildingFloors(id)?'<p class="hotel-floors">'+safe(buildingFloors(id))+'</p>':'')+(busy?'<p class="hotel-status">'+renovationNote(id)+'</p>':'')+amenitySummaryMarkup(b)+
  '<div class="hotel-card-actions">'+(busy?'<a class="hotel-book" href="tel:+84898682868">'+t('Liên hệ lễ tân','Contact reception','联系前台')+'</a>':'<a class="hotel-book" href="'+bookingLink(id)+'">'+t('Đặt ngay','Book now','立即预订')+' →</a>')+
  '<button type="button" class="hotel-secondary" data-property-detail="'+id+'" aria-haspopup="dialog">'+t('Chi tiết','Details','详情')+'</button>'+
  (photos.length>3?'<button type="button" class="hotel-secondary" data-expand-hotel="'+id+'" aria-expanded="false" aria-controls="hotel-extra-'+id+'">'+t('Mở rộng','Expand','展开')+' · '+photos.length+' '+t('ảnh','photos','张照片')+' ＋</button>':'')+
@@ -25,7 +25,7 @@ function hotelCard(b){
  (photos.length>3?'<div id="hotel-extra-'+id+'" class="hotel-extra" hidden>'+photos.slice(3).map((p,i)=>shot(p,i+3)).join('')+'</div>':'')+'</article>'
 }
 function hotelDirectory(){
- const active=branches.filter(b=>!isRenovating(b[0])),closed=branches.filter(b=>isRenovating(b[0]))
+ const active=branches.filter(b=>!isRenovating(b[0])||b[0]===3),closed=branches.filter(b=>isRenovating(b[0])&&b[0]!==3)
  return '<section id="hotelDirectory" class="hotel-directory" aria-labelledby="hotelDirectoryTitle"><div class="hotel-directory-heading"><div><span class="kicker">SaLa Lan Anh Collection</span><h2 id="hotelDirectoryTitle">'+t('Khám phá từng chi nhánh','Explore our hotels','探索各分店')+'</h2><p>'+t('Ảnh thực tế theo từng cơ sở. Chạm vào ảnh để xem lớn, chọn tên khách sạn để xem thông tin chi tiết.','Actual property photos. Tap to view larger images or select the hotel name for details.','各分店实景照片。点击查看大图，选择酒店名称查看详情。')+'</p></div><div class="hotel-directory-actions"><button class="hotel-secondary" type="button" data-expand-all="true">'+t('Mở rộng tất cả','Expand all','全部展开')+'</button><button class="hotel-secondary" type="button" data-expand-all="false">'+t('Thu nhỏ tất cả','Collapse all','全部收起')+'</button></div></div><div class="hotel-grid">'+active.map(hotelCard).join('')+'</div><details class="hotel-renovation"><summary>'+t('Các cơ sở đang nâng cấp','Properties under renovation','正在升级的分店')+' · '+closed.length+'</summary><div class="hotel-grid">'+closed.map(hotelCard).join('')+'</div></details></section>'
 }
 function openPropertyDetails(b,trigger){

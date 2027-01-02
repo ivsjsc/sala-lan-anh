@@ -413,7 +413,7 @@ function validatePublishedPropertyCatalog(raw){
   if(!publicKeys(p,['id','operationStatus','detail','facts','photos','photo','roomTypes'])||typeof p.id!=='string'||!allowed.has(p.id)||out.has(p.id)||
    !['unspecified','operating','renovation'].includes(p.operationStatus))return null
   // Prevent divergence across legacy pages or unauthorized reopening.
-  if((p.operationStatus==='renovation')!==renovatingBranchIds.includes(Number(p.id)))return null
+  if(p.id!=='3'&&(p.operationStatus==='renovation')!==renovatingBranchIds.includes(Number(p.id)))return null // Hotel 03 closure remains locally authoritative even if the published snapshot is stale.
   if(!publicKeys(p.detail,publicPropertyGroups)||!Object.values(p.detail).every(v=>publicTranslations(v,2000))||
    !publicKeys(p.facts,Object.keys(publicAmenityLabels))||!Object.values(p.facts).every(v=>['yes','no','not-applicable'].includes(v)))return null
   if(!Array.isArray(p.photos)||p.photos.length>16||!Array.isArray(p.roomTypes)||p.roomTypes.length>70)return null
@@ -592,7 +592,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
  const scroll=dialog.scrollTop
  saved.append(...box.childNodes)
  const view=el('section','','room-detail')
- const reference=propertyReference(b[0])
+ const reference=busy?null:propertyReference(b[0])
  const missing=t('Vui lòng xác nhận với lễ tân','Please confirm with reception','请向前台确认')
  const name=nameOf(b)
  const demo=offer?.simulation
@@ -626,7 +626,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
   action.href=bookingLink(b[0]);view.append(action)
   if([10,12,16].includes(b[0]))view.append(el('p',t('Wi-Fi miễn phí · Máy lạnh · Lễ tân 24/7 · Bãi xe miễn phí · Bữa sáng nhẹ tự phục vụ (bánh, cà phê).','Free Wi-Fi · Air conditioning · 24-hour reception · Free parking · Light self-service breakfast (bread, coffee).','免费 Wi-Fi · 空调 · 24小时前台 · 免费停车 · 自助简餐（面包、咖啡）。'),'stay-summary'))
  }
- if(busy)view.insertAdjacentHTML('beforeend',branchStatusBadge(b[0])+'<p class="stay-alert">'+renovationNote()+'</p>')
+ if(busy)view.insertAdjacentHTML('beforeend',branchStatusBadge(b[0])+'<p class="stay-alert">'+renovationNote(b[0])+'</p>')
  if(reference&&!busy)view.append(el('p',reference.source,'stay-summary'))
  if(stay){
   const nights=(Date.parse(stay.checkout)-Date.parse(stay.checkin))/86400000
@@ -647,7 +647,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
   return g
  }
  const photos=profilePhotos??branchPhotos(b[0])
- const categories=roomListings.filter(r=>r.site===b[0]&&b[0]!==16).map(r=>products[r.slug]?.name).filter(Boolean)
+ const categories=roomListings.filter(r=>!busy&&r.site===b[0]&&b[0]!==16).map(r=>products[r.slug]?.name).filter(Boolean)
  if(categories.length){
   view.append(el('p',t('Danh mục SaLa tại ','SaLa listings at ','SaLa 目录 · ')+b[2]+' · '+categories.join(' · ')+
    t('. Đây là các hạng đã đăng, chưa xác nhận còn phòng.','. These listings do not confirm availability.','。以上房型不代表有空房。'),'stay-summary'))
@@ -679,6 +679,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
  ])
  const locationGroup=group(view,t('Vị trí & xung quanh','Location & surroundings','位置及周边'),[
   [t('Địa chỉ theo SaLa','SaLa directory address','SaLa 目录地址'),destination(b)],
+  ...(buildingFloors(b[0])?[[t('Số tầng','Building floors','楼层'),buildingFloors(b[0])]]:[]),
   [t('Địa điểm & khoảng cách','Places & distances','周边及距离'),publishedPropertyText(b[0],'Vị trí / khoảng cách')||reference?.location]
  ])
  function link(label,url){
@@ -698,7 +699,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
   [t('Giờ nhận / trả phòng','Check-in / out rules','入住和退房时间'),reference?.times||policy],
   [t('Trẻ em & quy định','Children & house rules','儿童及住宿规定'),reference?.children],
   [t('Đặt cọc & thanh toán','Deposit & payment','押金和付款'),reference?.payment],
-  [t('Giá & hủy phòng','Rate & cancellation','房价和取消'),offer?.terms||reference?.rates]
+  [t('Giá & hủy phòng','Rate & cancellation','房价和取消'),busy?null:offer?.terms||reference?.rates]
  ])
  view.insertAdjacentHTML('beforeend',bookingChannels(b))
  view.append(link(t('Nguồn · Danh mục khách sạn SaLa','Source · SaLa hotel catalogue','来源 · SaLa 酒店目录')+' ↗',pageUrl('khach-san')))

@@ -5,14 +5,14 @@ const ids=[3,10,12,16,18,1,5,6,8,11];
 const source=read('components/contact.js'),shared=read('components/shared.js'),app=read('app.js');
 const js=source.slice(source.indexOf('const verifiedOtaListings='),source.indexOf('\nlet lastLocation'));
 const status=shared.slice(shared.indexOf('const renovatingBranchIds='),shared.indexOf('const nameOf='));
-const renovating=[1,5,6,8,11,18];
+const renovating=[3,1,5,6,8,11,18];
 const hotel16Notes=shared.slice(shared.indexOf('const hotel16NoStoreNote='),shared.indexOf('const outgoing='));
 const outgoing=shared.match(/^const outgoing=.*$/m)[0];
 for(const [lang,ix,pms,call,closed] of [['vi',0,'Đặt trực tiếp (IVS PMS)','Gọi lễ tân','Chưa mở bán trực tuyến'],['en',1,'Book direct (IVS PMS)','Call reception','Online reservations are closed.'],['zh',2,'直接预订（IVS PMS）','致电前台','暂未开放在线预订']]){
  for(const id of ids)test('Exact OTA + closed PMS + reception '+id+' '+lang,()=>{
   const ctx=vm.createContext({t:(...a)=>a[ix],branchMap:()=> 'https://www.google.com/maps/search/?api=1&query=SaLa',findTitle:()=> 'SaLa',destination:()=> 'Test'});vm.runInContext(status+'\n'+hotel16Notes+'\n'+outgoing+'\n'+js+'\notaInitialVersion=true',ctx);
   const html=vm.runInContext('bookingChannels(['+id+',0])',ctx),finder=vm.runInContext('finderLinks(['+id+',0])',ctx);
-  assert(html.includes('data-hotel="'+id+'"'));if(renovating.includes(id)){assert(html.includes('propertyRenovating'));assert(html.includes(['Sửa chữa nâng cấp','Under renovation','维修升级中'][ix]));assert(!html.includes('pmsClosed'));}else{assert(html.includes('class="cta pmsClosed" disabled>'+pms));assert(html.includes(closed));}assert(html.includes('href="tel:+84898682868">'+call+' · 0898 682 868'));
+  assert(html.includes('data-hotel="'+id+'"'));if(renovating.includes(id)){assert(html.includes('propertyRenovating'));assert(html.includes((id===3?['Tạm ngừng nhận đặt phòng để sửa chữa','Temporarily closed for renovation','暂停预订以进行维修']:['Sửa chữa nâng cấp','Under renovation','维修升级中'])[ix]));assert(!html.includes('pmsClosed'));}else{assert(html.includes('class="cta pmsClosed" disabled>'+pms));assert(html.includes(closed));}assert(html.includes('href="tel:+84898682868">'+call+' · 0898 682 868'));
   assert.deepEqual([...html.matchAll(/class="otaLink" href="([^"]+)" target="_blank" rel="noopener noreferrer">([^<]+) ↗/g)].map(m=>[m[2],m[1]]),renovating.includes(id)?[]:expected[id]||[]);
   for(const [,link] of expected[id]||[]){const url=new URL(link);assert.equal(url.protocol,'https:');assert.equal(url.search,'');assert.equal(url.hash,'')}
   assert(!/searchresults|#stay\?|pms\.salalananh|kamra|mailto:/.test(html));assert(finder.includes(html)&&finder.includes('Google Maps'));assert.equal((html.match(/class="mapFirst branchMapAction"/g)||[]).length,1);assert(html.indexOf('receptionCall')<html.indexOf('mapFirst branchMapAction'));if(!renovating.includes(id)){assert(html.indexOf('pmsClosed')<html.indexOf('mapFirst branchMapAction'));assert(html.indexOf('mapFirst branchMapAction')<html.indexOf('otaListings'));}assert(!/searchresults/.test(finder));assert.deepEqual([...finder.matchAll(/href="(https:\/\/(?:www\.booking\.com|vn\.trip\.com)\/[^"]+)"/g)].map(m=>m[1]),(renovating.includes(id)?[]:expected[id]||[]).filter(([name])=>name!=='Agoda').map(([,url])=>url));
