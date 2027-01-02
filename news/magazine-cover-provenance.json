@@ -1,0 +1,176 @@
+[
+  {
+    "original": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BA%A3o_%C3%93_%E1%BB%9F_%C4%90%E1%BB%93ng_Nai_th9n2019_(h%E1%BB%93_Tr%E1%BB%8B_An,_b%E1%BA%BFn_thuy%E1%BB%81n)_(3).jpg",
+    "creator": "Phương Huy",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "year": "2019",
+    "modifications": "Cropped and resized to 1200 × 630; no other alterations.",
+    "assetId": "magazine-photo-01",
+    "file": "media/magazine-photo-01.jpg",
+    "sha256": "dac4bbf0b55c0efb484ff85a2615e752140ceb6b28b0c2a434a55c979c277c87",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "cuoi-tuan-dong-nai-tri-an-long-khanh"
+  },
+  {
+    "original": "https://commons.wikimedia.org/wiki/File:Cat_Tien_Park,_Vietnam,_lowland_tropical_forest.jpg",
+    "creator": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "year": "2008",
+    "modifications": "Cropped and resized to 1200 × 630; no other alterations.",
+    "assetId": "magazine-photo-02",
+    "file": "media/magazine-photo-02.jpg",
+    "sha256": "13174242ba2af057c7a5c311a2f0fd1b9e403fd121602084cf3cd44f1180d0ee",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "vuon-quoc-gia-cat-tien-du-lich-co-trach-nhiem"
+  },
+  {
+    "original": "https://commons.wikimedia.org/wiki/File:V%C4%83n_Mi%E1%BA%BFu_M%C3%B4n.jpg",
+    "creator": "Thuydaonguyen",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "year": "2009",
+    "modifications": "Cropped and resized to 1200 × 630; no other alterations.",
+    "assetId": "magazine-photo-03",
+    "file": "media/magazine-photo-03.jpg",
+    "sha256": "9e022b2b43932c1da0221cc5827c70b98e70da8af539608005858ca0f254ddba",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "bien-hoa-buu-long-van-mieu-tran-bien"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-04",
+    "file": "media/magazine-ai-04.jpg",
+    "sha256": "917bbfeca2f74b3483e4c836a0b2a825efdfb8a8b94a9905dca84e7bd17d5191",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "an-gi-dong-nai-dac-san-cho-va-ca-phe"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-05",
+    "file": "media/magazine-ai-05.jpg",
+    "sha256": "7a23f9237399a9999c33ba0f7e7d991e218d0386bc5a258a86843c472c557a54",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "san-bay-long-thanh-cap-nhat-2027"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-06",
+    "file": "media/magazine-ai-06.jpg",
+    "sha256": "e75fe0c8fec89cb802ec39d977b7341b66e53d2a3365fa6afeedf08aea54856e",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "di-chuyen-den-long-thanh-dong-nai"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-07",
+    "file": "media/magazine-ai-07.jpg",
+    "sha256": "65f47d043e71df2b710f931a90c4bddd55ed7e6369aa51285c1e37dfac80a968",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "chuan-bi-hanh-ly-chuyen-bay-viet-nam"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-08",
+    "file": "media/magazine-ai-08.jpg",
+    "sha256": "35174aa1ed53c2c5c68764c9ce4d99026d424beed3ae179e0e4a36286132493c",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "long-thanh-logistics-doanh-nghiep-dong-nai"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-09",
+    "file": "media/magazine-ai-09.jpg",
+    "sha256": "dc0a9b9da5ba69d50040a22dd9b43a2f8d2dfc6b6fb8e9bbe06f82ab1cbbb322",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "cong-tac-khu-cong-nghiep-dong-nai"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-10",
+    "file": "media/magazine-ai-10.jpg",
+    "sha256": "fc4ddb761e0ec405cabba7619e0375091d952db3a3e30fc4b58a873df1e767fd",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "lam-viec-tu-xa-chuyen-di-nhieu-ngay"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-11",
+    "file": "media/magazine-ai-11.jpg",
+    "sha256": "b5b8300012b2b50fe29243b65751c82cfb5fd2497bdbcff4a5a88f98774a05c2",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "to-chuc-doan-cong-tac-su-kien-dong-nai"
+  },
+  {
+    "original": "Generated for this editorial issue",
+    "creator": "SaLa editorial illustration (AI-generated)",
+    "license": "Original generated illustration",
+    "modifications": "Cropped and resized; illustration label added.",
+    "assetId": "magazine-ai-12",
+    "file": "media/magazine-ai-12.jpg",
+    "sha256": "0323e6dc994641503c8e9313dec66607b6e97f2f051064140954a551c3c22a77",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "slug": "du-lich-co-trach-nhiem-de-tiep-can-dong-nai"
+  }
+]
