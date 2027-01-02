@@ -369,3 +369,13 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 .salaAmenityRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:8px;border-radius:8px;font-size:13px;margin:4px 0;overflow-wrap:anywhere}.salaAmenityRow[data-status=yes]{background:#e9f6ec;color:#185631}.salaAmenityRow[data-status=no]{background:#fff1e5;color:#884d18}.salaAmenityRow[data-status=not-applicable]{background:#eef0f3;color:#4f5966}.salaAmenityRow[data-status=unknown]{background:#f3f5f4;color:#59645e}.salaAmenityRow small{grid-column:1/-1;font-size:12px;color:inherit}
 .salaAmenityAll summary,.salaAmenityGroup summary{padding:10px 3px;font-size:14px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}.salaAmenityGroup{border-top:1px solid #e6ece8}.salaAmenityPanel details:not([open])>:not(summary){display:none}
 [data-legacy-amenity-reference][hidden]{display:none!important}
+
+/* Public legal information: readable links without affecting the booking state. */
+#contact .footerPolicies{padding:24px 0;border-bottom:1px solid #ffffff30}
+#contact .footerPolicies h3{font:500 19px/1.4 var(--ui);color:#f1d398;margin:0 0 12px}
+#contact .footerPolicies>div{display:flex;flex-wrap:wrap;gap:8px 18px}
+#contact .footerPolicies a{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+#contact .footerPolicies p{font-size:13px;line-height:1.6;max-width:90ch;overflow-wrap:anywhere;color:#f1e6cf;margin:8px 0 0}
+.bookingPolicyLinks,.enquiryPolicy{font-size:13px;line-height:1.65;margin:4px 0;overflow-wrap:anywhere}
+.bookingPolicyLinks a,.enquiryPolicy a{text-decoration:underline;text-underline-offset:3px}
+.footerPolicies a:focus-visible,.bookingPolicyLinks a:focus-visible,.enquiryPolicy a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

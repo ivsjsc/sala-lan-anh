@@ -133,6 +133,7 @@ function bookingChannels(b){
  if(isRenovating(b[0]))return '<section class="bookingChannels propertyRenovating" data-hotel="'+b[0]+'">'+branchStatusBadge(b[0])+'<p class="bookingStatus">'+renovationNote(b[0])+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</section>'
  const closed=t('Chưa mở bán trực tuyến','Online reservations are closed.','暂未开放在线预订')
  let html='<section class="bookingChannels" data-hotel="'+b[0]+'"><div class="bookingDirect"><button type="button" class="cta pmsClosed" disabled>'+t('Đặt trực tiếp (IVS PMS)','Book direct (IVS PMS)','直接预订（IVS PMS）')+'</button><p class="bookingStatus">'+closed+'</p><a class="cta receptionCall" href="tel:+84898682868">'+t('Gọi lễ tân','Call reception','致电前台')+' · 0898 682 868</a>'+bookingMapLink(b)+'</div>'+otaListingMarkup(b[0])
+ html+='<p class="bookingPolicyLinks">'+t('Xem chính sách:','Review terms (Vietnamese):','查看条款（越南语）：')+' <a href="/dieu-kien-dat-phong" target="_blank" rel="noopener noreferrer">'+t('Điều kiện đặt phòng','Booking terms','预订条款')+'</a> · <a href="/gia-va-thanh-toan" target="_blank" rel="noopener noreferrer">'+t('Giá và thanh toán','Price & payment','价格与付款')+'</a> · <a href="/huy-phong-va-hoan-tien" target="_blank" rel="noopener noreferrer">'+t('Hủy/hoàn tiền','Cancellation & refunds','取消与退款')+'</a> · <a href="/chinh-sach-bao-mat" target="_blank" rel="noopener noreferrer">'+t('Bảo mật','Privacy','隐私')+'</a></p>'
  return html+'</section>'
 }
 function finderLinks(b){
