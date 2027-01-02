@@ -1,0 +1,24 @@
+.airportGrowth{padding:clamp(60px,7vw,100px) 0;background:#0e3d3a;color:#fffaf0;scroll-margin-top:90px}
+.airportGrowthInner{width:min(1220px,88%);margin:auto;display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(20px,4vw,64px)}
+.airportGrowthKicker{font:600 12px/1.5 var(--ui);text-transform:uppercase;letter-spacing:.13em;color:#e8c98e}
+.airportGrowth h2{font:400 clamp(29px,4.2vw,57px)/1.14 var(--display);margin:15px 0;text-wrap:balance}
+.airportGrowth p{line-height:1.7;margin:13px 0;color:#e5ece5}
+.airportGrowthCta{margin-top:10px;color:#09263b;background:#e8c98e;border:1px solid #e8c98e;padding:12px 18px;display:inline-flex;align-items:center;min-height:46px;border-radius:3px;font-weight:600}
+.airportGrowthCta:hover{background:#f7dda3}
+.airportGrowthStats{border:1px solid #b8c8bb33;padding:22px 24px;color:#f6f4e8;align-self:start;background:#072f2c70}
+.airportGrowthStats>span{font-size:12px;color:#d4e0d2;letter-spacing:.04em}
+.airportGrowthStats>div{border-top:1px solid #d6e5d133;margin-top:13px;padding-top:13px}
+.airportGrowthStats strong{font:400 clamp(33px,4.5vw,62px)/1.1 var(--display);color:#e8c98e}
+.airportGrowthStats p{font-size:14px;margin:3px 0}
+.airportGrowthStats a{font-size:12px;color:#f3d194;text-decoration:underline;text-underline-offset:2px}
+.airportGrowthStats small{display:block;color:#c7d6c9;font-size:11px;line-height:1.6;margin-top:14px}
+.airportGrowthGrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.airportGrowthGrid article{border-top:1px solid #d8e6d24d;padding:18px 0 0}
+.airportGrowthGrid article>span{color:#e8c98e;font-size:13px;letter-spacing:.09em}
+.airportGrowthGrid h3{font:400 clamp(23px,2.6vw,35px)/1.25 var(--display);margin:10px 0}
+.airportGrowthGrid article>p{font-size:14px;color:#d5e2d6}
+#resort .airportGrowth p{margin:13px 0}
+#resort .airportGrowthStats p{margin:3px 0}
+#resort .airportGrowth h2,#commercialPartnership .airportGrowth h2{font-size:clamp(29px,4.2vw,57px);margin:15px 0}
+.airportGrowth a:focus-visible{outline:3px solid #e8c98e;outline-offset:3px}
+@media(max-width:760px){.airportGrowthInner{grid-template-columns:1fr;width:90%}.airportGrowthGrid{grid-template-columns:1fr;gap:12px}.airportGrowthStats{padding:20px}.airportGrowthCta{width:fit-content}}
