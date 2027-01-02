@@ -5,7 +5,7 @@ const output=process.env.QA_SCREENSHOTS
 ;(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',headless:true,args:['--no-sandbox']});try{
  for(const [width,lang,navLabel] of [[1440,'vi','Hợp tác - Thương mại'],[390,'vi','Hợp tác - Thương mại'],[768,'en','Partnerships & Trade'],[360,'zh','合作与商务']]){
   const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[],writes=[],external=[]
-  p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>{const u=r.request();if(!['GET','HEAD'].includes(u.method())){writes.push(u.url());return r.abort()}if(!u.url().startsWith(base+'/')){external.push(u.url());return r.abort()}return r.continue()})
+  p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>{const u=r.request();if(u.url()==='https://zalo.salalananh.com/api/public/directory'){assert.equal(u.method(),'GET');assert(!u.headers().authorization);return r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},body:''})}if(!['GET','HEAD'].includes(u.method())){writes.push(u.url());return r.abort()}if(!u.url().startsWith(base+'/')){external.push(u.url());return r.abort()}return r.continue()})
   const l=s=>p.locator(s),url=(route)=>base+route+'?lang='+lang
   const overflow=()=>p.evaluate(()=>document.body.scrollWidth<=innerWidth+1)
   const assets=async()=>p.locator('main img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode().catch(()=>{})}));return imgs.filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src'))})

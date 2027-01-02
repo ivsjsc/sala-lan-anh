@@ -486,7 +486,7 @@ const productNames={
 function productCard(slug,site){
  const {name,price,original}=products[slug]
  const branchInfo=branches.find(b=>b[0]===site)
- const location=branchInfo?nameOf(branchInfo):site
+ const location=branchInfo?propertyNameMarkup(branchInfo,'full'):site
  const label=t(name,...(productNames[slug]||[name,name]))
  const busy=branchInfo&&isRenovating(site)
  const uncertainLuxury=site==='Luxury Hotel 11' // catalogue label is not a verified numeric property mapping

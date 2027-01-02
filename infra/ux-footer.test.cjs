@@ -6,7 +6,7 @@ assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base),'local QA only')
   for(const [width,lang] of [[375,'vi'],[1440,'en'],[360,'zh'],[768,'vi']]){
    const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce',hasTouch:true}),errs=[],outside=[]
    p.on('pageerror',e=>errs.push(e.message))
-   await p.route('**/*',r=>{if(!r.request().url().startsWith(base)){outside.push(r.request().url());return r.abort()}return r.continue()})
+   await p.route('**/*',r=>{if(r.request().url()==='https://zalo.salalananh.com/api/public/directory'){assert.equal(r.request().method(),'GET');assert(!r.request().headers().authorization);return r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},body:''})}if(!r.request().url().startsWith(base)){outside.push(r.request().url());return r.abort()}return r.continue()})
    await p.goto(base+'/?lang='+lang,{waitUntil:'domcontentloaded'})
    const l=s=>p.locator(s)
    await l('#contact .branchRow').first().waitFor()
@@ -40,7 +40,7 @@ assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base),'local QA only')
   }
   for(const [name,lang] of [['khach-san','vi'],['massage','en'],['lan-anh-club-pickleball','zh']]){
    const p=await browser.newPage({viewport:{width:375,height:850},reducedMotion:'reduce'}),external=[]
-   await p.route('**/*',r=>{if(!r.request().url().startsWith(base)){external.push(r.request().url());return r.abort()}return r.continue()})
+   await p.route('**/*',r=>{if(r.request().url()==='https://zalo.salalananh.com/api/public/directory'){assert.equal(r.request().method(),'GET');assert(!r.request().headers().authorization);return r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},body:''})}if(!r.request().url().startsWith(base)){external.push(r.request().url());return r.abort()}return r.continue()})
    await p.goto(base+'/'+name+'.html?lang='+lang);const gate=p.locator('[data-video-load]')
    await gate.waitFor();assert.equal(await p.locator('.film iframe').count(),0);assert.deepEqual(external,[])
    assert.equal(await p.locator('.film a[href^="https://www.youtube.com/watch"]').count(),1)

@@ -137,7 +137,7 @@ function bookingChannels(b){
 function finderLinks(b){
  const id=b[0]
  const shared=[6,8].includes(id)
- return '<section class="finder">'+(typeof mapPhoto==='function'?mapPhoto(b):'')+'<strong>'+findTitle(b)+'</strong><p class="destination">'+destination(b)+'</p>'+
+ return '<section class="finder">'+(typeof mapPhoto==='function'?mapPhoto(b):'')+'<strong data-sala-find-title="'+id+'">'+escapeNameHtml(findTitle(b))+'</strong><p class="destination">'+destination(b)+'</p>'+
  (id===16?'<p class="notice">'+hotel16NoStoreNote()+'</p>':'')+
  (shared?'<p>'+t('Hotel 6 và 8 chung ghim. Hãy xác nhận số căn với lễ tân trước khi đặt xe.','Hotels 6 and 8 share a pin. Confirm the unit before booking a ride.','6 号与 8 号酒店共用定位点，叫车前请向前台确认楼号。')+'</p>':'')+
  '<button type="button" data-copy-place aria-live="polite">'+t('Sao chép địa chỉ','Copy address','复制地址')+'</button>'+
@@ -145,7 +145,7 @@ function finderLinks(b){
 }
 let lastLocation
 function finderPicker(b=(!page&&$('#place').options.length?branch():lastLocation||branches[0])){
- return '<label class="choosePlace">'+t('Chi nhánh','Location','分店')+'<select data-location>'+branches.map(item=>'<option value="'+item[0]+'" '+(item===b?'selected':'')+'>'+nameOf(item)+' · '+item[2]+(isRenovating(item[0])?' · '+renovationLabel():'')+'</option>').join('')+'</select></label>'+finderLinks(b)
+ return '<label class="choosePlace">'+t('Chi nhánh','Location','分店')+'<select data-location>'+branches.map(item=>'<option value="'+item[0]+'" '+(item===b?'selected':'')+'>'+escapeNameHtml(nameOf(item))+' · '+item[2]+(isRenovating(item[0])?' · '+renovationLabel():'')+'</option>').join('')+'</select></label>'+finderLinks(b)
 }
 function openFinder(b){
  dialog.removeAttribute('aria-labelledby')

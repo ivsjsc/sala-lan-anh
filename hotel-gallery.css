@@ -17,7 +17,7 @@
 .hotel-eyebrow{color:#875a26;font:600 12px/1.4 var(--ui);letter-spacing:1.1px;text-transform:uppercase}
 #feature .hotel-card h3{margin:7px 0 6px;text-align:left;font-size:clamp(22px,2.3vw,30px);line-height:1.2;color:#09263b}
 .hotel-card h3 button{padding:0;background:none;border:0;text-align:left;color:inherit;font:inherit}
-.hotel-card h3 button span{font-size:14px;color:#a87945;vertical-align:middle}
+.hotel-card h3 button span[aria-hidden]{font-size:14px;color:#a87945;vertical-align:middle}
 .hotel-address,.hotel-status{font:400 14px/1.55 var(--ui);color:#53666b;margin:0 0 12px}
 .hotel-status{color:#805729;font-size:13px}
 .hotel-card-actions{padding-top:5px}
@@ -40,3 +40,5 @@ body[data-page=khach-san] dialog.stay-results{width:min(95vw,850px)}
 @media(max-width:850px){.hotel-grid{grid-template-columns:1fr}.hotel-preview{height:clamp(200px,44vw,330px)}.hotel-directory-heading{align-items:start;flex-direction:column;gap:14px}}
 @media(max-width:450px){.hotel-directory{margin-top:26px}.hotel-preview{height:190px}.hotel-extra{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px 10px}.hotel-book,.hotel-secondary{padding:9px 12px}.hotel-card-body{padding:14px}.hotel-directory-heading p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.hotel-shot img{transition:none}}
+
+.hotel-card h3 [data-sala-property-name]{font:inherit;color:inherit;overflow-wrap:anywhere}
