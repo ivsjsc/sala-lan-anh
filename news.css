@@ -83,3 +83,14 @@ body[data-page="tin-tuc"]>header{display:none}.newsShell{padding-top:25px;width:
 .newsShareSuggestion button{border:1px solid #d3d1c9;border-radius:4px;background:#fff;color:#294451;font:500 12px/1.4 var(--ui);min-height:34px;padding:3px 7px;white-space:normal;cursor:pointer}.newsSuggestionActions button:last-child{min-width:34px}
 .newsShareSuggestion .newsSuggestionNote{font:400 11px/1.4 var(--ui);color:#294451;margin:3px 0 0}.newsSuggestionNote:empty{display:none}
 @media(max-width:650px){.newsShareSuggestion button{min-height:44px}.newsSuggestionActions button:last-child{min-width:44px}}
+
+/* Explicit site-home route, distinct from the SaLa Journal wordmark and section navigation. */
+.newsShell .journalMasthead .journalWebsiteHome,.newsShell .journalEndNav .journalWebsiteHome{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:7px 12px;border:1px solid #16374b;border-radius:5px;background:#16374b;color:#fff;text-decoration:none;font:600 13px/1.25 var(--ui);white-space:nowrap;flex:none;box-sizing:border-box}
+.journalWebsiteHome svg{flex:none;width:18px;height:18px}
+.newsShell .journalWebsiteHome:hover{background:#284b5f;color:#fff;text-decoration:none}
+.newsShell .journalWebsiteHome:focus-visible{outline:3px solid #ad7b3d;outline-offset:3px}
+.journalDate{font:500 11px/1.3 var(--ui);color:#63716e}
+.journalEndNav{max-width:790px;margin:30px auto 0;padding-top:18px;border-top:1px solid #d4d0c6;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.journalEndNav>a:first-child{font:600 14px/1.35 var(--ui);color:#79552d;padding:8px 0}
+.journalEndNav>a:first-child:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:650px){.journalBrandDate{min-width:0}.journalBrandDate .journalDate{display:none}.newsShell .journalMasthead .journalWebsiteHome{padding:6px 9px;font-size:12px;gap:5px}.journalWebsiteHome svg{width:17px;height:17px}.journalEndNav{margin-top:23px;gap:8px}}
