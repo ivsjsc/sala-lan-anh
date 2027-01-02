@@ -121,12 +121,12 @@ const branchMap=b=>b[3].startsWith('https:')?b[3]:b[3]?'https://maps.app.goo.gl/
 const findTitle=b=>t('Tìm ','Find ','查找 ')+nameOf(b)+t(' trên…',' on…','…')
 const findButton=b=>'<button type="button" class="findBranch" data-find="'+b[0]+'" aria-haspopup="dialog" aria-label="'+findTitle(b)+'">'+t('Tìm trên…','Find on…','查找…')+'</button>'
 
-// Owner-supplied design mockups, not photographs of operating resorts.
+// Planned projects: typography only until verifiable project photography is available.
 function resortMockupVisual(id){
  if(!['long-an','phu-my'].includes(id))return ''
- return `<div class="resortMockupVisual" aria-hidden="true"><img src="media/resort-${id}-mockup.webp" alt="" width="1344" height="1792" loading="lazy" decoding="async"></div>`
+ return '<div class="resortProjectAccent" aria-hidden="true">'+(id==='long-an'?'01':'02')+'</div>'
 }
-const resortMockupLabel=()=>t('Hình minh họa dự án','Project illustration','项目示意图')
+const resortMockupLabel=()=>t('Dự án dự kiến','Planned project','拟议项目')
 function upcomingResorts(){
  return `<section class="resortShowcase" id="resorts" aria-labelledby="resortTitle">
   <div class="kicker">Sala Lan Anh · ${resorts.year}</div>

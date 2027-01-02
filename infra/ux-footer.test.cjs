@@ -11,7 +11,7 @@ assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base),'local QA only')
    const l=s=>p.locator(s)
    await l('#contact .branchRow').first().waitFor()
    assert.equal(await l('#contact .branchRow').count(),10)
-   const destinations=['ve-chung-toi','hop-tac-thuong-mai','tin-tuc','sala-coffee','khach-san','massage','lan-anh-club-pickleball','mua-sam','corporate-stays','resort']
+   const destinations=['ve-chung-toi','hop-tac-thuong-mai','dong-hanh','tin-tuc','sala-coffee','khach-san','massage','lan-anh-club-pickleball','mua-sam','corporate-stays','resort']
    const suffix=lang==='vi'?'':'?lang='+lang
    assert.deepEqual(await l('#contact .footAreas a').evaluateAll(es=>es.map(x=>x.getAttribute('href'))),destinations.map(key=>'/'+key+suffix))
    assert.deepEqual(await l('#contact .hotelEmails a').evaluateAll(es=>es.map(x=>x.getAttribute('href'))),['mailto:salalananhhotel@gmail.com','mailto:info@salalananh.com'])

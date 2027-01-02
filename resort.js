@@ -1,45 +1,30 @@
 const {projects,year}=resorts
-const artKeys=['horizon',...projects.map(p=>p.id)]
-const artPath=(i,width)=>'media/resort-'+artKeys[i]+'-'+width+'.webp'
-const concept=()=>t('Tranh ý tưởng','Concept artwork','概念插画')
-const captions=()=>[
- t('Bình minh trên những dải đồi xanh','Sunrise over blue ridges','蓝色山峦上的晨曦'),
- t('Sắc ngọc của mặt nước ban mai','Jade reflections at daybreak','晨光中的碧波'),
- t('Ánh đồng cuối ngày trên nền chàm','Copper light against indigo at dusk','暮色中的铜金与靛蓝')
-]
-function artwork(i,hero=false){
- const width=i?1440:1800
- return `<img width="${width}" height="${width*.6}" alt="${concept()} · ${captions()[i]}"
-  src="${artPath(i,720)}" srcset="${artPath(i,720)} 720w, ${artPath(i,width)} ${width}w"
-  sizes="${hero?'100vw':'(min-width: 800px) 52vw, 94vw'}" ${hero?'fetchpriority="high"':'loading="lazy"'}>`
-}
 function projectPanel({name,id},i){
  const content=[
   [t('Gần thiên nhiên, dành thời gian cho nhau','Closer to nature, more time together','亲近自然，享受相聚时光'),
-   t('Định hướng ý tưởng: một điểm đến xanh cho gia đình, những kỳ nghỉ cuối tuần và các chuyến đi tìm lại nhịp sống chậm. Cảm hứng sông nước, đồng quê được thể hiện qua hình minh họa.','Concept direction: a green retreat for families, weekends and slower-paced journeys, inspired by waterside and countryside scenery shown in the illustration.','概念方向：为家庭、周末出游和慢节奏旅程打造绿色休憩愿景，灵感来自示意图中的河流与田园。')],
+   t('Định hướng ý tưởng: một điểm đến xanh cho gia đình, những kỳ nghỉ cuối tuần và các chuyến đi tìm lại nhịp sống chậm. Cảm hứng từ sông nước và đồng quê.','Concept direction: a green retreat for families, weekends and slower-paced journeys, inspired by river and countryside landscapes.','概念方向：为家庭、周末出游和慢节奏旅程打造绿色休憩愿景，灵感源于河流与田园。')],
   [t('Cân bằng công việc và nghỉ ngơi','Balance work and leisure','平衡工作与休闲'),
    t('Định hướng ý tưởng: kết hợp nghỉ dưỡng với nhu cầu công tác và gặp gỡ doanh nghiệp. Cảm hứng là sự giao hòa giữa không gian đô thị và thiên nhiên.','Concept direction: combine leisure with business stays and meetings, inspired by the relationship between urban settings and nature.','概念方向：融合休闲、商务住宿与企业会面需求，灵感源于城市环境与自然的交融。')]
  ][i]
  return `<section id="${id}" class="rProject" aria-labelledby="${id}-title">
-  <figure><div class="resortMockupFrame">${resortMockupVisual(id)}<small class="resortMockupLabel">${resortMockupLabel()}</small><div class="resortMockupCopy"><h3>${name}</h3><span>${resorts.opening()}</span></div></div><figcaption>${resortMockupLabel()} · ${t('Không phải ảnh cơ sở đang hoạt động','Not a photo of an operating property','非运营中项目实景')}</figcaption></figure>
+  <div class="rProjectIdentity" aria-hidden="true"><span>0${i+1} / 02</span><b>${name}</b><small>${resorts.opening()}</small></div>
   <div><span class="rLabel">0${i+1} / 02 · ${t('Dự án dự kiến','Planned project','拟议项目')}</span><h2 id="${id}-title">${name}</h2><h3>${content[0]}</h3>
   <strong>${resorts.opening()}</strong><p>${content[1]}</p><p class="rProjectNote">${t('Nội dung minh họa định hướng phát triển; tiện ích, phòng và lịch khai trương chưa được xác nhận.','An illustration of the development direction; facilities, rooms and opening date are not confirmed.','内容展示发展愿景；设施、客房与开业日期尚未确认。')}</p>
   <a class="rTextLink" href="#interest">${t('Hỏi thông tin dự án','Enquire about the project','咨询项目详情')} ↘</a></div>
  </section>`
 }
 function render(){
- $('meta[property="og:image:alt"]').content=concept()+' · '+captions()[0]
+ $('meta[property="og:image:alt"]').content=t('Ảnh thật sảnh Hotel 10 · Không phải ảnh resort','Actual Hotel 10 lobby · Not a resort photograph','10号酒店大堂实景 · 非度假村照片')
  $('#bookNow').textContent=t('Đặt khách sạn','Book a hotel','预订酒店')
  const enquiry=t('Thông tin & hợp tác','Enquiries & partnerships','咨询与合作')
- const gallery=t('Bộ tranh ý tưởng','Concept gallery','概念画廊')
  $('#resort').innerHTML=`
  <section class="rHero">
-  ${artwork(0,true)}
   <div><span class="rBadge">${resorts.opening()}</span>
    <h1>${t('Không gian nghỉ dưỡng,','A new vision','度假新空间，')}<br><em>${t('tầm nhìn mới','for resort stays','新愿景')}</em></h1>
    <p>${t('Hai dự án, cùng một khát vọng về trải nghiệm nghỉ dưỡng có chiều sâu.','Two planned projects, one shared aspiration for more meaningful stays.','两个拟议项目，共同探索更有意义的度假体验。')}</p>
    <div class="rHeroActions"><a class="rBtn" href="#projects">${t('Khám phá dự án','Explore the projects','探索项目')} ↓</a><a class="rBtn rBtnOutline" href="${pageUrl('hop-tac-thuong-mai')}">${t('Trao đổi cơ hội hợp tác','Discuss partnership opportunities','洽谈合作机会')} →</a></div>
-  </div><small>${concept()}</small>
+  </div>
+  <figure class="rReference"><img src="media/gallery-hotel-10-lobby-overview.webp" alt="${t('Sảnh Hotel 10 hiện hữu','Existing Hotel 10 lobby','10号酒店现有大堂')}" fetchpriority="high"><figcaption>${t('Ảnh thật Hotel 10 · Không phải ảnh dự án resort','Actual Hotel 10 photograph · Not a resort project','10号酒店实景 · 非度假村项目照片')}</figcaption></figure>
  </section>
  <section class="rIntro" id="vision">
   <span class="rLabel">${t('Tầm nhìn phát triển','Development vision','发展愿景')}</span>
@@ -65,10 +50,6 @@ function render(){
   <p>${t('Mốc khai trương dự kiến cho cả hai resort, có thể thay đổi. Chưa mở đặt phòng hoặc nhận tiền cọc.','Target opening year for both resorts, subject to change. Reservations and deposits are not open.','两个度假村的预计开业年份，可能调整。目前尚未开放预订或收取订金。')}</p>
  </div></section>
  ${airportPartnershipSection(true)}
- <section class="rGallery" aria-labelledby="artTitle"><h2 id="artTitle">${gallery}</h2>
-  <p>${t('Các tranh thể hiện cảm hứng màu sắc. Cảnh quan và công trình thực tế có thể khác với minh họa.','These illustrations explore colour and mood. They do not depict actual sites or buildings.','插画展示色彩和氛围灵感，并非项目实景或建筑效果图。')}</p>
-  <div>${captions().map((caption,i)=>`<button type="button" aria-haspopup="dialog" aria-label="${t('Xem tranh','View artwork','查看插画')} · ${caption}">${artwork(i)}<span>${caption} ↗</span></button>`).join('')}</div>
- </section>
  <section class="rInterest" id="interest">
   <span class="rLabel">${t('Phát triển cùng đối tác','Grow with partners','携手伙伴共同发展')}</span><h2>${enquiry}</h2>
   <p>${t('Khi liên hệ, hãy cho chúng tôi biết bạn quan tâm đến dự án nào và muốn tìm hiểu về kỳ nghỉ trong tương lai hay cơ hội hợp tác phát triển và vận hành.','Tell us which project interests you, whether you want information about a future stay or a development and operations partnership.','联系时请注明您感兴趣的项目，以及您想了解未来住宿还是开发及运营合作机会。')}</p>
@@ -76,34 +57,5 @@ function render(){
   <div class="rJump">${hotelEmails()}${$('#contact .tel').outerHTML}${$('#contact a[href*="zalo.me"]').outerHTML}</div>
  </section>
  <div class="rReturn"><a class="rTextLink" href="${pageUrl('khach-san')}">← ${t('Khám phá hệ thống khách sạn','Explore our hotels','探索酒店分店')}</a></div>`
- all('.rGallery button').forEach((button,i)=>button.onclick=()=>openGallery(i))
-}
-function openGallery(index){
- const labels=captions()
- openBox(`<img alt=""><div class="line">
-  <button aria-label="${t('Tranh trước','Previous artwork','上一幅')}">${icon(4)}</button>
-  <span aria-live="polite"></span>
-  <button aria-label="${t('Tranh sau','Next artwork','下一幅')}">${icon(5)}</button>
- </div>`,'photo resortViewer')
- dialog.setAttribute('aria-label',concept())
- function move(step){
-  index=(index+step+labels.length)%labels.length
-  const img=box.querySelector('img')
-  img.src=artPath(index,index?1440:1800)
-  img.alt=labels[index]
-  box.querySelector('span').textContent=`${index+1} / ${labels.length} · ${concept()} · ${labels[index]}`
- }
- move(0)
- all('.resortViewer .line button').forEach((btn,i)=>btn.onclick=()=>move(i?1:-1))
- dialog.onkeydown=e=>{
-  if(['ArrowLeft','ArrowRight'].includes(e.key)){
-   e.preventDefault()
-   move(e.key==='ArrowLeft'?-1:1)
-  }
- }
- dialog.addEventListener('close',()=>{
-  dialog.onkeydown=null
-  dialog.removeAttribute('aria-label')
- },{once:true})
 }
 renderSite()
