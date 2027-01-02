@@ -35,3 +35,14 @@
 @media(max-width:540px){.newsShell{padding-top:95px;padding-bottom:42px}.newsMasthead{padding:28px 22px}.newsMasthead p{font-size:15px}.newsCategories button{padding:7px 12px;font-size:13px}}
 
 .newsTestBanner{background:#fff0d6;border:1px solid #cda25d;border-radius:5px;color:#674417;font:600 13px/1.5 var(--ui);padding:10px 14px;margin:0 0 14px}
+
+/* Magazine editorial rhythm and legibility. */
+.newsMasthead{background:linear-gradient(125deg,#102f45,#1c4656);border-radius:12px;padding:clamp(26px,5vw,64px)}
+.newsCard{border-radius:10px;box-shadow:0 6px 24px #102f450a}.newsCard>div{padding:22px 22px 24px}.newsCardMedia img{transition:transform .3s ease}.newsCard:hover .newsCardMedia img{transform:scale(1.025)}
+.newsArticleCover{margin:24px auto;width:100%}.newsArticleCover img{margin:0;aspect-ratio:1.91;object-fit:cover;max-height:none}.newsArticleCover figcaption{font-size:12px;color:#52675e;margin-top:8px;text-align:center}.newsProse{font-size:clamp(16px,1.65vw,18px);line-height:1.85}.newsProse li{margin:.5em 0}.newsSource{color:#0e5867;text-decoration:underline;text-underline-offset:3px}.newsProse h2{margin-top:1.55em}.newsCard .newsRead{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.newsCardMedia img{transition:none}}
+
+/* Keep the first stories in view, especially on phones. */
+.newsMasthead{padding:clamp(24px,3.3vw,48px)}.newsMasthead h1{font-size:clamp(32px,4.8vw,66px);margin:9px 0 14px}.newsMasthead p{font-size:clamp(14px,1.5vw,18px)}.newsCardMedia{line-height:0;margin:0!important;padding:0!important}.newsCardMedia img{display:block;margin:0!important}.newsListing{padding-top:26px}
+@media(max-width:650px){.newsMasthead{padding:23px 20px}.newsMasthead h1{font-size:32px;letter-spacing:-.03em}.newsMasthead p{font-size:14px;line-height:1.55}.newsToolbar{gap:10px}.newsCategories{flex-wrap:nowrap;overflow:auto;max-width:100%;padding-bottom:3px;scrollbar-width:thin}.newsCategories button{white-space:nowrap;flex:0 0 auto}.newsCard>div{padding:15px 16px 20px}.newsCard h2{font-size:23px}.newsResultStatus{margin:6px 0}.newsListing{padding-top:20px}}
+.newsCard{padding:0}
