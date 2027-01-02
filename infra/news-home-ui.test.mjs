@@ -32,7 +32,12 @@ try{
    const home=p.locator('.journalMasthead .journalWebsiteHome'),logo=p.locator('.journalWordmark')
    await home.waitFor({state:'visible'});assert.equal(await home.getAttribute('href'),website)
    assert.equal(await home.innerText(),labels[lang]);assert.equal(await logo.getAttribute('href'),journal)
-   const bb=await home.boundingBox();assert(bb.width>95&&bb.height>=44&&bb.x>=0&&bb.x+bb.width<=width&&bb.y+bb.height<180,'visible touch target '+width+' '+lang)
+   // Native text stays exposed as accessible name despite zero-size visual text; only SVG is visible.
+   assert.equal(await p.getByRole('link',{name:labels[lang],exact:true}).count(),path===article?2:1)
+   assert((await home.ariaSnapshot()).includes('link "'+labels[lang]+'"'))
+   assert(await home.evaluate(e=>{const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.fontSize==='0px'&&s.borderTopWidth==='0px'&&e.querySelector('svg').getBoundingClientRect().width>=20}))
+   await home.hover();assert(await home.evaluate(e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'))
+   const bb=await home.boundingBox();assert(bb.width===44&&bb.height>=44&&bb.x>=0&&bb.x+bb.width<=width&&bb.y+bb.height<180,'visible touch target '+width+' '+lang)
    assert(await p.locator('body').evaluate(b=>b.scrollWidth<=innerWidth+1),'overflow '+width+' '+lang)
    assert.equal(await home.locator('svg').getAttribute('aria-hidden'),'true')
    await home.focus();assert(await home.evaluate(e=>e.matches(':focus-visible')))
