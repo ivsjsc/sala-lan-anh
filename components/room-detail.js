@@ -592,7 +592,8 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
  const scroll=dialog.scrollTop
  saved.append(...box.childNodes)
  const view=el('section','','room-detail')
- const reference=busy?null:propertyReference(b[0])
+ const baseReference=busy?null:propertyReference(b[0])
+ const reference=profilePhotos!==null&&typeof hotelPageProfileReference==='function'?hotelPageProfileReference(b[0],baseReference):baseReference
  const missing=t('Vui lòng xác nhận với lễ tân','Please confirm with reception','请向前台确认')
  const name=nameOf(b)
  const demo=offer?.simulation
@@ -622,7 +623,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
  view.append(heading)
  // The directory supplies separately reviewed property photos. Keep booking controls fail-closed.
  if(profilePhotos!==null&&!busy){
-  const action=el('a',t('Đặt ngay','Book now','立即预订'),'cta')
+  const action=el('a',t('Hỏi phòng trực tiếp','Enquire directly','直接询房'),'cta')
   action.href=bookingLink(b[0]);view.append(action)
   if([10,12,16].includes(b[0]))view.append(el('p',t('Wi-Fi miễn phí · Máy lạnh · Lễ tân 24/7 · Bãi xe miễn phí · Bữa sáng nhẹ tự phục vụ (bánh, cà phê).','Free Wi-Fi · Air conditioning · 24-hour reception · Free parking · Light self-service breakfast (bread, coffee).','免费 Wi-Fi · 空调 · 24小时前台 · 免费停车 · 自助简餐（面包、咖啡）。'),'stay-summary'))
  }
