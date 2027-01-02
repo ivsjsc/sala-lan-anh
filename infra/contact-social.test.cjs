@@ -33,7 +33,7 @@ for(const lang of ['vi','en','zh']){
 }
 test('all website HTML entries reuse same contact helper; inquiry uses same social allowlist',()=>{
  const pages=fs.readdirSync(base).filter(p=>p.endsWith('.html')&&p!=='ho-so-nhuong-quyen.html');assert(pages.length>=16);
- const policyFiles=new Set(['chinh-sach-bao-mat.html', 'giai-quyet-khieu-nai.html', 'gia-va-thanh-toan.html', 'dieu-kien-dat-phong.html', 'huy-phong-va-hoan-tien.html']);
+ const policyFiles=new Set(['chinh-sach-bao-mat.html', 'giai-quyet-khieu-nai.html', 'gia-va-thanh-toan.html', 'dieu-kien-dat-phong.html', 'huy-phong-va-hoan-tien.html','help-center.html']);
  for(const p of pages){
   if(policyFiles.has(p)){const html=read(p);assert(html.includes(tel)&&html.includes(email)&&html.includes(newEmail),p);assert(html.includes('3604049691'),p);}
   else assert(read(p).includes('components/contact.js'),p);

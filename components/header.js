@@ -13,7 +13,7 @@ function renderHeader(){
    <span><small>LONG THÀNH · NHƠN TRẠCH</small><strong>${corporateTitle()}</strong>
    <span>${t('Tìm cơ sở và nhận báo giá theo đoàn','Find a property and request a group quote','查找分店并获取团队报价')} →</span></span>
   </a>`)
- $('nav').innerHTML='<a href="'+homeLink('top')+'">'+t('Trang chủ','Home','首页')+'</a><details class="discover"><summary>'+t('Khám phá','Explore','探索')+icon(3)+'</summary><div>' +sectionLinks()+partnershipLink()+'<a href="'+pageUrl('dong-hanh')+'" '+(page==='dong-hanh'?'aria-current="page"':'')+'>'+t('Đồng hành · Tuyển dụng','Careers','加入我们')+'</a>'+'<a href="'+homeLink('gallery')+'">'+t('Thư viện ảnh','Gallery','相册')+'</a></div></details>'+
+ $('nav').innerHTML='<a href="'+homeLink('top')+'">'+t('Trang chủ','Home','首页')+'</a><details class="discover"><summary>'+t('Khám phá','Explore','探索')+icon(3)+'</summary><div>' +sectionLinks()+partnershipLink()+'<a href="'+pageUrl('dong-hanh')+'" '+(page==='dong-hanh'?'aria-current="page"':'')+'>'+t('Đồng hành · Tuyển dụng','Careers','加入我们')+'</a>'+'<a href="'+homeLink('gallery')+'">'+t('Thư viện ảnh','Gallery','相册')+'</a><a href="'+pageUrl('help-center')+'">'+t('Trung tâm trợ giúp','Help Center','帮助中心')+'</a></div></details>'+
   aboutLink()+'<a href="'+pageUrl('tin-tuc')+'" '+(page==='tin-tuc'?'aria-current="page"':'')+'>'+t('Tin tức','News','新闻')+'</a>'+'<a href="'+pageUrl('khach-san')+'">'+names[1]+'</a>'+
   '<a href="'+pageUrl('resort')+'" '+(page==='resort'?'aria-current="page"':'')+'>'+resorts.label()+'</a>'+
   ['services','locations','contact'].map((key,i)=>'<a href="'+(key==='contact'?'#contact':homeLink(key))+'">'+t(['Tiện ích','Chi nhánh','Liên hệ'],['Amenities','Locations','Contact'],['设施','分店','联系我们'])[i]+'</a>').join('')

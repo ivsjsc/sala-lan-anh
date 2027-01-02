@@ -379,3 +379,6 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 .bookingPolicyLinks,.enquiryPolicy{font-size:13px;line-height:1.65;margin:4px 0;overflow-wrap:anywhere}
 .bookingPolicyLinks a,.enquiryPolicy a{text-decoration:underline;text-underline-offset:3px}
 .footerPolicies a:focus-visible,.bookingPolicyLinks a:focus-visible,.enquiryPolicy a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+#contact .footerPolicies .footerHelpCenter{font-weight:650;color:#f1d398;margin:0 0 6px;text-decoration:underline}
+.helpContactLink{display:block;color:inherit;font-size:14px;line-height:1.5;text-decoration:underline;text-underline-offset:3px;padding:8px 0}

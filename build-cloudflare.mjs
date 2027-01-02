@@ -36,4 +36,4 @@ fs.writeFileSync(target+'/_headers','https://:project.pages.dev/*\n  X-Robots-Ta
 buildNews(target)
 
 // Every production build fails closed if its canonical metadata, sitemap, robots or site icons regress.
-execFileSync(process.execPath,['--test','infra/seo.test.cjs','infra/news.test.mjs','infra/policies.test.cjs'],{stdio:'inherit'})
+execFileSync(process.execPath,['--test','infra/seo.test.cjs','infra/news.test.mjs','infra/policies.test.cjs','infra/help-center.test.cjs'],{stdio:'inherit'})
