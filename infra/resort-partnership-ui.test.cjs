@@ -8,7 +8,7 @@ const output=process.env.QA_SCREENSHOTS
   p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>{const u=r.request();if(u.url()==='https://zalo.salalananh.com/api/public/directory'){assert.equal(u.method(),'GET');assert(!u.headers().authorization);return r.fulfill({status:503,headers:{'access-control-allow-origin':'*'},body:''})}if(!['GET','HEAD'].includes(u.method())){writes.push(u.url());return r.abort()}if(!u.url().startsWith(base+'/')){external.push(u.url());return r.abort()}return r.continue()})
   const l=s=>p.locator(s),url=(route)=>base+route+'?lang='+lang
   const overflow=()=>p.evaluate(()=>document.body.scrollWidth<=innerWidth+1)
-  const assets=async()=>p.locator('main img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode().catch(()=>{})}));return imgs.filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src'))})
+  const assets=async()=>p.locator('main img[src]').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode().catch(()=>{})}));return imgs.filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src'))})
   const capture=async(name)=>{if(output){fs.mkdirSync(output,{recursive:true});await p.screenshot({path:path.join(output,name+'-'+width+'-'+lang+'.png'),fullPage:true})}}
   let r=await p.goto(url('/resort'),{waitUntil:'domcontentloaded'});assert.equal(r.status(),200)
   await l('.rHero h1').waitFor()
@@ -20,10 +20,22 @@ const output=process.env.QA_SCREENSHOTS
   assert(!/Sala Lan Anh/i.test(await l('.rHero h1').innerText()))
   assert.equal(await l('#resort form').count(),0);assert.deepEqual(await assets(),[]);assert(await overflow());await capture('resort')
   assert.equal(await l('.rGallery').count(),0)
+  assert.equal(await l('.rHeroStatus').count(),1)
+  assert.equal(await l('.rIndex a').count(),4)
+  for(const [id,name] of [['long-an','Long An Resort'],['phu-my','Phú Mỹ Resort']]){
+   const button=l('[data-resort-image="'+id+'"]')
+   await button.click();await l('.rImageDialog[open]').waitFor()
+   assert.equal(await l('#rImageTitle').innerText(),name)
+   assert.equal(await l('.rImageDialog img').getAttribute('src'),'media/resort-'+id+'-mockup.webp')
+   await l('.rImageDialog img').evaluate(x=>x.decode())
+   assert(await l('.rImageDialog p').isVisible())
+   await p.keyboard.press('Escape');await l('.rImageDialog[open]').waitFor({state:'hidden'})
+   assert(await button.evaluate(x=>x===document.activeElement))
+  }
   // Global navigation replacement and old franchise route preserved.
   if(width<=1150)await l('#menu').click()
-  await l('#siteNav .discover summary').click()
-  const nav=l('#siteNav .discover a').filter({hasText:navLabel})
+  await l('#siteNav .discover:not(.policyDiscover) summary').click()
+  const nav=l('#siteNav .discover:not(.policyDiscover) a').filter({hasText:navLabel})
   assert.equal(await nav.count(),1);assert.equal(await nav.getAttribute('href'),'/hop-tac-thuong-mai'+(lang==='vi'?'':'?lang='+lang))
   await nav.click();await l('#commercialPartnership .pHero h1').waitFor()
   assert.equal(await l('.pPillar').count(),5);assert.equal(await l('.airportGrowthGrid article').count(),3)

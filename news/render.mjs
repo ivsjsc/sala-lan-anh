@@ -4,10 +4,10 @@ const brand='Sala Lan Anh Hotel & Villas'
 export const newsCategories=Object.freeze(['sala','travel','business','hospitality'])
 const languages=['vi','en','zh']
 const labels={
- sala:['Tin SaLa','SaLa updates','SaLa 动态'],travel:['Cẩm nang du lịch','Travel guides','旅行指南'],
+ sala:['Tin Sala','Sala updates','Sala 动态'],travel:['Cẩm nang du lịch','Travel guides','旅行指南'],
  business:['Công tác & doanh nghiệp','Business & work','商务与企业'],hospitality:['Khách sạn & nghỉ dưỡng','Hospitality','酒店与度假']
 }
-const sections={airport:['Chuyên đề Long Thành','Long Thanh in focus','隆城专题'],travel:['Khám phá Đồng Nai','Explore Dong Nai','探索同奈'],business:['Công tác & doanh nghiệp','Business & work','商务与企业'],hospitality:['Đời sống & trải nghiệm','Life & experiences','生活与体验'],sala:['Tin SaLa','SaLa news','SaLa 动态']}
+const sections={airport:['Chuyên đề Long Thành','Long Thanh in focus','隆城专题'],travel:['Khám phá Đồng Nai','Explore Dong Nai','探索同奈'],business:['Công tác & doanh nghiệp','Business & work','商务与企业'],hospitality:['Đời sống & trải nghiệm','Life & experiences','生活与体验'],sala:['Tin Sala','Sala news','Sala 动态']}
 const sectionFor=a=>a.category==='sala'?'sala':/san-bay|airport|giao-thong-ket-noi-long-thanh|long-thanh-logistics/.test(a.slug)?'airport':/am-thuc|an-gi|food/.test(a.slug)?'travel':/gia-dinh|family|song|lam-viec-tu-xa/.test(a.slug)?'hospitality':a.category
 function editorialOrder(articles,settings=null){
  const lead=articles.find(a=>sectionFor(a)==='airport'&&/cap-nhat|update/.test(a.slug))||articles[0];if(!lead)return []
@@ -21,14 +21,14 @@ function editorialOrder(articles,settings=null){
  return rows
 }
 const translations={
- listingShareTitle:['SaLa Journal – Tin tức & Cẩm nang Đồng Nai','SaLa Journal – Dong Nai news & travel guides','SaLa Journal – 同奈新闻与旅行指南'],
- listingShareDescription:['Khám phá Đồng Nai, sân bay Long Thành, điểm đến, văn hóa địa phương và kinh nghiệm công tác, lưu trú cùng SaLa Journal.','Explore Dong Nai, Long Thanh Airport, local destinations and culture, plus practical business and accommodation guides from SaLa Journal.','通过 SaLa Journal 探索同奈、隆城机场、地方景点与文化，并获取商务出行和住宿实用指南。'],
- listingImageAlt:['Không gian lưu trú thực tế tại SaLa Lan Anh Hotel 10, STC Long Thành.','Actual guest room at SaLa Lan Anh Hotel 10, STC Long Thanh.','SaLa Lan Anh Hotel 10（STC龙城）实景客房。'],
+ listingShareTitle:['Sala Journal – Tin tức & Cẩm nang Đồng Nai','Sala Journal – Dong Nai news & travel guides','Sala Journal – 同奈新闻与旅行指南'],
+ listingShareDescription:['Khám phá Đồng Nai, sân bay Long Thành, điểm đến, văn hóa địa phương và kinh nghiệm công tác, lưu trú cùng Sala Journal.','Explore Dong Nai, Long Thanh Airport, local destinations and culture, plus practical business and accommodation guides from Sala Journal.','通过 Sala Journal 探索同奈、隆城机场、地方景点与文化，并获取商务出行和住宿实用指南。'],
+ listingImageAlt:['Không gian lưu trú thực tế tại Sala Lan Anh Hotel 10, STC Long Thành.','Actual guest room at Sala Lan Anh Hotel 10, STC Long Thanh.','Sala Lan Anh Hotel 10（STC龙城）实景客房。'],
  listingTitle:['Đồng Nai & những hành trình','Đồng Nai & the journeys beyond','同奈与旅途'],
  listingDescription:['Cẩm nang hữu ích về du lịch, cuộc sống, sân bay Long Thành, công tác và lưu trú: những thông tin thiết thực để mỗi chuyến đi tốt hơn.','An editorial guide to travel, local life, Long Thanh Airport, business and stays, with practical information for a better journey.','聚焦旅游、当地生活、隆城机场、商务出行与住宿的实用指南，让每一段旅程更加从容。'],
  eyebrow:['TẠP CHÍ SALA LAN ANH','THE SALA LAN ANH JOURNAL','SALA LAN ANH 品牌杂志'],
  empty:['Tin tức mới đang được chuẩn bị','New stories are in preparation','新文章正在准备中'],
- emptyText:['Chúng tôi sẽ đăng tải thông tin đã được kiểm duyệt tại đây. Trong lúc chờ, bạn có thể khám phá các cơ sở và dịch vụ SaLa.','Approved stories will appear here. Meanwhile, explore SaLa locations and services.','经审核的文章将在这里发布。您可以先探索 SaLa 的分店及服务。'],
+ emptyText:['Chúng tôi sẽ đăng tải thông tin đã được kiểm duyệt tại đây. Trong lúc chờ, bạn có thể khám phá các cơ sở và dịch vụ Sala.','Approved stories will appear here. Meanwhile, explore Sala locations and services.','经审核的文章将在这里发布。您可以先探索 Sala 的分店及服务。'],
  search:['Tìm bài viết','Search articles','搜索文章'],all:['Tất cả','All','全部'],
  noMatches:['Không có bài viết phù hợp','No matching articles','没有匹配的文章'],
  read:['Đọc bài viết','Read story','阅读文章'], latest:['Mới nhất','Latest stories','最新文章'],
@@ -41,7 +41,7 @@ const translations={
  sharePaste:['Đã sao chép. Dán liên kết vào','Link copied. Paste it into','已复制。请将链接粘贴到'],
  shareFor:['Sao chép cho','Copy for','复制链接至'],shareOpen:['Mở','Open','打开'],shareCanceled:['Đã đóng bảng chia sẻ.','Share sheet closed.','已关闭分享面板。'],
  shareFallback:['Thiết bị không hỗ trợ chia sẻ trực tiếp; hãy sao chép liên kết hoặc dùng email.','Direct sharing is unavailable; copy the link or use email.','设备不支持直接分享，请复制链接或通过电子邮件分享。'],
- home:['Trang tạp chí','Journal home','杂志首页'],websiteHome:['Về website SaLa','SaLa website home','返回 SaLa 官网'],featured:['Nổi bật','Featured stories','精选文章'],allStories:['Tất cả bài viết','All stories','全部文章'],more:['Xem thêm','See all','查看更多'],updated:['Cập nhật','Updated','更新'],sections:['Chuyên mục','Sections','栏目'],tagline:['Du lịch · Địa phương · Doanh nghiệp · Đời sống','Travel · Local life · Business · Culture','旅行 · 地方生活 · 商务 · 文化'],details:['Xem chi tiết','Read more','查看详情'],noImage:['Sala Lan Anh','Sala Lan Anh','Sala Lan Anh'],illustration:['Ảnh bìa minh họa bằng AI, không phải ảnh chụp địa điểm được nêu.','AI-generated editorial illustration, not a photograph of the named location.','AI 生成的编辑插图，并非文中地点的实景照片。']
+ home:['Trang tạp chí','Journal home','杂志首页'],websiteHome:['Về website Sala','Sala website home','返回 Sala 官网'],featured:['Nổi bật','Featured stories','精选文章'],allStories:['Tất cả bài viết','All stories','全部文章'],more:['Xem thêm','See all','查看更多'],updated:['Cập nhật','Updated','更新'],sections:['Chuyên mục','Sections','栏目'],tagline:['Du lịch · Địa phương · Doanh nghiệp · Đời sống','Travel · Local life · Business · Culture','旅行 · 地方生活 · 商务 · 文化'],details:['Xem chi tiết','Read more','查看详情'],noImage:['Sala Lan Anh','Sala Lan Anh','Sala Lan Anh'],illustration:['Ảnh bìa minh họa bằng AI, không phải ảnh chụp địa điểm được nêu.','AI-generated editorial illustration, not a photograph of the named location.','AI 生成的编辑插图，并非文中地点的实景照片。']
 };
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const json=v=>JSON.stringify(v).replace(/[<>&\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))
@@ -109,13 +109,13 @@ function shareMarkup(a,l,detail=false){const i=localeMeta[l].i,d=a.locales[l]||a
 }
 function card(a,l='vi',variant='normal'){
  const i=localeMeta[l].i,d=a.locales[l]||a.locales.vi,cover=a.cover?{...a.cover,alt:{vi:a.cover.alt[l]||a.cover.alt.vi}}:null,href=langPath(pathOf(a),l)
- return '<article class="newsCard '+esc('journal-'+variant)+'" data-category="'+esc(a.category)+'" data-section="'+esc(sectionFor(a))+'" data-slug="'+esc(a.slug)+'"><a href="'+esc(href)+'" class="newsCardMedia">'+img(cover,variant==='lead'?'eager':'lazy')+'</a><div><small class="newsMeta">'+esc(sections[sectionFor(a)][i])+'</small><h2>'+visibleLink(href,d.title)+'</h2>'+(variant==='brief'?'':'<p>'+esc(d.description)+'</p>')+'<small class="journalByline">'+esc(a.authorLabel||'SaLa Journal')+' · <time datetime="'+esc(a.publishedAt)+'">'+esc(dateText(a.publishedAt,l))+'</time></small>'+shareMarkup(a,l)+'</div></article>'
+ return '<article class="newsCard '+esc('journal-'+variant)+'" data-category="'+esc(a.category)+'" data-section="'+esc(sectionFor(a))+'" data-slug="'+esc(a.slug)+'"><a href="'+esc(href)+'" class="newsCardMedia">'+img(cover,variant==='lead'?'eager':'lazy')+'</a><div><small class="newsMeta">'+esc(sections[sectionFor(a)][i])+'</small><h2>'+visibleLink(href,d.title)+'</h2>'+(variant==='brief'?'':'<p>'+esc(d.description)+'</p>')+'<small class="journalByline">'+esc(a.authorLabel||'Sala Journal')+' · <time datetime="'+esc(a.publishedAt)+'">'+esc(dateText(a.publishedAt,l))+'</time></small>'+shareMarkup(a,l)+'</div></article>'
 }
 function journalQuote(settings,articles,l){if(!settings||settings.enabled!==true||settings.schemaVersion!==1||!settings.text||typeof settings.text[l]!=='string'||!settings.text[l].trim()||settings.text[l].length>380||typeof settings.attribution!=='string'||settings.attribution.length>100)return '';const i=localeMeta[l].i,a=articles.find(x=>x.slug===settings.articleSlug);return '<figure class="journalQuote"><span class="journalQuoteMark" aria-hidden="true">“</span><div><blockquote>'+esc(settings.text[l])+'</blockquote><figcaption><span>'+esc(settings.attribution)+'</span>'+(a?visibleLink(langPath(pathOf(a),l),translations.details[i]+' ›'):'')+'</figcaption></div></figure>'}
 function journalDate(l){return new Intl.DateTimeFormat(localeMeta[l].date,{weekday:'long',day:'numeric',month:'numeric',year:'numeric',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date())}
 function websiteHomeLink(l){return '<a class="journalWebsiteHome" href="'+esc(langPath('/',l))+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9.5 20v-6h5v6"/></svg>'+esc(translations.websiteHome[localeMeta[l].i])+'</a>'}
 function journalHeader(l,articles,active='home',includeSearch=false,article=null){const i=localeMeta[l].i,sectionUrl=k=>k==='home'?langPath('/tin-tuc',l):'/tin-tuc?'+(l==='vi'?'':'lang='+l+'&')+'section='+k
- const titleTag=article?'span':'h1',title='<a class="journalWordmark" href="'+esc(langPath('/tin-tuc',l))+'" aria-label="SaLa Journal"><'+titleTag+' class="journalWordmarkTitle">SaLa <em>Journal</em></'+titleTag+'><small>'+esc(translations.tagline[i])+'</small></a>'
+ const titleTag=article?'span':'h1',title='<a class="journalWordmark" href="'+esc(langPath('/tin-tuc',l))+'" aria-label="Sala Journal"><'+titleTag+' class="journalWordmarkTitle">Sala <em>Journal</em></'+titleTag+'><small>'+esc(translations.tagline[i])+'</small></a>'
  const langs='<div class="journalLang">'+languages.map(k=>'<a href="'+esc(langPath(article?pathOf(article):'/tin-tuc',k))+'"'+(l===k?' aria-current="true"':'')+'>'+({vi:'VI',en:'EN',zh:'中文'}[k])+'</a>').join('')+'</div>'
  const mast='<header class="journalMasthead"><div class="journalTopline"><div class="journalBrandDate">'+websiteHomeLink(l)+'<time class="journalDate">'+esc(journalDate(l))+'</time></div>'+title+'<div class="journalTopRight">'+(includeSearch?'<div class="journalSearch"><a href="'+esc(langPath('/tin-tuc',l))+'#journal-search">'+esc(translations.search[i])+'</a></div>':'')+langs+'</div></div></header>'
  const nav='<nav class="journalNav" aria-label="'+esc(translations.sections[i])+'">'+['home',...Object.keys(sections).filter(k=>articles.some(x=>sectionFor(x)===k)),'all'].map(k=>'<a href="'+esc(sectionUrl(k))+'"'+(k===active?' aria-current="page"':'')+'>'+esc(k==='home'?translations.home[i]:k==='all'?translations.allStories[i]:sections[k][i])+'</a>').join('')+'</nav>'

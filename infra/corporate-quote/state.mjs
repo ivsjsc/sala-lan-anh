@@ -28,14 +28,15 @@ const value=(v,max,required=true,multiline=false)=>{if(typeof v!=='string')rejec
 const date=(x)=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||isNaN(Date.parse(x+'T00:00:00Z'))||new Date(x+'T00:00:00Z').toISOString().slice(0,10)!==x)reject(400,'invalid-date');return x};
 const count=n=>{if(typeof n!=='number'||!Number.isSafeInteger(n)||n<1||n>10000)reject(400,'invalid-count');return n};
 export function validateQuote(v,now=Date.now()){
- keys(v,['requestKey','segment','company','country','person','email','phone','work','arrival','departure','guests','rooms','extras','notes','consent','consentVersion','locale','website']);
+ keys(v,['requestKey','segment','company','country','person','email','phone','work','arrival','departure','guests','rooms','extras','notes','consent','consentVersion','locale','website','invoicePreference']);
  if(!ID.test(v.requestKey||''))reject(400,'invalid-id');
  if(v.consent!==true||v.consentVersion!==CONSENT_VERSION)reject(400,'consent-required');
+ if(v.invoicePreference!==undefined&&!['unspecified','required','not-required'].includes(v.invoicePreference))reject(400,'invalid-invoice-preference');
  if(v.website!==''||!SEGMENTS.includes(v.segment)||!['vi','en','zh'].includes(v.locale))reject(400,'invalid');
  const email=value(v.email,120).toLowerCase();if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email))reject(400,'invalid-email');
  const phone=value(v.phone,30);if(!/^\+?[\d ().-]+$/.test(phone)||!/^\d{7,15}$/.test(phone.replace(/\D/g,'')))reject(400,'invalid-phone');
  const arrival=date(v.arrival),departure=date(v.departure),today=new Date(now+7*3600000).toISOString().slice(0,10);if(arrival<today||departure<=arrival||departure>new Date(now+5*366*DAY).toISOString().slice(0,10))reject(400,'invalid-date');
- return {requestKey:v.requestKey.toLowerCase(),segment:v.segment,company:value(v.company,120),country:value(v.country,120),person:value(v.person,120),email,phone,work:value(v.work,120),arrival,departure,guests:count(v.guests),rooms:count(v.rooms),extras:value(v.extras,600,false,true),notes:value(v.notes,600,false,true),consent:true,locale:v.locale};
+ return {requestKey:v.requestKey.toLowerCase(),segment:v.segment,company:value(v.company,120),country:value(v.country,120),person:value(v.person,120),email,phone,work:value(v.work,120),arrival,departure,guests:count(v.guests),rooms:count(v.rooms),extras:value(v.extras,600,false,true),notes:value(v.notes,600,false,true),consent:true,locale:v.locale,invoicePreference:v.invoicePreference??'unspecified'};
 }
 const active=(r,now=Date.now())=>!!r&&Number.isFinite(Date.parse(r.expiresAt))&&Date.parse(r.expiresAt)>now;
 const ref=id=>'/sala/yeu-cau#'+id;
@@ -52,11 +53,12 @@ export class CorporateQuoteStore{
    if(p==='/create'&&m==='POST'&&!u.search)return await this.create(request);
    if(!validActor(request))reject(403,'forbidden');
    if(p==='/list'&&m==='GET')return await this.list(u);
-   const match=p.match(/^\/lead\/([0-9a-f-]{36})(?:\/(status|retry))?$/);
+   const match=p.match(/^\/lead\/([0-9a-f-]{36})(?:\/(status|retry|invoice-profile))?$/);
    if(!match||!ID.test(match[1])||u.search)reject(404,'not-found');
    if(!match[2]&&m==='GET')return safeResponse(await this.get(match[1]));
    if(match[2]==='status'&&m==='POST')return await this.updateStatus(request,match[1]);
    if(match[2]==='retry'&&m==='POST')return await this.retry(request,match[1]);
+   if(match[2]==='invoice-profile'&&m==='POST')return await this.updateInvoiceProfile(request,match[1]);
    reject(405,'method-not-allowed')
   }catch(e){return safeResponse({error:e instanceof QuoteError?e.code:'unavailable'},e instanceof QuoteError?e.status:503)}
  }
@@ -96,6 +98,30 @@ export class CorporateQuoteStore{
   const result=await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!active(r))reject(404,'not-found');if(r.revision!==v.revision)reject(409,'version-conflict');r.status=v.status;r.revision++;r.statusAt=new Date().toISOString();r.statusBy=req.headers.get('x-quote-actor');await tx.put(k,r);return r});
   return safeResponse(summary(result))
  }
+ // Accounting preparation only: verified staff can record the buyer's company details.
+ // No invoice is created or issued and no data is included in public receipts/email.
+ async updateInvoiceProfile(req,id){
+  const v=await boundedJSON(req,4096);
+  keys(v,['revision','legalName','taxId','registeredAddress','billingEmail','poReference','costCenter']);
+  if(!Number.isInteger(v.revision))reject(400,'invalid');
+  const profile={
+   legalName:value(v.legalName,180),taxId:value(v.taxId,40,false),
+   registeredAddress:value(v.registeredAddress,240,true,true),
+   billingEmail:value(v.billingEmail,120,false).toLowerCase(),
+   poReference:value(v.poReference,80,false),costCenter:value(v.costCenter,80,false)
+  };
+  if(profile.taxId&&!/^[\p{L}\p{N} ._-]+$/u.test(profile.taxId))reject(400,'invalid-tax-id');
+  if(profile.billingEmail&&!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(profile.billingEmail))reject(400,'invalid-email');
+  const record=await this.storage.transaction(async tx=>{
+   const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!active(r))reject(404,'not-found');
+   if(r.revision!==v.revision)reject(409,'version-conflict');
+   if(r.status!=='in-progress')reject(409,'invalid-status');
+   // Stored within existing lead and its retention clock; no new shared company account.
+   r.invoiceProfile={...profile,updatedAt:new Date().toISOString(),updatedBy:req.headers.get('x-quote-actor')};
+   r.revision++;await tx.put(k,r);return r
+  });
+  return safeResponse({saved:true,revision:record.revision})
+ }
  async retry(req,id){
   const v=await boundedJSON(req,1024);keys(v,['recipient']);if(!RECIPIENTS.includes(v.recipient))reject(400,'invalid');
   await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!active(r))reject(404,'not-found');const n=r.notifications.find(x=>x.recipient===v.recipient);if(n.state!=='failed-before-send'||n.attempts>=3)reject(409,'not-retryable');n.state='queued';n.at=new Date().toISOString();await tx.put({[k]:r,['queue:'+id]:true})});
@@ -116,7 +142,7 @@ export class CorporateQuoteStore{
  async deliver(id,recipient){
   const claimed=await this.storage.transaction(async tx=>{const k=await tx.get('id:'+id),r=k&&await tx.get(k);if(!active(r))return null;const n=r.notifications.find(x=>x.recipient===recipient);if(n.state==='sending'){n.state='failed-uncertain';n.at=new Date().toISOString();await tx.put(k,r);return null}if(n.state!=='queued')return null;if(r.mode!==quoteMode(this.env)){n.state='failed-before-send';n.at=new Date().toISOString();await tx.put(k,r);return null}n.attempts++;n.at=new Date().toISOString();if(!this.env.EMAIL?.send||typeof this.env.QUOTE_FROM!=='string'||!/^[-a-z0-9._+]+@[-a-z0-9.]+\.[a-z]{2,}$/i.test(this.env.QUOTE_FROM)){n.state='failed-before-send';await tx.put(k,r);return null}n.state='sending';await tx.put(k,r);return {k,id:r.id,createdAt:r.createdAt,mode:r.mode,expiresAt:r.expiresAt}});
   if(!active(claimed))return;
-  let next='failed-uncertain';try{const result=await this.env.EMAIL.send({to:recipient,from:this.env.QUOTE_FROM,subject:(claimed.mode==='qa'?'[TEST] ':'')+'SaLa | Yêu cầu báo giá '+id,text:(claimed.mode==='qa'?'KIỂM THỬ – DỮ LIỆU GIẢ LẬP, KHÔNG PHẢI KHÁCH THẬT.\n':'')+'SaLa nhận được yêu cầu báo giá doanh nghiệp.\nMã: '+id+'\nThời điểm (UTC): '+claimed.createdAt+'\nXem chi tiết trong Admin có đăng nhập: https://admin.salalananh.com'+ref(id)+'\nĐây chưa phải xác nhận đặt phòng.'});if(result?.messageId)next='sent'}catch{}
+  let next='failed-uncertain';try{const result=await this.env.EMAIL.send({to:recipient,from:this.env.QUOTE_FROM,subject:(claimed.mode==='qa'?'[TEST] ':'')+'Sala | Yêu cầu báo giá '+id,text:(claimed.mode==='qa'?'KIỂM THỬ – DỮ LIỆU GIẢ LẬP, KHÔNG PHẢI KHÁCH THẬT.\n':'')+'Sala nhận được yêu cầu báo giá doanh nghiệp.\nMã: '+id+'\nThời điểm (UTC): '+claimed.createdAt+'\nXem chi tiết trong Admin có đăng nhập: https://admin.salalananh.com'+ref(id)+'\nĐây chưa phải xác nhận đặt phòng.'});if(result?.messageId)next='sent'}catch{}
   await this.storage.transaction(async tx=>{const r=await tx.get(claimed.k);if(!active(r))return;const n=r.notifications.find(x=>x.recipient===recipient);if(n.state==='sending'){n.state=next;n.at=new Date().toISOString();await tx.put(claimed.k,r)}})
  }
  async purgeExpired(){

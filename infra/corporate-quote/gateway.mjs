@@ -25,11 +25,11 @@ export async function adminQuoteGateway(request,env,identity,allowed,assets){
   return new Response(assets[file[0]],{headers:{...adminHeaders,'content-type':file[1]+';charset=utf-8'}})
  }
  let target;if(p===ADMIN_QUOTES&&m==='GET')target='/list'+u.search;else{
-  const suffix=p.slice(ADMIN_QUOTES.length),match=suffix.match(/^\/([0-9a-f-]{36})(?:\/(status|retry))?$/);
+  const suffix=p.slice(ADMIN_QUOTES.length),match=suffix.match(/^\/([0-9a-f-]{36})(?:\/(status|retry|invoice-profile))?$/);
   if(!match||u.search)return failure(404,'not-found');
   if(!match[2]&&m==='GET'||match[2]&&m==='POST')target='/lead'+suffix;else return failure(405,'method-not-allowed')
  }
- let body;try{if(m==='POST'){if(request.headers.get('Origin')!==admin||!['same-origin',null].includes(request.headers.get('Sec-Fetch-Site')))return failure(403,'invalid-origin');body=JSON.stringify(await boundedJSON(request,1024))}}catch(e){return failure(e instanceof QuoteError?e.status:503,e instanceof QuoteError?e.code:'unavailable')}
+ let body;try{if(m==='POST'){if(request.headers.get('Origin')!==admin||!['same-origin',null].includes(request.headers.get('Sec-Fetch-Site')))return failure(403,'invalid-origin');body=JSON.stringify(await boundedJSON(request,p.endsWith('/invoice-profile')?4096:1024))}}catch(e){return failure(e instanceof QuoteError?e.status:503,e instanceof QuoteError?e.code:'unavailable')}
  const r=await result(env.QUOTE_STATE,new Request('https://quote.internal'+target,{method:m,headers:{'content-type':'application/json','x-quote-actor':'firebase:'+identity.uid},...(body?{body}:{})}));
  return new Response(r.body,{status:r.status,headers:{...adminHeaders,'content-type':'application/json;charset=utf-8'}})
 }

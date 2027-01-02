@@ -30,8 +30,8 @@ const branches=[
 // Owner-confirmed temporary renovation status. Reopening: update this shared list, the static homepage/franchise copy and the status QA together.
 const renovatingBranchIds=Object.freeze([3,1,5,6,8,11,18])
 const isRenovating=id=>renovatingBranchIds.includes(Number(id))
-const renovationLabel=id=>Number(id)===3?t('Tạm ngừng nhận đặt phòng để sửa chữa','Temporarily closed for renovation','暂停预订以进行维修'):t('Sửa chữa nâng cấp','Under renovation','维修升级中')
-const renovationNote=id=>Number(id)===3?t('Hotel 03 tạm ngừng nhận đặt phòng để sửa chữa. Chưa công bố ngày mở lại; vui lòng liên hệ lễ tân hoặc chọn cơ sở khác.','Hotel 03 is temporarily closed for renovation. A reopening date has not been announced; contact reception or choose another hotel.','3号酒店因维修暂时停止接受预订，恢复日期尚未公布。请联系前台或选择其他酒店。'):t('Cơ sở đang sửa chữa nâng cấp. Tạm ngưng nhận yêu cầu đặt phòng qua website; vui lòng liên hệ lễ tân để được hỗ trợ.','This property is under renovation. Website booking enquiries are temporarily paused; please contact reception for assistance.','该分店正在维修升级，网站暂缓接受该分店的预订咨询，请联系前台获取协助。')
+const renovationLabel=id=>Number(id)===3?t('Tạm ngừng nhận đặt phòng để sửa chữa','Temporarily closed for renovation','暂停预订以进行维修'):t('Đang nâng cấp','Under renovation','升级改造中')
+const renovationNote=id=>Number(id)===3?t('Hotel 03 tạm ngừng nhận đặt phòng để sửa chữa. Chưa công bố ngày mở lại; vui lòng liên hệ lễ tân hoặc chọn cơ sở khác.','Hotel 03 is temporarily closed for renovation. A reopening date has not been announced; contact reception or choose another hotel.','3号酒店因维修暂时停止接受预订，恢复日期尚未公布。请联系前台或选择其他酒店。'):t('Khách sạn đang sửa chữa và nâng cấp, tạm ngừng nhận yêu cầu đặt phòng trên website. Vui lòng liên hệ lễ tân để được hỗ trợ.','This hotel is under renovation and is not accepting website booking enquiries for now. Please contact reception for assistance.','该酒店正在升级改造，官网暂时停止接受该酒店的预订咨询。如需帮助，请联系前台。')
 const branchStatusBadge=id=>isRenovating(id)?'<span class="branchStatus">'+renovationLabel(id)+'</span>':''
 const branchStatusClass=id=>isRenovating(id)?' propertyRenovating':''
 const buildingFloors=id=>[10,16].includes(Number(id))?t('4 tầng (1 trệt và 3 lầu)','4 floors (ground floor + floors 1–3)','4 层（地面层及楼上 1–3 层）'):Number(id)===12?t('4 tầng (tầng 1–4)','4 floors (floors 1–4)','4 层（第 1–4 层）'):''
@@ -39,8 +39,9 @@ const buildingFloors=id=>[10,16].includes(Number(id))?t('4 tầng (1 trệt và 
 let sharedPropertyNames=null,sharedNamesRequest=null,sharedAmenityPayload=null,sharedAmenityModule=null
 const escapeNameHtml=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const branchTitle=(b,format='short')=>{
- const title=sharedPropertyNames?.get(String(b[0]))||(format==='brand'?'SaLa Lan Anh Hotel '+String(b[0]).padStart(2,'0'):'Hotel '+b[0])
- return format==='full'?title+' · '+regions[b[1]]:title
+ const title=sharedPropertyNames?.get(String(b[0]))||(format==='brand'?'Sala Lan Anh Hotel '+String(b[0]).padStart(2,'0'):'Hotel '+b[0])
+ const displayTitle=title.replace(/\bSaLa\b/g,'Sala')
+ return format==='full'?displayTitle+' · '+regions[b[1]]:displayTitle
 }
 const nameOf=b=>branchTitle(b,'full')
 const propertyNameMarkup=(b,format='short')=>'<span data-sala-property-name="'+b[0]+'" data-name-format="'+format+'">'+escapeNameHtml(branchTitle(b,format))+'</span>'

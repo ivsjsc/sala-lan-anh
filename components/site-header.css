@@ -1,0 +1,43 @@
+/* Single shared brand header. Dimensions match the homepage;
+   page-specific themes may change --site-header-bg, not the layout. */
+:root{--bar-height:78px;--site-header-bg:#09263b;--site-header-ink:#fff;--site-header-gold:#d5b37b}
+body>header.siteHeader{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;height:var(--bar-height);padding:0 5%;width:100%;box-sizing:border-box;background:var(--site-header-bg);color:var(--site-header-ink);border-bottom:1px solid #ffffff42;font:400 16px/1.4 "Be Vietnam Pro",Arial,sans-serif}
+body>header.siteHeader a{color:inherit;text-decoration:none;overflow-wrap:normal}
+body>header.siteHeader .brand{display:flex;align-items:center;flex:none;gap:12px;font:400 21px "Noto Serif Display",Georgia,serif;letter-spacing:2px;text-align:center;white-space:nowrap}
+body>header.siteHeader .brand img{display:block;width:54px;height:auto;aspect-ratio:1;object-fit:contain;border-radius:13%}
+body>header.siteHeader .brand small{display:block;font:500 10px "Be Vietnam Pro",Arial,sans-serif;letter-spacing:3.7px;margin-top:6px}
+body>header.siteHeader #siteNav{display:flex;align-items:center;gap:clamp(8px,1.05vw,18px);font:400 14px/1.35 "Be Vietnam Pro",Arial,sans-serif}
+body>header.siteHeader #siteNav>a,body>header.siteHeader #siteNav summary{min-height:40px;display:flex;align-items:center;white-space:nowrap}
+body>header.siteHeader #siteNav a:hover,body>header.siteHeader #siteNav summary:hover{color:#ffe1ae}
+body>header.siteHeader #siteNav :is(.activeGroup>summary,a.activeGroup,a[aria-current]){color:#ffe1ae;text-decoration:underline;text-underline-offset:5px}
+body>header.siteHeader #siteNav>a.hotelPriority{padding:0 12px;border:1px solid #d5b37b75;border-radius:5px;background:#d5b37b15;color:#ffe1ae;font-weight:600}
+body>header.siteHeader #siteNav>a.hotelPriority[aria-current="page"]{background:#eac88d;color:#09263b;text-decoration:none}
+body>header.siteHeader .discover{position:relative}
+body>header.siteHeader .discover summary{cursor:pointer;list-style:none}
+body>header.siteHeader .discover summary::-webkit-details-marker{display:none}
+body>header.siteHeader svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+body>header.siteHeader .discover summary svg{width:16px;margin-left:6px}
+body>header.siteHeader .discover div{position:absolute;top:calc(100% + 15px);left:-18px;width:280px;background:var(--site-header-bg);padding:8px 20px;box-shadow:0 10px 24px #02162840;max-height:calc(100svh - 110px);overflow:auto}
+body>header.siteHeader .discover div a{display:flex;align-items:center;min-height:44px;padding:11px 0;border-bottom:1px solid #ffffff26;line-height:1.45}
+body>header.siteHeader .actions{display:flex;align-items:center;flex:none;gap:26px}
+body>header.siteHeader .language{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:38px;padding:0;border:0;cursor:pointer}
+body>header.siteHeader .language span{display:flex;align-items:center;gap:5px;font:500 14px "Be Vietnam Pro",Arial,sans-serif;white-space:nowrap}
+body>header.siteHeader .language select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+body>header.siteHeader .language option{color:#29231f;background:#fff}
+body>header.siteHeader .language:focus-within,body>header.siteHeader :is(a,summary,button):focus-visible{outline:2px solid #ffe1ae;outline-offset:4px}
+body>header.siteHeader #bookNow{display:flex;align-items:center;justify-content:center;min-height:44px;white-space:nowrap;background:var(--site-header-gold);color:#222d24;padding:17px 26px;font:600 14px "Be Vietnam Pro",Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+body>header.siteHeader #bookNow:hover{background:#f3d6a4}
+body>header.siteHeader #menu{display:none;align-items:center;justify-content:center;min-width:36px;min-height:44px;color:#fff;background:none;border:0;padding:0;font:400 18px/1 "Be Vietnam Pro",Arial,sans-serif;cursor:pointer}
+@media(max-width:1450px){body>header.siteHeader{padding:0 2%;gap:8px}body>header.siteHeader #siteNav{gap:8px;font-size:13px}body>header.siteHeader .actions{gap:10px}body>header.siteHeader #bookNow{padding:15px;font-size:13px}body>header.siteHeader .brand{font-size:16px}}
+@media(max-width:1320px){body>header.siteHeader #menu{display:flex}body>header.siteHeader #siteNav{display:none}body>header.siteHeader.open #siteNav{display:grid;position:absolute;inset:100% 0 auto;background:var(--site-header-bg);width:100%;padding:10px 6% 20px;max-height:calc(100svh - var(--bar-height));overflow:auto;overscroll-behavior:contain;gap:4px;font-size:16px}body>header.siteHeader.open #siteNav>a,body>header.siteHeader.open #siteNav summary{min-height:44px}body>header.siteHeader .discover div{position:static;max-height:none;width:100%;padding:2px 14px;box-shadow:none;overflow:visible}}
+@media(max-width:930px){body>header.siteHeader .brand img{width:40px}}
+@media(max-width:760px){body>header.siteHeader{padding:0 3%}body>header.siteHeader .language svg{display:none}body>header.siteHeader #bookNow{padding:13px 9px}body>header.siteHeader .brand{font-size:14px}}
+@media(max-width:600px){body>header.siteHeader{gap:4px}body>header.siteHeader .brand{font-size:13px;gap:5px;letter-spacing:1px}body>header.siteHeader .brand small{font-size:8px;letter-spacing:2px;margin-top:6px}body>header.siteHeader .brand img{width:33px}body>header.siteHeader .actions{gap:8px}body>header.siteHeader #bookNow{font-size:11px;letter-spacing:.4px;padding:13px 9px}body>header.siteHeader .language{min-width:32px}}
+@media(max-width:365px){body>header.siteHeader .brand{font-size:11px}body>header.siteHeader .brand small{font-size:7px;letter-spacing:1.3px}body>header.siteHeader .brand img{width:29px}body>header.siteHeader .actions{gap:6px}}
+/* Standalone pages retain the original accessible no-script bars. JS replaces
+   them with the same siteHeader without importing the entire marketing CSS. */
+body.helpPage.unifiedHeaderReady,body.policyPage.unifiedHeaderReady{padding-top:var(--bar-height)}
+body.helpPage.unifiedHeaderReady .hc-header,body.policyPage.unifiedHeaderReady .policyBrandBar{display:none}
+html:has(body.unifiedHeaderReady){scroll-padding-top:calc(var(--bar-height) + 16px)}
+
+@media(min-width:1321px){body>header.siteHeader .policyDiscover div{left:auto;right:0}}

@@ -26,15 +26,15 @@ function render(){
  </section>
  <section class="band"><div class="block coordination">
   <h2>${t('Chuẩn bị yêu cầu','Prepare your enquiry','准备询价')}</h2>
-  <ol>${[...item.steps.split(' / '),t('Gửi bản nháp qua email hoặc Zalo','Send the draft by email or Zalo','通过邮件或 Zalo 发送草稿'),t('Chờ cơ sở xác nhận','Await property confirmation','等待分店确认')].map(step=>`<li>${step}</li>`).join('')}</ol>
+  <ol>${[...item.steps.split(' / '),t('Gửi biểu mẫu yêu cầu báo giá','Submit the enquiry form','提交询价表单'),t('Chờ cơ sở xác nhận','Await property confirmation','等待分店确认')].map(step=>`<li>${step}</li>`).join('')}</ol>
   <a class="cta" href="${quote}">${quoteLabel()} →</a>
  </div></section>
  ${propertyFinder()}
  <section class="band"><div class="block">
   <h2>${t('Câu hỏi thường gặp','Frequently asked questions','常见问题')}</h2>
   <details><summary>${item.question}</summary><p>${item.answer}</p></details>
-  <details><summary>${t('Soạn yêu cầu có giữ phòng không?','Does preparing a quote request hold rooms?','生成询价草稿会保留房间吗？')}</summary>
-  <p>${t('Chưa. Hãy gửi nội dung qua email hoặc Zalo và chờ cơ sở xác nhận phòng, giá và điều kiện thay đổi.','No. Send your draft by email or Zalo and wait for confirmation of rooms, rates and change terms.','不会。请通过邮件或 Zalo 发送需求，等待确认房量、价格和变更条件。')}</p></details>
+  <details><summary>${t('Gửi yêu cầu có giữ phòng không?','Does an enquiry hold rooms?','提交询价会保留房间吗？')}</summary>
+  <p>${t('Chưa. Gửi biểu mẫu và chờ cơ sở xác nhận phòng, giá và điều kiện thay đổi.','No. Submit the enquiry and wait for confirmation of rooms, rates and change terms.','不会。请提交询价并等待确认房量、价格和变更条件。')}</p></details>
   <a class="cta" href="${quote}">${quoteLabel()} →</a>
  </div></section>
  <section class="block"><h2>${t('Giải pháp liên quan','Related solutions','相关方案')}</h2>

@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{try{
  }catch{res.writeHead(404);res.end('missing')}})
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port
 const browser=await chromium.launch({...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),headless:true,args:['--no-sandbox']})
-const labels={vi:'Về website SaLa',en:'SaLa website home',zh:'返回 SaLa 官网'}
+const labels={vi:'Về website Sala',en:'Sala website home',zh:'返回 Sala 官网'}
 try{
  for(const js of [true,false])for(const lang of ['vi','en','zh'])for(const width of js?[360,768,1440]:[375]){
   const ctx=await browser.newContext({javaScriptEnabled:js,viewport:{width,height:900},reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[]

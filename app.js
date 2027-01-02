@@ -24,9 +24,9 @@ function caption(i){return t(['Sala Lan Anh Hotel 10','Mặt tiền khách sạn
 // The hero is curated separately from the broader reference gallery. Local, branded
 // property photographs only; locations/room types are not implied by these examples.
 const heroSlides=[
- {caption:['SaLa Lan Anh · Mặt tiền lúc chạng vạng','SaLa Lan Anh · Exterior at dusk','SaLa Lan Anh · 暮色外观']},
+ {caption:['Sala Lan Anh · Mặt tiền lúc chạng vạng','Sala Lan Anh · Exterior at dusk','Sala Lan Anh · 暮色外观']},
  {src:'media/hero-reception-warm.webp',caption:['Không gian lễ tân · Ảnh tham khảo','Reception · Reference photo','前台 · 参考照片'],position:'center 54%'},
- {src:'media/hero-hotel12-day.webp',caption:['SaLa Lan Anh Hotel 12 · Mặt tiền','SaLa Lan Anh Hotel 12 · Exterior','SaLa Lan Anh Hotel 12 · 外观'],position:'left center'},
+ {src:'media/hero-hotel12-day.webp',caption:['Sala Lan Anh Hotel 12 · Mặt tiền','Sala Lan Anh Hotel 12 · Exterior','Sala Lan Anh Hotel 12 · 外观'],position:'left center'},
  {src:'media/hotel-17.jpg',caption:['Phòng nghỉ · Ảnh tham khảo','Guest room · Reference photo','客房 · 参考照片'],position:'right center'}
 ]
 const heroCaption=i=>t(...heroSlides[i].caption)
@@ -67,7 +67,7 @@ function updateLabels(manual=false){
   b.setAttribute('aria-label',t('Ảnh ','Image ','图片 ')+(j+1)+': '+heroCaption(j))
  })
  $('#heroHeadline').textContent=t('Điểm dừng chân tại Đồng Nai','Your place to stay in Đồng Nai','同奈省的理想住宿之选')
- $('#tag').textContent=t('Lưu trú tại khu vực sân bay quốc tế Long Thành và các khu công nghiệp Long Thành – Nhơn Trạch.','Stay in the Long Thanh International Airport area and the Long Thanh–Nhon Trach industrial parks region.','在隆城国际机场周边及隆城—仁泽工业园区寻找住宿。')
+ $('#tag').textContent=t('Chỗ nghỉ thuận tiện cho chuyến công tác tại khu vực sân bay quốc tế Long Thành và các khu công nghiệp Long Thành, Nhơn Trạch.','A convenient base for business trips and longer stays in Long Thanh and Nhon Trach, around Long Thanh International Airport and nearby industrial parks.','为隆城、仁泽、隆城国际机场及周边工业园区的商务出行与长住提供便利住宿。')
  motionLabel()
 }
 async function show(i,manual=true){
@@ -188,7 +188,7 @@ function branchVisual(b){
  if(own)return [own.src,t('Ảnh danh mục','Catalogue photo','目录图片')+' · Hotel '+id]
  const shared=roomListings.find(r=>r.site===id)
  if(shared)return ['media/'+shared.slug+'.jpg',t('Ảnh hạng phòng dùng chung','Shared room illustration','共用房型示意图')]
- return [({3:'room0.jpg',11:'room1.jpg',18:'room2.jpg'})[id]||'sala6.jpg',t('Ảnh minh họa SaLa','SaLa illustration','SaLa 示意图')]
+ return [({3:'room0.jpg',11:'room1.jpg',18:'room2.jpg'})[id]||'sala6.jpg',t('Ảnh minh họa Sala','Sala illustration','Sala 示意图')]
 }
 const propertyEscape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 function mapPhoto(b,interactive=true){

@@ -101,19 +101,30 @@ const fields=()=>[
 
 function quoteForm(){
  return `<p>${t('Vui lòng ghi nhu cầu về góc làm việc, ăn uống, giặt là, đưa đón, an ninh hoặc ngôn ngữ hỗ trợ. Mỗi cơ sở cần xác nhận riêng.','List any workspace, meals, laundry, transfers, security or language support you need. Each property must confirm these separately.','请说明办公、用餐、洗衣、接送、安保或语言支持需求，具体服务须逐店确认。')}</p>
- <p>${t('* Bắt buộc. Yêu cầu sẽ được lưu vào hệ thống quản trị SaLa để đội ngũ phụ trách phản hồi; không phải xác nhận đặt phòng.','* Required. Requests are saved in SaLa’s administration system for the team to respond; this is not a booking confirmation.','* 必填。需求将保存至 SaLa 管理系统供工作人员回复，并非预订确认。')}</p>
+ <p>${t('* Bắt buộc. Yêu cầu sẽ được lưu vào hệ thống quản trị Sala để đội ngũ phụ trách phản hồi; không phải xác nhận đặt phòng.','* Required. Requests are saved in Sala’s administration system for the team to respond; this is not a booking confirmation.','* 必填。需求将保存至 Sala 管理系统供工作人员回复，并非预订确认。')}</p>
  <form id="quoteForm" method="post" action="/api/public/corporate-quote" novalidate>
  <label class="wide">${t('Nhóm lưu trú','Team type','团队类型')}
  <select name="segment"><option value="">${t('Yêu cầu chung','General enquiry','一般咨询')}</option>
  ${segments().map(({id,title})=>`<option value="${id}" ${params.get('segment')===id?'selected':''}>${title}</option>`).join('')}</select></label>
  ${fields().map(([name,title,type='text'])=>`<label>${title}${type==='textarea'?`<textarea maxlength="600" name="${name}"></textarea>`:` *<input required name="${name}" type="${type}" ${type==='number'?'min="1" step="1"':'maxlength="120"'}>`}</label>`).join('')}
+ <section class="wide corporateInvoice">
+ <h3>${t('Nhu cầu xuất hóa đơn doanh nghiệp','Company invoicing','企业开票需求')}</h3>
+ <label>${t('Doanh nghiệp cần xuất hóa đơn?','Does your company require an invoice?','企业需要开具发票吗？')}
+ <select name="invoicePreference">
+ <option value="unspecified">${t('Chưa xác định / bổ sung sau','Not sure / provide later','暂未确定 / 稍后补充')}</option>
+ <option value="required">${t('Có, cần hóa đơn doanh nghiệp','Yes, corporate invoice required','是，需要企业发票')}</option>
+ <option value="not-required">${t('Chưa có nhu cầu','Not required at this time','暂不需要')}</option>
+ </select></label>
+ <p>${t('Thông tin pháp lý xuất hóa đơn (tên đơn vị, mã số thuế, địa chỉ, email kế toán, mã PO nếu có) sẽ được xác nhận riêng khi làm báo giá/hợp đồng. Không gửi CCCD, hộ chiếu hoặc thông tin thanh toán trong biểu mẫu này.','Legal billing details (company name, tax ID, address, accounts payable email and optional PO) will be confirmed privately during quotation or contracting. Do not include identity or payment details in this form.','企业法定名称、税号、开票地址、财务邮箱及可选采购单号将在报价或签约时单独确认。请勿在本表单提交身份证件或付款信息。')}</p>
+ </section>
  <div hidden aria-hidden="true"><label>Website<input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label></div>
- <p class="wide">${t('SaLa tiếp nhận và lưu thông tin doanh nghiệp, người liên hệ, lịch lưu trú và nhu cầu để phản hồi báo giá, trong thời hạn dự kiến 180 ngày. Nhân sự được phân quyền xem dữ liệu trong Admin; hai hộp thư nội bộ chỉ nhận mã yêu cầu, thời điểm và liên kết cần đăng nhập. Dịch vụ đám mây có thể xử lý hoặc lưu dữ liệu ở nước ngoài; xem Chính sách bảo mật. Không nhập giấy tờ định danh, dữ liệu nhạy cảm hoặc thông tin thanh toán. Đây là yêu cầu báo giá, chưa phải đặt phòng.','SaLa receives and retains your company, contact, stay and enquiry details to respond to your quotation request, for a proposed 180-day period. Authorized staff review them in Admin; internal emails carry only a reference, receipt time and sign-in link. Cloud services may process or store data abroad; see the privacy policy. Do not include identity documents, sensitive data or payment information. This is an enquiry, not a reservation.','SaLa 为回复报价请求而接收并保存企业、联系人、住宿计划及需求信息，拟定保存期限为 180 天。仅授权人员可在管理系统查看详情，内部通知邮件仅包含编号、接收时间及登录链接。云服务可能在境外处理或存储数据；请阅读隐私政策。请勿填写身份证件、敏感信息及付款信息。本表单仅为询价，不代表预订。')}</p>
- <label class="wide"><input type="checkbox" name="consent" required> ${t('Tôi đã đọc Chính sách bảo mật và đồng ý để SaLa Lan Anh xử lý thông tin liên hệ, doanh nghiệp và nhu cầu lưu trú tôi cung cấp nhằm tiếp nhận, phản hồi yêu cầu báo giá này.','I have read the Privacy Policy and agree to SaLa Lan Anh processing the company, contact and accommodation enquiry details I provide to receive and respond to this quotation request.','我已阅读隐私政策，并同意 SaLa Lan Anh 为接收及回复本次报价请求而处理我提供的企业、联系人及住宿需求信息。')} *</label>
+ <p class="wide">${t('Sala tiếp nhận và lưu thông tin doanh nghiệp, người liên hệ, lịch lưu trú, nhu cầu hóa đơn và nhu cầu khác để phản hồi báo giá, trong thời hạn dự kiến 180 ngày. Nhân sự được phân quyền xem dữ liệu trong Admin; hai hộp thư nội bộ chỉ nhận mã yêu cầu, thời điểm và liên kết cần đăng nhập. Dịch vụ đám mây có thể xử lý hoặc lưu dữ liệu ở nước ngoài; xem Chính sách bảo mật. Không nhập giấy tờ định danh, dữ liệu nhạy cảm hoặc thông tin thanh toán. Đây là yêu cầu báo giá, chưa phải đặt phòng.','Sala receives and retains your company, contact, stay, invoice preference and enquiry details to respond to your quotation request, for a proposed 180-day period. Authorized staff review them in Admin; internal emails carry only a reference, receipt time and sign-in link. Cloud services may process or store data abroad; see the privacy policy. Do not include identity documents, sensitive data or payment information. This is an enquiry, not a reservation.','Sala 为回复报价请求而接收并保存企业、联系人、住宿计划、开票需求及其他需求信息，拟定保存期限为 180 天。仅授权人员可在管理系统查看详情，内部通知邮件仅包含编号、接收时间及登录链接。云服务可能在境外处理或存储数据；请阅读隐私政策。请勿填写身份证件、敏感信息及付款信息。本表单仅为询价，不代表预订。')}</p>
+ <label class="wide"><input type="checkbox" name="consent" required> ${t('Tôi đã đọc Chính sách bảo mật và đồng ý để Sala Lan Anh xử lý thông tin liên hệ, doanh nghiệp và nhu cầu lưu trú tôi cung cấp nhằm tiếp nhận, phản hồi yêu cầu báo giá này.','I have read the Privacy Policy and agree to Sala Lan Anh processing the company, contact and accommodation enquiry details I provide to receive and respond to this quotation request.','我已阅读隐私政策，并同意 Sala Lan Anh 为接收及回复本次报价请求而处理我提供的企业、联系人及住宿需求信息。')} *</label>
  <p class="wide enquiryPolicy"><a href="/chinh-sach-bao-mat" target="_blank" rel="noopener noreferrer">${t('Đọc chính sách bảo mật dữ liệu','Read the privacy policy (Vietnamese)','阅读隐私政策（越南语）')}</a></p>
  <span id="quoteError" role="alert"></span>
  <button class="cta wide" id="quoteSubmit">${t('Gửi yêu cầu báo giá','Send enquiry','提交询价')} →</button>
  <div class="wide" id="quoteReceipt" role="status" hidden></div>
+ <p class="wide quoteFallback">${t('Nếu chưa gửi được, hãy liên hệ lễ tân qua email hoặc Zalo để được hỗ trợ.','If submission is unavailable, contact reception by email or Zalo.','若无法提交，请通过邮件或 Zalo 联系前台。')} <a href="mailto:info@salalananh.com">info@salalananh.com</a> · ${$('#contact a[href*="zalo.me"]').outerHTML}</p>
  <button type="button" id="quoteNew" hidden>${t('Gửi yêu cầu khác','Send another enquiry','提交其他询价')}</button></form>`
 }
 
@@ -140,7 +151,7 @@ function bindQuote(values){
  form.onsubmit=async e=>{
   e.preventDefault();if(quoteSession.busy||quoteSession.receipt)return;
   const fail=(input,message)=>{input.closest('label').append(error);input.setAttribute('aria-describedby',error.id);error.textContent=message;input.setAttribute('aria-invalid','true');input.focus()}
-  const data={segment:controls.segment.value,locale:language,website:controls.website.value,consent:controls.consent.checked,consentVersion:'corporate-quote-v2'};
+  const data={segment:controls.segment.value,locale:language,website:controls.website.value,invoicePreference:controls.invoicePreference.value,consent:controls.consent.checked,consentVersion:'corporate-quote-v2'};
   for(const [key,label,type] of fields()){
    const input=controls.namedItem(key),value=input.value.trim()
    if(input.required&&!value)return fail(input,label+t(' — vui lòng nhập.',' — required.',' — 请填写。'))

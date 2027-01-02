@@ -13,7 +13,7 @@ const snapshot=validateNewsSnapshot({schemaVersion:1,version:1,publishedAt:stamp
  mk('dong-nai-cuoi-tuan-3-trai-nghiem','travel','news-photo-weekend.jpg','Cuối tuần ở Đồng Nai'),
  mk('cam-nang-vuon-quoc-gia-cat-tien','travel','news-photo-forest.webp','Khám phá Vườn quốc gia Cát Tiên'),
  mk('am-thuc-dong-nai-buoi-tan-trieu','travel','news-photo-food.webp','Hương vị Đồng Nai'),
- mk(feature,'sala','news-brand-cover.jpg','SaLa Lan Anh – hành trình lưu trú và phát triển')
+ mk(feature,'sala','news-brand-cover.jpg','Sala Lan Anh – hành trình lưu trú và phát triển')
 ]})
 if(process.env.NEWS_PUBLIC_FIXTURE){const actual=validateNewsSnapshot(JSON.parse(await readFile(process.env.NEWS_PUBLIC_FIXTURE,'utf8')));assert.equal(actual.articles.length,19);let n=0;for(const a of actual.articles){for(const l of ['vi','en','zh']){const html=renderNewsArticle(actual,a.slug,{lang:l});assert(html.includes('property="og:url" content="https://salalananh.com/tin-tuc/'+a.slug+(l==='vi'?'':'?lang='+l)+'"'));assert(html.includes('property="og:image"'));assert(html.includes('class="newsShare newsShareDetail"'));assert(html.includes('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent('https://salalananh.com/tin-tuc/'+a.slug+(l==='vi'?'':'?lang='+l))));assert(!html.includes('newsShareOptions'));n++}}assert.equal(n,57);console.log('PASS 19 published articles / 57 localized canonical OG cards')}
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.ico':'image/x-icon'}
