@@ -35,7 +35,7 @@ updateBackTop()
 
 // Public OTA listing associations only. This is not live inventory or an API integration.
 const verifiedOtaListings=Object.freeze({
- 3:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html']], // owner confirmed
+ 3:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html'],['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-3-long-thanh.vi.html']], // owner-supplied share link resolved to verified replacement ID 17997770
  5:[['Agoda','https://www.agoda.com/vi-vn/sala-lan-anh-hotel/hotel/vung-tau-vn.html']], // owner confirmed, 72082272
  10:[['Agoda','https://www.agoda.com/vi-vn/cong-ty-tnhh-tm-dv-sala-lan-anh-luxury/hotel/ho-chi-minh-city-vn.html'],['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-10-stc-long-thanh.vi.html']], // owner-supplied share link resolved to exact property slug
  12:[['Booking.com','https://www.booking.com/hotel/vn/sala-lan-anh-12-stc-long-thanh.vi.html']], // owner-supplied share link resolved to exact property slug
@@ -80,7 +80,7 @@ function validatePublishedOta(raw){
   for(const c of p.channels){
    if(!exact(c,['platform','url','verified'])||c.verified!==true||platforms.has(c.platform))return null
    const identity=otaListingIdentity(c.platform,c.url)
-   if(!identity||seen.has(identity)||(known.has(identity)&&known.get(identity)!==p.id)||identity==='Booking.com:vn:sala-lan-anh-03-long-thanh'||(p.id==='3'&&c.platform==='Booking.com'))return null
+   if(!identity||seen.has(identity)||(known.has(identity)&&known.get(identity)!==p.id)||['Booking.com:vn:sala-lan-anh-03-long-thanh','Booking.com:vn:sala-lan-anh-03-long-thanh-dong-nai'].includes(identity)||(p.id==='3'&&c.platform==='Booking.com'&&c.url!=='https://www.booking.com/hotel/vn/sala-lan-anh-3-long-thanh.vi.html'))return null
    seen.add(identity);platforms.add(c.platform);links.push([c.platform,c.url])
   }
   out.set(p.id,links)

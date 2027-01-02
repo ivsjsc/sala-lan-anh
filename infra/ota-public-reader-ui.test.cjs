@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('node:assert/strict'),fs=require('node:fs')
 const base=process.env.BRAND_URL;if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('Isolated test only')
 const ids=[3,10,12,16,18,1,5,6,8,11],busy=[1,5,6,8,11,18]
-const links={3:['https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html'],10:['https://www.agoda.com/vi-vn/cong-ty-tnhh-tm-dv-sala-lan-anh-luxury/hotel/ho-chi-minh-city-vn.html','https://www.booking.com/hotel/vn/sala-lan-anh-10-stc-long-thanh.vi.html'],12:['https://www.booking.com/hotel/vn/sala-lan-anh-12-stc-long-thanh.vi.html'],16:['https://www.booking.com/hotel/vn/sala-lan-anh-16-stc-long-thanh.vi.html']}
+const links={3:['https://www.agoda.com/vi-vn/sala-lan-anh-long-thanh/hotel/long-thanh-vn.html','https://www.booking.com/hotel/vn/sala-lan-anh-3-long-thanh.vi.html'],10:['https://www.agoda.com/vi-vn/cong-ty-tnhh-tm-dv-sala-lan-anh-luxury/hotel/ho-chi-minh-city-vn.html','https://www.booking.com/hotel/vn/sala-lan-anh-10-stc-long-thanh.vi.html'],12:['https://www.booking.com/hotel/vn/sala-lan-anh-12-stc-long-thanh.vi.html'],16:['https://www.booking.com/hotel/vn/sala-lan-anh-16-stc-long-thanh.vi.html']}
 const seed={schemaVersion:1,version:1,publishedAt:'2027-01-01T00:00:00Z',properties:ids.map(id=>({id:String(id),operationStatus:busy.includes(id)?'renovation':'unspecified',channels:(links[id]||[]).map(url=>({platform:url.includes('agoda.com')?'Agoda':'Booking.com',url,verified:true}))}))}
 const actual=process.env.OTA_TEST_FIXTURE?JSON.parse(fs.readFileSync(process.env.OTA_TEST_FIXTURE,'utf8')):seed
 ;(async()=>{let n=0;const b=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'});try{
