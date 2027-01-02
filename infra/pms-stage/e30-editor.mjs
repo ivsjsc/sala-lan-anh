@@ -120,6 +120,15 @@ export function createPmsEditor({ api, capability }) {
           );
           const c = state.catalog;
           if (c) {
+            if (c.source) {
+              if (c.expiresAt <= Date.now()) {
+                view.replaceChildren();
+                add(view, "h3", config.mode + " · STALE");
+                button("Tải lại", () => load());
+                return;
+              }
+              add(view, "p", [c.source, c.propertyId, "revision " + c.revision, c.asOf, c.requestId].join(" · "));
+            }
             add(
               view,
               "h4",
@@ -150,6 +159,7 @@ export function createPmsEditor({ api, capability }) {
               "Phí",
               "Thuế",
               "Tổng VND",
+              ...(c.source ? ["UTC", "UTC trang", "Request ID"] : []),
             ])
               add(head, "th", title);
             for (const row of c.rows) {
@@ -164,6 +174,7 @@ export function createPmsEditor({ api, capability }) {
                 "feeAmountVnd",
                 "taxAmountVnd",
                 "totalAmountVnd",
+                ...(c.source ? ["asOf", "pageAsOf", "requestId"] : []),
               ])
                 add(tr, "td", String(row[key]));
             }
