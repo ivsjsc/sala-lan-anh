@@ -13,13 +13,13 @@ const output=process.env.QA_SCREENSHOTS
   let r=await p.goto(url('/resort'),{waitUntil:'domcontentloaded'});assert.equal(r.status(),200)
   await l('.rHero h1').waitFor()
   assert.equal(await l('main h1').count(),1);assert.equal(await l('.rConceptGrid article').count(),3);assert.equal(await l('.rProject').count(),2)
-  assert.equal(await l('.rProject .resortMockupLabel').count(),2);assert.equal(await l('.rStatus strong').innerText(),'2027')
+  assert.equal(await l('.rProjectIdentity').count(),2);assert.equal(await l('#resort img[src*="resort-"]').count(),0);assert.equal(await l('.rReference img[src*="gallery-hotel-10"]').count(),1);assert.equal(await l('.rStatus strong').innerText(),'2027')
   assert.equal(await l('.airportGrowthGrid article').count(),3);assert.equal(await l('.airportGrowthStats div').count(),2)
   assert.equal(await l('.airportGrowthStats a[href^="https://caa.gov.vn"]').count(),1);assert.equal(await l('.airportGrowthStats a[href^="https://vietnamtourism.gov.vn"]').count(),1)
   assert.equal(await l('.airportGrowthCta').getAttribute('href'),'/hop-tac-thuong-mai'+(lang==='vi'?'':'?lang='+lang)+'#airport-resort-partnership')
   assert(!/Sala Lan Anh/i.test(await l('.rHero h1').innerText()))
   assert.equal(await l('#resort form').count(),0);assert.deepEqual(await assets(),[]);assert(await overflow());await capture('resort')
-  await l('.rGallery button').first().click();assert(await l('dialog[open]').isVisible());await l('.resortViewer .line button').last().click();assert.match(await l('.resortViewer .line span').innerText(),/2 \/ 3/);await l('#close').click()
+  assert.equal(await l('.rGallery').count(),0)
   // Global navigation replacement and old franchise route preserved.
   if(width<=1150)await l('#menu').click()
   await l('#siteNav .discover summary').click()
@@ -37,10 +37,15 @@ const output=process.env.QA_SCREENSHOTS
   assert.equal(await l('link[rel=canonical]').getAttribute('href'),'https://salalananh.com/nhuong-quyen')
   assert(await l('#partnership .cover a[href^="/hop-tac-thuong-mai"]').isVisible())
   assert.equal(await l('#standards').count(),1);assert.equal(await l('#profile').count(),1);assert.equal(await l('#guide').count(),1)
+  const careerLink=l('#contact .footAreas a[href^="/dong-hanh"]');assert.equal(await careerLink.count(),1)
+  await careerLink.click();await l('#careers h1').waitFor();assert.equal(await l('.careerGrid article').count(),6)
+  assert.equal(await l('#careers form').count(),0);assert.equal(await l('.careerContact a[href^="mailto:info@salalananh.com?subject="]').count(),1)
+  assert.equal(await l('link[rel=canonical]').getAttribute('href'),'https://salalananh.com/dong-hanh')
+  assert.deepEqual(await assets(),[]);assert(await overflow());await capture('career')
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);assert.deepEqual(external,[])
   await p.close();console.log('PASS resort and partnership navigation, all claims/status, images, legacy franchise, no writes',width,lang)
  }
  const raw=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:900}})
- for(const route of ['/resort','/hop-tac-thuong-mai','/nhuong-quyen']){await raw.goto(base+route,{waitUntil:'domcontentloaded'});assert(await raw.locator('main h1').isVisible());assert(await raw.locator('.seoIntentFallback').isVisible())}
+ for(const route of ['/resort','/hop-tac-thuong-mai','/nhuong-quyen','/dong-hanh']){await raw.goto(base+route,{waitUntil:'domcontentloaded'});assert(await raw.locator('main h1').isVisible());assert(await raw.locator('.seoIntentFallback').isVisible())}
  await raw.goto(base+'/',{waitUntil:'domcontentloaded'});assert(await raw.locator('a[href="/hop-tac-thuong-mai"]').count()>0);assert.equal(await raw.locator('a[href="/nhuong-quyen"]').count(),0);await raw.close();console.log('PASS no-JavaScript fallback on all three clean routes and homepage')
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1})

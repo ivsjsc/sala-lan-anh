@@ -353,3 +353,10 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 .resortMockupCopy h3::after{content:"";display:block;width:64px;height:1px;background:#e6c583;margin:14px auto 0}
 .resortMockupFrame{display:flex;justify-content:center;align-items:flex-end;padding:18px 14px 7%;border-radius:14px}
 @media(max-width:540px){.resortList article>a.resortMockupCard{padding-bottom:7%}.resortMockupLabel{top:9px;left:9px;font-size:10px}.resortMockupCopy h3::after{margin-top:9px}}
+
+/* Project identity, not a rendering of unbuilt facilities. */
+.resortMockupCard{background:#103935!important;aspect-ratio:5/3;border-top:3px solid #e1c28e;min-height:165px}
+.resortMockupCard:nth-child(even){background:#09263b!important}
+.resortMockupCard::after{display:none}
+.resortProjectAccent{position:absolute;top:9%;right:7%;color:#ffffff24;font:400 clamp(55px,10vw,130px)/1 var(--display);z-index:-1}
+.resortList article>a.resortMockupCard{justify-content:center;padding:40px 14px 20px}
