@@ -108,6 +108,7 @@ function quoteForm(){
  ${segments().map(({id,title})=>`<option value="${id}" ${params.get('segment')===id?'selected':''}>${title}</option>`).join('')}</select></label>
  ${fields().map(([name,title,type='text'])=>`<label>${title}${type==='textarea'?`<textarea maxlength="600" name="${name}"></textarea>`:` *<input required name="${name}" type="${type}" ${type==='number'?'min="1" step="1"':'maxlength="120"'}>`}</label>`).join('')}
  <label class="wide"><input type="checkbox" name="consent" required> ${t('Tôi đồng ý để Sala Lan Anh xử lý dữ liệu liên hệ nhằm phản hồi yêu cầu báo giá này.','I agree to Sala Lan Anh processing my contact data to respond to this enquiry.','我同意 Sala Lan Anh 为回复本次询价而处理我的联系信息。')} *</label>
+ <p class="wide enquiryPolicy"><a href="/chinh-sach-bao-mat" target="_blank" rel="noopener noreferrer">${t('Đọc chính sách bảo mật dữ liệu','Read the privacy policy (Vietnamese)','阅读隐私政策（越南语）')}</a></p>
  <span id="quoteError" role="alert"></span>
  <button class="cta wide">${t('Soạn yêu cầu báo giá','Prepare enquiry','生成询价草稿')} →</button>
  <div class="wide" id="draft" hidden>

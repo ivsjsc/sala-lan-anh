@@ -33,7 +33,11 @@ for(const lang of ['vi','en','zh']){
 }
 test('all website HTML entries reuse same contact helper; inquiry uses same social allowlist',()=>{
  const pages=fs.readdirSync(base).filter(p=>p.endsWith('.html')&&p!=='ho-so-nhuong-quyen.html');assert(pages.length>=16);
- for(const p of pages)assert(read(p).includes('components/contact.js'),p);
+ const policyFiles=new Set(['chinh-sach-bao-mat.html', 'giai-quyet-khieu-nai.html', 'gia-va-thanh-toan.html', 'dieu-kien-dat-phong.html', 'huy-phong-va-hoan-tien.html']);
+ for(const p of pages){
+  if(policyFiles.has(p)){const html=read(p);assert(html.includes(tel)&&html.includes(email)&&html.includes(newEmail),p);assert(html.includes('3604049691'),p);}
+  else assert(read(p).includes('components/contact.js'),p);
+ }
  assert(app.includes('+social()'));
  assert(read('explore.js').includes('youtube-nocookie.com/embed'));
  for(const f of ['franchise.js','resort.js','ve-chung-toi.html'])assert(read(f).includes('${hotelEmails()}'),f);
