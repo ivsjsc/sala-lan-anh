@@ -362,3 +362,10 @@ body:has(main>.hero)>header{background:#09263b;height:var(--bar-height,78px)}
 .resortList article>a.resortMockupCard{justify-content:center;padding:40px 14px 20px}
 
 [data-sala-property-name]{overflow-wrap:anywhere}.branchRow strong>[data-sala-property-name]{display:inline;font:inherit;color:inherit}
+
+.salaAmenitySummary{display:block;font-weight:600;font-size:13px;color:#31594a;margin:7px 0;overflow-wrap:anywhere}
+.salaAmenityPanel{border:1px solid #dce8e3;padding:12px;border-radius:12px;background:#fff;min-width:0;text-align:left;margin:10px 0;color:#17392f}
+.salaAmenityPanel h3{font-size:18px;margin:0 0 5px}.salaAmenityTotals{font-weight:600;font-size:13px;margin:0 0 6px}.salaAmenityNotice{color:#54635e;font-size:12px;line-height:1.5;margin:6px 0}.salaAmenityVerified{display:grid;gap:5px;padding:4px 0}
+.salaAmenityRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:8px;border-radius:8px;font-size:13px;margin:4px 0;overflow-wrap:anywhere}.salaAmenityRow[data-status=yes]{background:#e9f6ec;color:#185631}.salaAmenityRow[data-status=no]{background:#fff1e5;color:#884d18}.salaAmenityRow[data-status=not-applicable]{background:#eef0f3;color:#4f5966}.salaAmenityRow[data-status=unknown]{background:#f3f5f4;color:#59645e}.salaAmenityRow small{grid-column:1/-1;font-size:12px;color:inherit}
+.salaAmenityAll summary,.salaAmenityGroup summary{padding:10px 3px;font-size:14px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}.salaAmenityGroup{border-top:1px solid #e6ece8}.salaAmenityPanel details:not([open])>:not(summary){display:none}
+[data-legacy-amenity-reference][hidden]{display:none!important}
