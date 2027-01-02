@@ -661,12 +661,14 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
   [t('Phòng tắm','Bathroom','浴室'),offer?.bathroom||reference?.bathroom],
   [t('Thiết bị & Internet','Equipment & internet','设备和网络'),offer?.equipment||reference?.equipment]
  ])
- group(info,t('Tiện ích chỗ nghỉ','Property facilities','住宿设施'),[
+ mountAmenityPanel(info,b[0])
+ const legacyAmenity=group(info,t('Thông tin tiện ích tham chiếu','Reference amenities','参考设施'),[
   ...(b[0]===16?[[t('Cửa hàng tiện lợi','Convenience store','便利店'),hotel16NoStoreNote()]]:[]),
   [t('Dịch vụ & đỗ xe','Services & parking','服务和停车'),publishedPropertyText(b[0],'Dịch vụ / đỗ xe')||reference?.services],
   [t('Ăn uống & bữa sáng','Dining & breakfast','餐饮和早餐'),publishedPropertyText(b[0],'Ăn uống / bữa sáng')||reference?.breakfast],
   ...publishedPropertyFacts(b[0])
  ])
+ legacyAmenity.dataset.legacyAmenityReference=b[0]
  const description=publishedPropertyText(b[0],'Nhận diện / thông tin chỗ nghỉ')
  const facilities=publishedPropertyText(b[0],'Tiện nghi cơ sở')
  const policy=publishedPropertyText(b[0],'Giờ lưu trú / chính sách')

@@ -46,6 +46,6 @@ function render(){
  renderFeature(intro,hotelDirectory()+content+upcomingResorts())
 }
 renderSite()
-void loadPublishedPropertyCatalog().then(changed=>{if(changed)render()})
+void loadPublishedPropertyCatalog().then(changed=>{if(changed){render();void refreshSharedAmenities()}})
 </script>
 </body></html>

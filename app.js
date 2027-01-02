@@ -238,8 +238,9 @@ function branchBrowser(root,picking){
   cards.innerHTML=rows.map(b=>{
    const current=b===branch(),busy=isRenovating(b[0])
    const label=busy?renovationLabel():current?t('Đã chọn','Selected','已选'):t('Chọn chi nhánh','Select hotel','选择分店')
-   return '<article class="areaCard'+branchStatusClass(b[0])+'" data-property-id="'+b[0]+'">'+mapPhoto(b)+'<div><small>'+regions[b[1]]+'</small><h3>'+propertyNameMarkup(b)+'</h3><p>'+b[2]+'</p>'+branchStatusBadge(b[0])+'<small>'+branchHint(b)+'</small><div class="areaActions"><button type="button" data-pick="'+b[0]+'" aria-label="'+label+' · '+escapeNameHtml(branchTitle(b))+'" aria-pressed="'+current+'" '+(busy?'disabled':'')+'>'+(!busy&&current?'✓ ':'')+label+'</button>'+(!picking||busy?findButton(b):'')+'</div></div></article>'
+   return '<article class="areaCard'+branchStatusClass(b[0])+'" data-property-id="'+b[0]+'">'+mapPhoto(b)+'<div><small>'+regions[b[1]]+'</small><h3>'+propertyNameMarkup(b)+'</h3><p>'+b[2]+'</p>'+branchStatusBadge(b[0])+amenitySummaryMarkup(b)+'<small>'+branchHint(b)+'</small><div class="areaActions"><button type="button" data-pick="'+b[0]+'" aria-label="'+label+' · '+escapeNameHtml(branchTitle(b))+'" aria-pressed="'+current+'" '+(busy?'disabled':'')+'>'+(!busy&&current?'✓ ':'')+label+'</button>'+(!picking||busy?findButton(b):'')+'</div></div></article>'
   }).join('')||'<p role="status">'+t('Không tìm thấy chi nhánh.','No hotels found.','未找到分店。')+' <button type="button" class="link" data-reset>'+t('Xem tất cả','Show all','查看全部')+'</button></p>'
+  void refreshSharedAmenities()
  }
  input.oninput=()=>{area=-1;update()}
  root.onclick=e=>{

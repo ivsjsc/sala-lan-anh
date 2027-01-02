@@ -35,7 +35,7 @@ const renovationNote=()=>t('Cơ sở đang sửa chữa nâng cấp. Tạm ngưn
 const branchStatusBadge=id=>isRenovating(id)?'<span class="branchStatus">'+renovationLabel()+'</span>':''
 const branchStatusClass=id=>isRenovating(id)?' propertyRenovating':''
 // Only public identity titles are overlaid; stable IDs, locations, pins and closures stay local.
-let sharedPropertyNames=null,sharedNamesRequest=null
+let sharedPropertyNames=null,sharedNamesRequest=null,sharedAmenityPayload=null,sharedAmenityModule=null
 const escapeNameHtml=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const branchTitle=(b,format='short')=>{
  const title=sharedPropertyNames?.get(String(b[0]))||(format==='brand'?'SaLa Lan Anh Hotel '+String(b[0]).padStart(2,'0'):'Hotel '+b[0])
@@ -77,6 +77,41 @@ function refreshSharedPropertyNames(){
  }
  if(typeof refreshHomePropertyNames==='function')refreshHomePropertyNames()
 }
+function amenitySummaryMarkup(b){return '<small class="salaAmenitySummary" data-sala-amenity-summary="'+b[0]+'">'+t('Tiện ích: Chưa xác minh','Amenities: Not verified','设施：未核实')+'</small>'}
+async function refreshSharedAmenities(){
+ try{
+  sharedAmenityModule??=import('/components/amenity-catalog.js')
+  const m=await sharedAmenityModule,locale=m.amenityLocale(language),copy=m.AMENITY_TEXT[locale]
+  let catalog
+  try{if(sharedAmenityPayload)catalog=m.verifyAmenityCatalog(sharedAmenityPayload)}catch{}
+  for(const n of all('[data-sala-amenity-summary]')){
+   const c=m.amenitySummary(m.amenityProperty(catalog,n.dataset.salaAmenitySummary))
+   n.textContent=c.yes?c.yes+' '+copy.available:copy.unknown
+  }
+  for(const host of all('[data-sala-amenity-panel]')){
+   const id=host.dataset.salaAmenityPanel,row=m.amenityProperty(catalog,id),counts=m.amenitySummary(row)
+   const create=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+   const labels={yes:copy.yes,no:copy.no,'not-applicable':copy.na,unknown:copy.unknown}
+   const line=item=>{const d=create('div',undefined,'salaAmenityRow');d.dataset.status=row.statuses[item.id];d.append(create('span',item.label[locale]),create('b',labels[row.statuses[item.id]]));if(row.notes[item.id])d.append(create('small',row.notes[item.id][locale]));return d}
+   const known=m.AMENITY_GROUPS.flatMap(g=>g.items).filter(x=>row.statuses[x.id]!=='unknown')
+   const oldExpanded=host.querySelector('.salaAmenityAll')?.open??false,expanded=new Set([...host.querySelectorAll('details[data-group][open]')].map(x=>x.dataset.group))
+   host.replaceChildren(create('h3',copy.heading),create('p',counts.yes+counts.no+counts['not-applicable']+'/150 '+copy.confirmed+' · '+counts.unknown+' '+copy.pending,'salaAmenityTotals'))
+   if(!catalog)host.append(create('p',copy.unavailable,'salaAmenityNotice'))
+   host.append(create('p',copy.room,'salaAmenityNotice'))
+   if(known.length){const verified=create('div',undefined,'salaAmenityVerified');for(const item of known)verified.append(line(item));host.append(verified)}
+   const full=create('details',undefined,'salaAmenityAll');full.open=oldExpanded
+   full.append(create('summary',copy.full))
+   for(const group of m.AMENITY_GROUPS){const d=create('details',undefined,'salaAmenityGroup');d.dataset.group=group.id;d.open=expanded.has(group.id);d.append(create('summary',group.label[locale]+' · '+group.items.length));for(const item of group.items)d.append(line(item));full.append(d)}
+   host.append(full)
+  }
+  for(const n of all('[data-legacy-amenity-reference]'))n.hidden=!!catalog
+ }catch{/* Static UI continues with explicit not-verified wording. */}
+}
+function mountAmenityPanel(parent,id){
+ const host=document.createElement('section');host.className='salaAmenityPanel';host.dataset.salaAmenityPanel=id
+ host.textContent=t('Tiện ích: Chưa xác minh','Amenities: Not verified','设施：未核实')
+ parent.append(host);void refreshSharedAmenities()
+}
 function loadSharedPropertyNames(){
  if(sharedNamesRequest)return sharedNamesRequest
  sharedNamesRequest=(async()=>{
@@ -87,9 +122,9 @@ function loadSharedPropertyNames(){
    const reader=r.body?.getReader();if(!reader)return false
    const decoder=new TextDecoder(),parts=[];let length=0
    for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>900000){await reader.cancel();return false}parts.push(decoder.decode(value,{stream:true}))}
-   parts.push(decoder.decode());const names=validateSharedPropertyNames(JSON.parse(parts.join('')))
+   parts.push(decoder.decode());const payload=JSON.parse(parts.join('')),names=validateSharedPropertyNames(payload)
    if(!names)return false
-   sharedPropertyNames=names;refreshSharedPropertyNames();return true
+   sharedPropertyNames=names;sharedAmenityPayload=payload.directory.amenityCatalog??null;refreshSharedPropertyNames();void refreshSharedAmenities();return true
   }catch{return false}finally{clearTimeout(timer)}
  })()
  return sharedNamesRequest
@@ -140,7 +175,7 @@ function renderSite(){
  render()
  renderPageIntent()
  updateMetadata()
- void loadSharedPropertyNames()
+ void loadSharedPropertyNames();void refreshSharedAmenities()
 }
 
 // The static Vietnamese topic is visible as a no-JS fallback. The same content is rendered here in the chosen UI language.
