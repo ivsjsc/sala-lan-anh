@@ -67,7 +67,7 @@ function updateLabels(manual=false){
   b.setAttribute('aria-label',t('Ảnh ','Image ','图片 ')+(j+1)+': '+heroCaption(j))
  })
  $('#heroHeadline').textContent=t('Điểm dừng chân tại Đồng Nai','Your place to stay in Đồng Nai','同奈省的理想住宿之选')
- $('#tag').textContent=t('Lưu trú tại khu vực sân bay quốc tế Long Thành và các khu công nghiệp Long Thành – Nhơn Trạch.','Stay in the Long Thanh International Airport area and the Long Thanh–Nhon Trach industrial parks region.','在隆城国际机场周边及隆城—仁泽工业园区寻找住宿。')
+ $('#tag').textContent=t('Chỗ nghỉ thuận tiện cho chuyến công tác tại khu vực sân bay quốc tế Long Thành và các khu công nghiệp Long Thành, Nhơn Trạch.','A convenient base for business trips and longer stays in Long Thanh and Nhon Trach, around Long Thanh International Airport and nearby industrial parks.','为隆城、仁泽、隆城国际机场及周边工业园区的商务出行与长住提供便利住宿。')
  motionLabel()
 }
 async function show(i,manual=true){

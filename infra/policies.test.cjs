@@ -18,7 +18,7 @@ test('policy navigation is present in all shared footers and enquiry/booking lin
  const footer=fs.readFileSync('components/footer.js','utf8'),contact=fs.readFileSync('components/contact.js','utf8'),corporate=fs.readFileSync('corporate.js','utf8');
  for(const key of paths)assert(footer.includes("['"+key+"',"));
  assert(footer.includes("'+policyNav+'")&&footer.includes('class="footerPolicies"'));
- assert(contact.includes('class="cta pmsClosed" disabled')&&contact.includes('Online reservations are closed.'));
+ assert(contact.includes('class="cta pmsClosed" disabled')&&contact.includes('Direct reservations on this website are not available yet.'));
  for(const key of [paths[0],paths[2],paths[3],paths[4]])assert(contact.includes('href="/'+key+'" target="_blank" rel="noopener noreferrer"'));
  assert(corporate.includes('href="/chinh-sach-bao-mat" target="_blank" rel="noopener noreferrer"')&&corporate.includes('name="consent" required'));
  assert.match(fs.readFileSync('components/booking.js','utf8'),/^const bookingSites=\{\}\s*$/m);
