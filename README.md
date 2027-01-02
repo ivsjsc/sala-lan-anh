@@ -42,7 +42,7 @@ Liên kết báo giá chỉ mang ngôn ngữ và mã nhóm, ví dụ `corporate-
 - Xác nhận nội dung với đơn vị vận hành, kiểm tra liên kết liên hệ và quyền dùng ảnh trước khi gộp nhánh. Sau khi được duyệt phát hành, kiểm tra tài nguyên tĩnh và URL ngôn ngữ tại đường dẫn con /sala-lan-anh/.
 - Sitemap liệt kê URL mặc định tiếng Việt và hai biến thể en, zh. Các tham số lọc, nhóm khách và chi nhánh không tạo trang chỉ mục riêng. Khai báo sitemap trong Search Console sau khi phát hành. robots.txt có hiệu lực ở gốc tên miền, cần phối hợp với quản trị ivsjsc.github.io nếu cần quy tắc cho toàn miền. Tệp hồ sơ dự thảo không nằm trong sitemap. Việc này không ngăn truy cập công khai.
 
-## Chuyển kỳ nghỉ sang SaLa Booking
+## Chuyển kỳ nghỉ sang Sala Booking
 Hỗ trợ thử nghiệm BookingApp (không được gọi trong form công khai) có thể mở https://zalo.salalananh.com/ với fragment #stay? chứa mã chi nhánh, ngày, giờ, số khách, số phòng, tên dịch vụ và ngôn ngữ. Không thêm thông tin cá nhân hoặc mã phiên. Cần phát hành bản BookingApp hỗ trợ stay-link trước website. Khách kiểm tra lại và chủ động gửi yêu cầu. Chỉ bật bookingSites theo quy trình Kamra ở trên khi đã xác minh từng cơ sở. Bản thử local xem build-brand-qa.mjs trong repo sala-booking-zalominiapp.
 
 ### Chi tiết phòng

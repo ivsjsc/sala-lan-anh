@@ -536,11 +536,11 @@ function roomGallery(photos,property){
  show(0)
  area.append(main,caption)
  if(photos.length>1)area.append(strip)
- area.append(el('small',property+' · '+(photos.some(photo=>photo.reviewed)?t('Ảnh cơ sở do SaLa cung cấp. Chưa gắn với hạng phòng cụ thể hoặc xác nhận dịch vụ hiện có.','Property photos supplied by SaLa. Specific room types and current service availability are not confirmed.','SaLa 提供的分店照片。尚未确认具体房型或当前服务供应情况。'):t('Ảnh từ danh mục SaLa. Chưa xác minh ảnh đúng hạng đang chọn.','SaLa catalogue photos. Selected room type not verified.','SaLa 目录照片，尚未核实所选房型。'))))
+ area.append(el('small',property+' · '+(photos.some(photo=>photo.reviewed)?t('Ảnh cơ sở do Sala cung cấp. Chưa gắn với hạng phòng cụ thể hoặc xác nhận dịch vụ hiện có.','Property photos supplied by Sala. Specific room types and current service availability are not confirmed.','Sala 提供的分店照片。尚未确认具体房型或当前服务供应情况。'):t('Ảnh từ danh mục Sala. Chưa xác minh ảnh đúng hạng đang chọn.','Sala catalogue photos. Selected room type not verified.','Sala 目录照片，尚未核实所选房型。'))))
  return area
 }
 // Public read-only property reference, checked 2027-01-02 against Booking.com IDs
-// 17995338 (10), 17995362 (12), 17995198 (16) and SaLa-approved registration/photography.
+// 17995338 (10), 17995362 (12), 17995198 (16) and Sala-approved registration/photography.
 // Hotel 03 replacement ID 17997770 is verified at Nguyễn Hữu Cảnh, Long Thành. Never import the old wrong-address records; inventory is not confirmed.
 // This is descriptive data, not an availability claim, rate quote, verified room-photo mapping or PMS connection.
 function propertyReference(id){
@@ -551,15 +551,15 @@ function propertyReference(id){
  const breakfast=l('Bữa sáng nhẹ tự phục vụ: bánh, cà phê và các món có sẵn tại khách sạn.','Light self-service breakfast: bread, coffee and items available at the hotel.','自助简餐：面包、咖啡及酒店提供的其他食品。')
  const payment=l('Đặt trực tiếp: lễ tân xác nhận phương thức và tiền cọc nếu có. Đặt qua OTA: theo điều kiện thanh toán hiển thị khi chọn phòng.','Direct enquiries: reception confirms payment and any deposit. OTA bookings follow the payment conditions shown at checkout.','直接咨询：付款及押金以酒店前台确认结果为准。OTA订单按选房时的付款条件执行。')
  if(three)return {
-  source:l('Nguồn: hồ sơ đăng ký SaLa, ảnh cơ sở và liên kết Booking mới đã đối chiếu đúng địa chỉ. Hạng phòng, giờ và dịch vụ cần xác nhận trước khi đặt.','Source: SaLa registration, property photos and the verified replacement Booking listing at the correct address. Confirm room details, timing and services before booking.','来源：SaLa登记资料、分店照片及地址已核对的新Booking房源。预订前请确认房型、时间和服务。'),
-  description:l('Phòng King theo hồ sơ đăng ký mới của SaLa. Hình ảnh giới thiệu phòng nghỉ tại Nguyễn Hữu Cảnh, Long Thành.','King room in SaLa’s new registration. Property photos show guest rooms on Nguyễn Hữu Cảnh, Long Thành.','SaLa新登记的特大床客房，照片展示隆城 Nguyễn Hữu Cảnh 分店客房。'),
+  source:l('Nguồn: hồ sơ đăng ký Sala, ảnh cơ sở và liên kết Booking mới đã đối chiếu đúng địa chỉ. Hạng phòng, giờ và dịch vụ cần xác nhận trước khi đặt.','Source: Sala registration, property photos and the verified replacement Booking listing at the correct address. Confirm room details, timing and services before booking.','来源：Sala登记资料、分店照片及地址已核对的新Booking房源。预订前请确认房型、时间和服务。'),
+  description:l('Phòng King theo hồ sơ đăng ký mới của Sala. Hình ảnh giới thiệu phòng nghỉ tại Nguyễn Hữu Cảnh, Long Thành.','King room in Sala’s new registration. Property photos show guest rooms on Nguyễn Hữu Cảnh, Long Thành.','Sala新登记的特大床客房，照片展示隆城 Nguyễn Hữu Cảnh 分店客房。'),
   beds:l('Hạng King theo hồ sơ đăng ký; kích thước và cấu hình giường cụ thể cần lễ tân xác nhận.','King category in the registration; confirm actual bed size and configuration with reception.','登记为特大床房型；具体床尺寸及配置请向前台确认。'),
   capacity:l('Số khách tối đa chưa được công bố trên mã Booking mới; hỏi lễ tân theo yêu cầu lưu trú.','Maximum occupancy is not published on the new Booking listing; check with reception for your party.','新的Booking房源尚未公布最大入住人数；请向前台确认。'),
   bathroom:l('Ảnh thực tế có phòng tắm và bồn tắm; loại phòng tắm tùy hạng, cần xác nhận khi đặt.','Property photos show a bathroom and bathtub; confirm the bathroom configuration for the selected room.','实景照片可见浴室及浴缸；具体房型浴室配置请在预订时确认。'),
-  equipment:l('Theo tiện ích SaLa đã thống nhất: Wi-Fi miễn phí, máy lạnh. Ảnh có TV, bàn, tủ và thiết bị trong phòng; chưa xác nhận cho mọi hạng.','SaLa’s agreed amenities: free Wi-Fi and air conditioning. Photos show a TV, desk, wardrobe and fittings; not confirmed for every room category.','SaLa确认的通用设施：免费Wi-Fi及空调。照片可见电视、书桌、衣柜及设备，但并非所有房型均已核实。'),
+  equipment:l('Theo tiện ích Sala đã thống nhất: Wi-Fi miễn phí, máy lạnh. Ảnh có TV, bàn, tủ và thiết bị trong phòng; chưa xác nhận cho mọi hạng.','Sala’s agreed amenities: free Wi-Fi and air conditioning. Photos show a TV, desk, wardrobe and fittings; not confirmed for every room category.','Sala确认的通用设施：免费Wi-Fi及空调。照片可见电视、书桌、衣柜及设备，但并非所有房型均已核实。'),
   services:amenities,breakfast,
   location:l('Nguyễn Hữu Cảnh, khu vực Phước Hải – Long Thành, Đồng Nai; hỏi lễ tân về lối vào và dùng Maps để tính quãng đường sát ngày đi. Không dùng địa chỉ trên mã Booking cũ.','Nguyễn Hữu Cảnh, Phước Hải area, Long Thành, Đồng Nai. Confirm the entrance with reception and use Maps for current travel distances. Do not use the old Booking address.','同奈省隆城 Phước Hải 区域 Nguyễn Hữu Cảnh 路；请向前台确认入口，并使用地图核对实时行程距离。勿使用旧Booking地址。'),
-  times:l('Theo quy định chung SaLa: nhận phòng từ 14:00, trả phòng trước 12:00; xác nhận riêng với lễ tân tại Hotel 03.','SaLa’s standard: check-in from 14:00 and check-out by 12:00; confirm locally for Hotel 03.','SaLa通用规定：14:00起入住，12:00前退房；3号店须向前台另行确认。'),
+  times:l('Theo quy định chung Sala: nhận phòng từ 14:00, trả phòng trước 12:00; xác nhận riêng với lễ tân tại Hotel 03.','Sala’s standard: check-in from 14:00 and check-out by 12:00; confirm locally for Hotel 03.','Sala通用规定：14:00起入住，12:00前退房；3号店须向前台另行确认。'),
   children:l('Vui lòng báo số khách và độ tuổi trẻ em; sức chứa, giường phụ và cũi cần xác nhận riêng.','Provide guest count and the ages of children; confirm occupancy, extra beds and cots with reception.','请告知客人数和儿童年龄；入住人数、加床及婴儿床须另行确认。'),
   payment,
   rates:l('Giá tham khảo trên hồ sơ mới: 1.060.000 ₫/đêm. Vui lòng kiểm tra giá cuối, phòng trống và điều kiện hủy trên Booking.com hoặc xác nhận với lễ tân.','New listing reference rate: VND 1,060,000/night. Check final rates, availability and cancellation terms on Booking.com or confirm with reception.','新房源参考价格：1,060,000越南盾/晚。请在Booking.com核实最终价格、空房及取消条件，或向前台确认。')
@@ -567,7 +567,7 @@ function propertyReference(id){
  const hotel=Number(id), langs=hotel===10?l('Tiếng Việt, tiếng Hoa theo Booking.','Vietnamese and Chinese per Booking.','Booking列示越南语和中文。'):hotel===12?l('Tiếng Việt, tiếng Anh, tiếng Hoa theo Booking.','Vietnamese, English and Chinese per Booking.','Booking列示越南语、英语和中文。'):''
  const location=hotel===16?l('Khu đô thị STC Long Thành, Bình Sơn 2. Kiểm tra lộ trình và khoảng cách thực tế trên Maps trước khi đi; vị trí Booking cần đối chiếu thêm.','STC Long Thành Urban Area, Bình Sơn 2. Check the route and real travel distance on Maps; the Booking pin needs further reconciliation.','隆城STC社区，Bình Sơn 2。出发前请在地图核对路线及实际距离；Booking定位仍需复核。'):l('Khu đô thị STC Long Thành, khu vực Bình Sơn và sân bay Long Thành. Booking tham chiếu khoảng 43 km đến sân bay Tân Sơn Nhất; quãng đường thực tế xem Maps.','STC Long Thành Urban Area, Bình Sơn and Long Thành airport area. Booking lists about 43 km to Tân Sơn Nhất airport; check travel distance in Maps.','隆城STC社区，Bình Sơn及隆城机场区域。Booking列示距新山一机场约43公里；实际行程请查看地图。')
  return {
-  source:l('Đối chiếu Booking.com 02/01/2027 và tiện ích SaLa đã xác nhận. Diện tích, sức chứa và loại phòng là thông tin đang đăng trên OTA; ảnh chưa gắn từng hạng. Không phải báo giá hoặc xác nhận còn phòng.','Checked against Booking.com on 2 Jan 2027 and SaLa-confirmed amenities. Room sizes, occupancy and types are OTA listings; photos are not mapped to room types. Not a quote or confirmation of availability.','2027年1月2日对照Booking.com及SaLa已确认设施。面积、入住人数及房型来自OTA房源；照片未关联具体房型。不构成报价或空房确认。'),
+  source:l('Đối chiếu Booking.com 02/01/2027 và tiện ích Sala đã xác nhận. Diện tích, sức chứa và loại phòng là thông tin đang đăng trên OTA; ảnh chưa gắn từng hạng. Không phải báo giá hoặc xác nhận còn phòng.','Checked against Booking.com on 2 Jan 2027 and Sala-confirmed amenities. Room sizes, occupancy and types are OTA listings; photos are not mapped to room types. Not a quote or confirmation of availability.','2027年1月2日对照Booking.com及Sala已确认设施。面积、入住人数及房型来自OTA房源；照片未关联具体房型。不构成报价或空房确认。'),
   description:l('VIP (Deluxe King) và Business Apartment (căn hộ hướng phố). Booking hiển thị lần lượt 46 m² và 50 m²; diện tích thực tế cần đối chiếu tại cơ sở. Hai hạng có khu vực ăn uống và hướng thành phố.','VIP (Deluxe King) and Business Apartment (city-view apartment). Booking lists 46 m² and 50 m² respectively; actual floor area should be confirmed on site. Both list a dining area and city view.','VIP（豪华特大床客房）及商务公寓（城市景观公寓）。Booking列示面积分别为46及50平方米；实际面积以酒店确认为准。两种房型均列示用餐区和城市景观。'),
   beds:l('VIP: 1 giường King. Business Apartment: cấu hình giường cần xác nhận khi chọn phòng.','VIP: one king bed. Business Apartment: confirm bed configuration when selecting a room.','VIP：1张特大床。商务公寓床型请在选房时确认。'),
   capacity:l('Tối đa 2 khách mỗi hạng theo danh mục Booking.com. Nếu đi cùng trẻ em, xác nhận số khách và độ tuổi trước.','Up to 2 guests per room category according to Booking.com. Confirm occupancy and ages if travelling with children.','根据Booking.com，两种房型最多入住2人。带儿童出行请提前确认人数及年龄。'),
@@ -650,7 +650,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
  const photos=profilePhotos??branchPhotos(b[0])
  const categories=roomListings.filter(r=>!busy&&r.site===b[0]&&b[0]!==16).map(r=>products[r.slug]?.name).filter(Boolean)
  if(categories.length){
-  view.append(el('p',t('Danh mục SaLa tại ','SaLa listings at ','SaLa 目录 · ')+b[2]+' · '+categories.join(' · ')+
+  view.append(el('p',t('Danh mục Sala tại ','Sala listings at ','Sala 目录 · ')+b[2]+' · '+categories.join(' · ')+
    t('. Đây là các hạng đã đăng, chưa xác nhận còn phòng.','. These listings do not confirm availability.','。以上房型不代表有空房。'),'stay-summary'))
  }
  grid.append(roomGallery(photos,name),info)
@@ -679,7 +679,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
   ...(policy?[[t('Giờ lưu trú & chính sách','Stay & policies','入住及政策'),policy]]:[])
  ])
  const locationGroup=group(view,t('Vị trí & xung quanh','Location & surroundings','位置及周边'),[
-  [t('Địa chỉ theo SaLa','SaLa directory address','SaLa 目录地址'),destination(b)],
+  [t('Địa chỉ theo Sala','Sala directory address','Sala 目录地址'),destination(b)],
   ...(buildingFloors(b[0])?[[t('Số tầng','Building floors','楼层'),buildingFloors(b[0])]]:[]),
   [t('Địa điểm & khoảng cách','Places & distances','周边及距离'),publishedPropertyText(b[0],'Vị trí / khoảng cách')||reference?.location]
  ])
@@ -689,7 +689,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
   return a
  }
  if(b[0]===3){
-  locationGroup.append(el('p',t('SaLa xác nhận địa chỉ Hotel 3 là Nguyễn Hữu Cảnh, Long Thành. Mã Booking mới đã đối chiếu đúng địa chỉ; không dùng hồ sơ cũ. Ghim Maps và lối vào chưa xác minh, vui lòng hỏi lễ tân trước khi đến.','SaLa confirms Hotel 3 is on Nguyễn Hữu Cảnh, Long Thành. The replacement Booking.com address is verified; do not use the old listing. The Maps pin and entrance are unverified, so ask reception before travelling.','SaLa 已确认3号店地址为 Nguyễn Hữu Cảnh, Long Thành。新的Booking.com地址已核对，请勿使用旧房源。定位点及入口尚未核实，出发前请向前台确认。'),'stay-alert'))
+  locationGroup.append(el('p',t('Sala xác nhận địa chỉ Hotel 3 là Nguyễn Hữu Cảnh, Long Thành. Mã Booking mới đã đối chiếu đúng địa chỉ; không dùng hồ sơ cũ. Ghim Maps và lối vào chưa xác minh, vui lòng hỏi lễ tân trước khi đến.','Sala confirms Hotel 3 is on Nguyễn Hữu Cảnh, Long Thành. The replacement Booking.com address is verified; do not use the old listing. The Maps pin and entrance are unverified, so ask reception before travelling.','Sala 已确认3号店地址为 Nguyễn Hữu Cảnh, Long Thành。新的Booking.com地址已核对，请勿使用旧房源。定位点及入口尚未核实，出发前请向前台确认。'),'stay-alert'))
  }
  const links=el('div','','stay-split')
  links.append(link(t('Tìm quanh đây','Explore nearby','搜索周边')+' ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t('Địa điểm gần ','Places near ','附近景点 ')+destination(b))))
@@ -703,7 +703,7 @@ function showRoomDetail(b,stay,offer,select,trigger,profileOnly=false,profilePho
   [t('Giá & hủy phòng','Rate & cancellation','房价和取消'),busy?null:offer?.terms||reference?.rates]
  ])
  view.insertAdjacentHTML('beforeend',bookingChannels(b))
- view.append(link(t('Nguồn · Danh mục khách sạn SaLa','Source · SaLa hotel catalogue','来源 · SaLa 酒店目录')+' ↗',pageUrl('khach-san')))
+ view.append(link(t('Nguồn · Danh mục khách sạn Sala','Source · Sala hotel catalogue','来源 · Sala 酒店目录')+' ↗',pageUrl('khach-san')))
  if(stay&&!busy){
  const footer=el('div','','room-total')
  footer.append(el('strong',offer?(demo?'Mô phỏng · ':'')+offer.total.toLocaleString('vi-VN')+' ₫':t('Chưa có báo giá','No quote yet','暂无报价')))

@@ -59,12 +59,12 @@ test('localized server share cards, stable editorial ordering, honest AI credit 
 })
 
 test('journal front page groups real published articles into editorial lanes and shows only safe configured quotation',async()=>{
- const f=fixture(),t=f.articles[0];t.slug='san-bay-long-thanh-cap-nhat-2027';t.category='travel';const q={schemaVersion:1,revision:1,enabled:true,text:{vi:'Đọc để hiểu hơn.',en:'Read to understand.',zh:'阅读以了解。'},attribution:'SaLa Journal',articleSlug:t.slug};
- const home=await handleNewsRoute(new Request('https://salalananh.com/tin-tuc?lang=en'),async()=>f,async()=>q);const h=await home.text();assert(h.includes('class="journalFeatured"'));assert(h.includes('class="journalQuote"'));assert(h.includes('Read to understand.'));assert(h.includes('Long Thanh in focus'));assert(h.includes('SaLa Journal'));assert(h.includes('journalBrandDate'));assert(h.includes('journalWordmarkTitle'));const sec=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc?section=airport&lang=en'),async()=>f,async()=>q)).text();assert.equal((sec.match(/data-slug=/g)||[]).length,1);assert(!sec.includes('class="journalQuote"'));
+ const f=fixture(),t=f.articles[0];t.slug='san-bay-long-thanh-cap-nhat-2027';t.category='travel';const q={schemaVersion:1,revision:1,enabled:true,text:{vi:'Đọc để hiểu hơn.',en:'Read to understand.',zh:'阅读以了解。'},attribution:'Sala Journal',articleSlug:t.slug};
+ const home=await handleNewsRoute(new Request('https://salalananh.com/tin-tuc?lang=en'),async()=>f,async()=>q);const h=await home.text();assert(h.includes('class="journalFeatured"'));assert(h.includes('class="journalQuote"'));assert(h.includes('Read to understand.'));assert(h.includes('Long Thanh in focus'));assert(h.includes('Sala Journal'));assert(h.includes('journalBrandDate'));assert(h.includes('journalWordmarkTitle'));const sec=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc?section=airport&lang=en'),async()=>f,async()=>q)).text();assert.equal((sec.match(/data-slug=/g)||[]).length,1);assert(!sec.includes('class="journalQuote"'));
  const bad={...q,text:{...q.text,en:'<script>alert(1)</script>'}};const escaped=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc?lang=en'),async()=>f,async()=>bad)).text();assert(!escaped.includes('<script>alert(1)</script>'));const hidden=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc'),async()=>f,async()=>({...q,enabled:false}))).text();assert(!hidden.includes('class="journalQuote"'));const fallback=await (await handleNewsRoute(new Request('https://salalananh.com/tin-tuc'),async()=>f,async()=>{throw Error('offline')})).text();assert(fallback.includes('journalFeatured')&&!fallback.includes('class="journalQuote"'));
 })
 
-test('journal share fallback is per-story, localized and canonical; SaLa feature pins only to upper-right brief',()=>{
+test('journal share fallback is per-story, localized and canonical; Sala feature pins only to upper-right brief',()=>{
  const f=fixture(),sala='sala-lan-anh-hanh-trinh-luu-tru-va-phat-trien'
  f.articles=[
  {...article('san-bay-long-thanh-cap-nhat-2027','travel')},
@@ -89,7 +89,7 @@ test('journal share fallback is per-story, localized and canonical; SaLa feature
 })
 
 test('journal homepage crawler metadata has distinct localized title, real wide authorized image and canonical root',async()=>{
- const raw=fixture(),expected=[['vi','SaLa Journal – Tin tức &amp; Cẩm nang Đồng Nai','vi_VN'],['en','SaLa Journal – Dong Nai news &amp; travel guides','en_US'],['zh','SaLa Journal – 同奈新闻与旅行指南','zh_CN']]
+ const raw=fixture(),expected=[['vi','Sala Journal – Tin tức &amp; Cẩm nang Đồng Nai','vi_VN'],['en','Sala Journal – Dong Nai news &amp; travel guides','en_US'],['zh','Sala Journal – 同奈新闻与旅行指南','zh_CN']]
  for(const [l,title,loc] of expected){
   const canonical='https://salalananh.com/tin-tuc'+(l==='vi'?'':'?lang='+l)
   const res=await handleNewsRoute(new Request(canonical,{headers:{'user-agent':'facebookexternalhit/1.1'}}),async()=>raw);assert.equal(res.status,200);const h=await res.text()
@@ -103,7 +103,7 @@ test('journal homepage crawler metadata has distinct localized title, real wide 
 test('site homepage and journal homepage remain distinct, localized native links without script',()=>{
  const raw=fixture();for(const l of ['en','zh']){raw.articles[0].locales[l]=locale('TEST '+l);raw.articles[0].cover.alt[l]='TEST '+l}
  const snapshot=validateNewsSnapshot(raw);
- for(const [lang,home,journal,label] of [['vi','/','/tin-tuc','Về website SaLa'],['en','/?lang=en','/tin-tuc?lang=en','SaLa website home'],['zh','/?lang=zh','/tin-tuc?lang=zh','返回 SaLa 官网']]){
+ for(const [lang,home,journal,label] of [['vi','/','/tin-tuc','Về website Sala'],['en','/?lang=en','/tin-tuc?lang=en','Sala website home'],['zh','/?lang=zh','/tin-tuc?lang=zh','返回 Sala 官网']]){
   const listing=renderNewsListing(snapshot,{lang}),article=renderNewsArticle(snapshot,snapshot.articles[0].slug,{lang})
   for(const html of [listing,article]){
    assert(html.includes('class="journalWebsiteHome" href="'+home+'"'))

@@ -109,7 +109,7 @@ function addBookingLink(target,stay,lang){
  link.className='cta'
  link.href=url.href
  link.rel='noreferrer'
- link.textContent=t('Tiếp tục với SaLa Booking','Continue with SaLa Booking','继续前往 SaLa Booking')
+ link.textContent=t('Tiếp tục với Sala Booking','Continue with Sala Booking','继续前往 Sala Booking')
  const hint=document.createElement('p')
  hint.className='notice'
  hint.textContent=t('Kiểm tra lại kỳ nghỉ và gửi yêu cầu cho lễ tân. Chưa giữ phòng.','Review your stay and enquire with reception. No room is held.','核对入住信息并咨询前台。尚未保留房间。')

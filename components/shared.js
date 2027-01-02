@@ -39,8 +39,9 @@ const buildingFloors=id=>[10,16].includes(Number(id))?t('4 tầng (1 trệt và 
 let sharedPropertyNames=null,sharedNamesRequest=null,sharedAmenityPayload=null,sharedAmenityModule=null
 const escapeNameHtml=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const branchTitle=(b,format='short')=>{
- const title=sharedPropertyNames?.get(String(b[0]))||(format==='brand'?'SaLa Lan Anh Hotel '+String(b[0]).padStart(2,'0'):'Hotel '+b[0])
- return format==='full'?title+' · '+regions[b[1]]:title
+ const title=sharedPropertyNames?.get(String(b[0]))||(format==='brand'?'Sala Lan Anh Hotel '+String(b[0]).padStart(2,'0'):'Hotel '+b[0])
+ const displayTitle=title.replace(/\bSaLa\b/g,'Sala')
+ return format==='full'?displayTitle+' · '+regions[b[1]]:displayTitle
 }
 const nameOf=b=>branchTitle(b,'full')
 const propertyNameMarkup=(b,format='short')=>'<span data-sala-property-name="'+b[0]+'" data-name-format="'+format+'">'+escapeNameHtml(branchTitle(b,format))+'</span>'
