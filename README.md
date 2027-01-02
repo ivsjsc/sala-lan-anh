@@ -81,3 +81,7 @@ Chỉ khi đổi cấu hình edge, chạy node infra/edge.test.mjs và wrangler 
 | `/khuyen-mai/`, `/thanh-toan/`, `/checkout/`, `/cart/`, `/lost-password/` | Không chuyển thẳng về trang chủ, không chuyển luồng thanh toán/tài khoản; kiểm tra phụ thuộc và nội dung hợp lệ trước; 404/410 nếu đã loại bỏ |
 
 Do không có quyền quản trị `.com.vn`, không thể triển khai 301 hoặc Change of Address hiện nay. Ưu tiên xác minh Search Console cho chính `.com` khi được phê duyệt tài khoản; gửi sitemap, kiểm tra URL Inspection, theo dõi canonical/index; cập nhật URL `.com` trên các hồ sơ doanh nghiệp, social, OTA do chủ tài khoản quản lý khi có phê duyệt. Không tạo quảng cáo, mua liên kết hay hứa thứ hạng Google; Google có thể cần vài tuần trở lên để thu thập và sắp xếp lại kết quả.
+
+
+### Hotel 03 tạm ngừng nhận đặt phòng
+Hotel 03 (Nguyễn Hữu Cảnh, Long Thành) tạm ngừng nhận đặt phòng để sửa chữa theo xác nhận của chủ tài khoản; không ấn định ngày mở lại. Giữ ảnh và thông tin liên hệ; không hiện OTA, giá chào bán hay yêu cầu đặt phòng. URL chính xác của hồ sơ Booking thay thế vẫn được lưu nội bộ để phục hồi sau khi có phê duyệt mở lại; không sử dụng hồ sơ cũ. Cơ sở Hotel 10/16 có 4 tầng (1 trệt + 3 lầu), Hotel 12 có 4 tầng (tầng 1–4).

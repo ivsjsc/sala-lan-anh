@@ -18,12 +18,12 @@ assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base));
    assert.equal(await c.locator('.hotel-shot').count(),n);
    const imgs=await c.locator('.hotel-shot img').evaluateAll(images=>images.map(i=>i.getAttribute('src')));
    assert.equal(new Set(imgs).size,n);assert(imgs.every(src=>src.includes('-hotel-'+String(id).padStart(2,'0')+'-')));
-   assert((await c.locator('a.hotel-book').getAttribute('href')).includes('hotel='+id+'#book'));
+   assert(id==='3'?(await c.locator('a.hotel-book').getAttribute('href')).startsWith('tel:'):(await c.locator('a.hotel-book').getAttribute('href')).includes('hotel='+id+'#book'));if(id==='3'){assert(await c.locator('.hotel-status').isVisible());assert(!await c.locator('a.hotel-book[href*="#book"]').count())}else assert((await c.locator('.hotel-floors').innerText()).includes('4'));
    if(n>3){await c.locator('[data-expand-hotel]').click();assert(await c.locator('.hotel-extra').isVisible());await c.locator('[data-expand-hotel]').click();assert(!await c.locator('.hotel-extra').isVisible())}
    await c.locator('.hotel-shot').first().click();await l('dialog.photo img').waitFor();assert((await l('dialog.photo img').getAttribute('src')).includes('-hotel-'+String(id).padStart(2,'0')+'-'));
    await p.waitForFunction(()=>document.querySelector('dialog.photo img')?.naturalWidth>0);
    await p.keyboard.press('ArrowRight');assert((await l('dialog.photo img').getAttribute('src'))===imgs[1]);await l('#close').click();
-   await c.locator('h3 button').click();await l('dialog .room-detail').waitFor();assert.equal(await l('dialog .room-detail').getAttribute('data-property-id'),id);assert.equal(await l('dialog .room-thumb').count(),n);assert(await l('dialog .pmsClosed').isDisabled());await l('#close').click();
+   await c.locator('h3 button').click();await l('dialog .room-detail').waitFor();assert.equal(await l('dialog .room-detail').getAttribute('data-property-id'),id);assert.equal(await l('dialog .room-thumb').count(),n);if(id==='3'){assert.equal(await l('dialog .pmsClosed,dialog .otaLink').count(),0);assert(await l('dialog .receptionCall').isVisible())}else assert(await l('dialog .pmsClosed').isDisabled());await l('#close').click();
    assert(!imgs.some(src=>src.includes('mart')||src.includes('sala3.jpg')));
   }
   await l('[data-expand-all=true]').click();assert.equal(await l('.hotel-extra:not([hidden])').count(),3);

@@ -12,7 +12,7 @@ const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:9,
    assert.equal(await l('#areaDirectory [data-property-id]:not([data-property-id="3"]):not([data-property-id="10"]):not([data-property-id="12"]) img[src*="catalog-hotel-"]').count(),0);
    await l('#pickHotel').click();await l('.areaPicker [data-region="-1"]').click();
    assert.equal(await l('.areaPicker [data-property-id="'+id+'"] .mapPhoto img').getAttribute('src'),source);await l('#close').click();
-   await l('#book .cta').click();await l('dialog button.stay-action').first().click();await l('dialog .reviewed-gallery').waitFor();
+   if(id===3)await l('#chosenStay [data-property-detail]').click();else{await l('#book .cta').click();await l('dialog button.stay-action').first().click()};await l('dialog .reviewed-gallery').waitFor();
    const gallery=l('dialog .reviewed-gallery'),thumbs=gallery.locator('.room-thumb'),main=gallery.locator('.room-main img'),caption=gallery.locator('.stay-summary');
    assert.equal(await thumbs.count(),expected[id]);assert((await main.getAttribute('alt')).includes(roomLabel));assert((await gallery.locator('small').innerText()).includes(note));
    const paths=await thumbs.locator('img').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src')));
@@ -24,7 +24,7 @@ const cover={'3':'room-overview','10':'exterior','12':'exterior'},expected={3:9,
     assert(await l('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
    }
    await gallery.locator('.room-main').click();assert(await gallery.evaluate(e=>e.classList.contains('enlarged')));await gallery.locator('.room-main').click();
-   assert.equal(await l('dialog .bookingChannels [data-hotel]').count(),0);assert(await l('dialog .pmsClosed').isDisabled());await l('#close').click();
+   assert.equal(await l('dialog .bookingChannels [data-hotel]').count(),0);if(id===3)assert.equal(await l('dialog .pmsClosed,dialog .otaLink').count(),0);else assert(await l('dialog .pmsClosed').isDisabled());await l('#close').click();
    assert(await l('body').evaluate(e=>e.scrollWidth<=innerWidth+1));
   }
   assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);assert.deepEqual(mutations,[]);await p.close();console.log('PASS 33 exact property gallery images, keyboard selection, zoom, 3 covers, other 7 unaffected',width,lang);

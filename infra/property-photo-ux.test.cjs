@@ -1,6 +1,6 @@
 // User-facing booking dialog, home branch photo, picker and location modal; no external navigation or mutations.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('node:assert/strict'),base=process.env.BRAND_URL||'http://127.0.0.1:4271';assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(base));
-const ids=[3,10,12,16,18,1,5,6,8,11],busy=[1,5,6,8,11,18];
+const ids=[3,10,12,16,18,1,5,6,8,11],busy=[3,1,5,6,8,11,18];
 (async()=>{const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'});try{
  for(const [width,lang,label] of [[375,'vi','Xem thông tin chi nhánh'],[1440,'en','View property details'],[360,'zh','查看分店详情'],[768,'vi','Xem thông tin chi nhánh']]){
   const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[],mutations=[];p.setDefaultTimeout(10000);

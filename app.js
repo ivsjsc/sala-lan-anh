@@ -11,7 +11,7 @@ function fields(){
  chosenStay(branch())
  const busy=isRenovating(branch()[0]),submit=$('#book .cta')
  submit.disabled=busy
- submit.innerHTML=busy?renovationLabel():icon(7)+t('Tìm phòng','Search rooms','搜索客房')
+ submit.innerHTML=busy?renovationLabel(branch()[0]):icon(7)+t('Tìm phòng','Search rooms','搜索客房')
  if($('#services .cta'))updateServicesLink()
  $('#findStay').textContent=t('Địa chỉ & kênh liên hệ','Address & contact options','地址和联系方式')
  $('#findStay').onclick=()=>openFinder(branch())
@@ -220,7 +220,7 @@ function branchHint(b){
 function chosenStay(b){
  $('#pickHotel').setAttribute('aria-label',t('Chọn khu vực và chi nhánh','Select area and hotel','选择区域和分店')+' · '+nameOf(b))
  $('#chosenStay').classList.toggle('propertyRenovating',isRenovating(b[0]))
- $('#chosenStay').innerHTML=mapPhoto(b)+'<div><strong>'+propertyNameMarkup(b)+'</strong><small>'+b[2]+'</small>'+branchStatusBadge(b[0])+'<small>'+ (isRenovating(b[0])?renovationNote():branchHint(b))+'</small></div>'
+ $('#chosenStay').innerHTML=mapPhoto(b)+'<div><strong>'+propertyNameMarkup(b)+'</strong><small>'+b[2]+'</small>'+branchStatusBadge(b[0])+'<small>'+ (isRenovating(b[0])?renovationNote(b[0]):branchHint(b))+'</small></div>'
 }
 function branchBrowser(root,picking){
  let area=picking?branch()[1]:-1
@@ -237,7 +237,7 @@ function branchBrowser(root,picking){
   const rows=branches.filter(b=>(area<0||area===b[1])&&(number&&branches.some(item=>String(item[0])===number[1])?String(b[0])===number[1]:words.every(word=>/^\d+$/.test(word)?String(b[0])===word||clean(b[2]).split(/\D+/).includes(word):clean(destination(b)+' '+nameOf(b)).includes(word))))
   cards.innerHTML=rows.map(b=>{
    const current=b===branch(),busy=isRenovating(b[0])
-   const label=busy?renovationLabel():current?t('Đã chọn','Selected','已选'):t('Chọn chi nhánh','Select hotel','选择分店')
+   const label=busy?renovationLabel(b[0]):current?t('Đã chọn','Selected','已选'):t('Chọn chi nhánh','Select hotel','选择分店')
    return '<article class="areaCard'+branchStatusClass(b[0])+'" data-property-id="'+b[0]+'">'+mapPhoto(b)+'<div><small>'+regions[b[1]]+'</small><h3>'+propertyNameMarkup(b)+'</h3><p>'+b[2]+'</p>'+branchStatusBadge(b[0])+amenitySummaryMarkup(b)+'<small>'+branchHint(b)+'</small><div class="areaActions"><button type="button" data-pick="'+b[0]+'" aria-label="'+label+' · '+escapeNameHtml(branchTitle(b))+'" aria-pressed="'+current+'" '+(busy?'disabled':'')+'>'+(!busy&&current?'✓ ':'')+label+'</button>'+(!picking||busy?findButton(b):'')+'</div></div></article>'
   }).join('')||'<p role="status">'+t('Không tìm thấy chi nhánh.','No hotels found.','未找到分店。')+' <button type="button" class="link" data-reset>'+t('Xem tất cả','Show all','查看全部')+'</button></p>'
   void refreshSharedAmenities()
@@ -270,7 +270,7 @@ function chooseArea(){
 }
 function directory(){
  const previous=hotel.selectedIndex
- hotel.innerHTML=regions.map((r,k)=>'<optgroup label="'+r+'">'+branches.filter(b=>b[1]===k).map(b=>'<option value="'+escapeNameHtml(nameOf(b))+'" '+(isRenovating(b[0])?'disabled':'')+'>'+escapeNameHtml(branchTitle(b))+' · '+b[2]+(isRenovating(b[0])?' · '+renovationLabel():'')+'</option>').join('')+'</optgroup>').join('')
+ hotel.innerHTML=regions.map((r,k)=>'<optgroup label="'+r+'">'+branches.filter(b=>b[1]===k).map(b=>'<option value="'+escapeNameHtml(nameOf(b))+'" '+(isRenovating(b[0])?'disabled':'')+'>'+escapeNameHtml(branchTitle(b))+' · '+b[2]+(isRenovating(b[0])?' · '+renovationLabel(b[0]):'')+'</option>').join('')+'</optgroup>').join('')
  if(previous>=0&&previous<branches.length)hotel.selectedIndex=previous
  $('#locations').innerHTML='<div class="kicker">Sala Lan Anh</div><h2>'+t('Hệ thống khách sạn','Hotel locations','酒店分店')+'</h2><div id="areaDirectory"></div>'
  branchBrowser($('#areaDirectory'),false)
@@ -286,7 +286,7 @@ function refreshHomePropertyNames(){
  for(const [i,b] of branches.entries()){
   const option=hotel.options[i];if(!option)continue
   option.value=nameOf(b)
-  option.textContent=branchTitle(b)+' · '+b[2]+(isRenovating(b[0])?' · '+renovationLabel():'')
+  option.textContent=branchTitle(b)+' · '+b[2]+(isRenovating(b[0])?' · '+renovationLabel(b[0]):'')
  }
  $('#areaDirectory')?.refresh()
  if($('.areaPicker'))$('.areaPicker').refresh()
