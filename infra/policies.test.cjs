@@ -10,7 +10,9 @@ for(const [i,key] of paths.entries())test('Full legal document, local links, ver
  assert.equal((html.match(/<h2 id="muc-\d+">/g)||[]).length,counts[i]);
  assert.equal((html.match(/href="#muc-\d+"/g)||[]).length,counts[i]);
  for(const target of paths)assert(html.includes('href="/'+target+'"'));
- assert(!/\[BQL|PHỤ LỤC|Chờ Ban Quản lý|<script|<form|<iframe/i.test(html));
+ assert(!/\[BQL|PHỤ LỤC|Chờ Ban Quản lý|<form|<iframe/i.test(html));
+ assert.deepEqual(html.match(/<script[^>]*>[\s\S]*?<\/script>/g),['<script src="/components/shared.js"></script>','<script src="/components/header.js"></script>']);
+ assert(!/<script[^>]*src="https?:/i.test(html));
  assert(html.includes('href="mailto:info@salalananh.com"')&&html.includes('href="tel:+84898682868"'));
  const sitemap=fs.readFileSync('public-site/sitemap.xml','utf8');assert(sitemap.includes('<loc>https://salalananh.com/'+key+'</loc>'));
 });

@@ -11,7 +11,6 @@ function render(){
  const pillars=partnershipPillars()
  const email='info@salalananh.com'
  const title=t('Cùng phát triển giá trị dài hạn','Build long-term value together','携手创造长期价值')
- $('#bookNow').textContent=t('Đặt khách sạn','Book a hotel','预订酒店')
  $('#commercialPartnership').innerHTML=`
   <section class="pHero" aria-labelledby="pHeroTitle">
    <div class="pHeroCopy"><span class="pKicker">${partnershipTitle()}</span><h1 id="pHeroTitle">${title}</h1>
